@@ -401,14 +401,14 @@ function abreMenu(n){avNova='';status();if(tela!=='menu')mostra('menu');PILHA=[{
   desenhaMenu(true)}
 function linhasAt(){return atJa().map(function(a){
   var h=icH(a);
-  return ['t'+a.id,a.nome,'',a.ic,function(){var p=a.pkg;if(['@todos','@ajustes','@hdmi'].indexOf(p)<0)voltar();abreApp(p)},h]})}
+  return ['t'+a.id,a.nome,'',a.ic,function(){var p=a.pkg;if(['@todos','@ajustes','@hdmi'].indexOf(p)<0)voltar();abreApp(p)},h]}).concat([VOLTA()])}
 function entra(t,f){PILHA.push({t:t,f:f});desenhaMenu(true)}
 function linhas(){
-  var m=C.musica,l=[['cel','Painel do celular','Abrir o QR code','cel',conectar],
-    ['som','Som Ambiente',!m.on?'Desligado':(m.fonte==='spotify'?'Spotify':'TuneIn')+(toca()?', tocando '+musNome():', parado'),'nota',function(){entra('Som ambiente',linhasSom)}],
+  var m=C.musica,l=[['som','Som Ambiente',!m.on?'Desligado':(m.fonte==='spotify'?'Spotify':'TuneIn')+(toca()?', tocando '+musNome():', parado'),'nota',function(){entra('Som ambiente',linhasSom)}],
+    ['cel','Painel do celular','Abrir o QR code','cel',conectar],
     ['wifi',est.rede==='cabo'?'Rede':'Wi-Fi',est.rede==='cabo'?'Conectada por cabo':est.rede==='nao'?'Sem conexão':'Conectado',est.rede==='cabo'?'cabo':'wifi',function(){A&&A.wifi()}]];
   if(est.bt!=='sem')l.push(['bt','Bluetooth',est.btNome?'Conectado: '+est.btNome:est.bt==='conectado'?'Conectado':est.bt==='desligado'?'Desligado':'Nenhuma caixa conectada','bt',function(){A&&A.bluetooth()}]);
-  return l.concat([['nova','Atualização',avNova||'Procurar versão nova','nova',atualiza],['tv','Configurações da TV','','engrenagem',function(){A&&A.android()}],VOLTA()]);
+  return l.concat([['nova','Atualização',avNova||'Procurar versão nova','nova',atualiza],['tv','Configurações do Android','','engrenagem',function(){A&&A.android()}],VOLTA()]);
 }
 function linhasSom(){
   var m=C.musica,on=function(f){return m.on&&m.fonte===f};
