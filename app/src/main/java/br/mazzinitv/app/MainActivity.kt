@@ -145,7 +145,8 @@ class MainActivity : Activity() {
         when (e.keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A -> return true
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
-                if (e.eventTime - ultimaSeta < 130) return true
+                // Se a página ficou para trás, as repetições acumuladas não valem: senão o foco continua andando depois de soltar.
+                if (e.eventTime - ultimaSeta < 85 || android.os.SystemClock.uptimeMillis() - e.eventTime > 200) return true
                 ultimaSeta = e.eventTime
             }
         }
@@ -191,6 +192,12 @@ class MainActivity : Activity() {
                 .sortedByDescending { it.isSiteLocalAddress }.firstOrNull()?.hostAddress ?: ""
         } catch (e: Exception) { "" }
 
+        /** Fire TV e aparelhos com até 2 GB de memória ficam sem os efeitos de vidro desde o começo. */
+        @JavascriptInterface fun fraco(): Boolean {
+            val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+            val m = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+            return Musica.fire || am.isLowRamDevice || m.totalMem < 2_300_000_000L
+        }
         @JavascriptInterface fun status(): String = Status.json(this@MainActivity)
         /** A tela só fica acesa sem ninguém mexer enquanto a música ambiente toca. */
         @JavascriptInterface fun acesa(sim: Boolean) = runOnUiThread {
