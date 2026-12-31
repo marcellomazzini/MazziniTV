@@ -1,0 +1,110 @@
+/* Regras usadas pela TV e pelo painel. Sintaxe simples de propósito: muitas TVs têm WebView antigo. */
+var REPO='marcellomazzini/MazziniTV';
+var LIB=[['Disney+','disney-plus'],['Downloader','downloader'],['Globoplay','globo-play'],['LocalSend','local-send'],['Netflix','netflix'],['Nuvio','nuvio'],['Pluto TV','pluto-tv'],['Prime Video','primevideo'],['RetroArch','retro-arch'],['SaimoTV','saimotv'],['SmartTube','smart-tube'],['Spotify','spotify'],['TuneIn','tune-in'],['TV ao Vivo','tv-ao-vivo'],['UniTV','unitv'],['YouTube','youtube'],['Arquivos','arquivos'],['Google Drive','google-drive']];
+/* Os 6 apps da tela inicial, nesta ordem. "@" é uma função da TV: o app muda conforme a marca. */
+var SEIS=[
+  ['TV ao Vivo','tv-ao-vivo','@tv',['com.google.android.tv','com.android.tv','com.mediatek.wwtv.tvcenter','org.droidtv.playtv','com.tcl.tv','com.sony.dtv.tvx'],/^(tv|livetv|tvaovivo|aovivo|canais|canaisaovivo|livechannels)$/],
+  ['YouTube','youtube','com.google.android.youtube.tv',['com.google.android.youtube.tv','com.google.android.youtube','com.amazon.firetv.youtube'],/^youtube$/],
+  ['Netflix','netflix','com.netflix.ninja',['com.netflix.ninja','com.netflix.mediaclient'],/^netflix$/],
+  ['Spotify','spotify','com.spotify.tv.android',['com.spotify.tv.android','com.spotify.music'],/^spotify/],
+  ['Arquivos','arquivos','@arquivos',['com.google.android.documentsui','com.android.documentsui','com.droidlogic.FileBrower','com.softwinner.TvdFileManager','com.lonelycatgames.Xplore','com.alphainventor.filemanager','com.cxinventor.file.explorer'],/arquivos|^files$|filemanager|fileexplorer|filebrowser|explorador/],
+  ['Google Drive','google-drive','com.google.android.apps.docs',['com.google.android.apps.docs'],/^(google)?drive$/]];
+function simples(s){s=String(s||'').toLowerCase();if(s.normalize)s=s.normalize('NFD');return s.replace(/[^a-z0-9]/g,'')}
+function achaApp(p,apps){var i,j;for(i=0;i<p[3].length;i++)for(j=0;j<apps.length;j++)if(apps[j].pkg===p[3][i])return p[3][i];for(j=0;j<apps.length;j++)if(p[4].test(simples(apps[j].name)))return apps[j].pkg;return ''}
+/* Os 6 primeiros sempre aparecem; na segunda fileira entram os outros apps conhecidos que estiverem instalados. */
+var CONHECIDOS=[['com.netflix.ninja','Netflix','netflix'],['com.amazon.amazonvideo.livingroom','Prime Video','primevideo'],['com.disney.disneyplus','Disney+','disney-plus'],['com.spotify.tv.android','Spotify','spotify']];
+function appsPadrao(apps){
+  var r=[['@tv','TV ao Vivo','tv-ao-vivo'],['com.google.android.youtube.tv','YouTube','youtube']].concat(CONHECIDOS).map(function(p){
+    var s=SEIS.filter(function(z){return z[1]===p[2]})[0],k=s?achaApp(s,apps):(apps.filter(function(a){return a.pkg===p[0]||simples(a.name)===simples(p[1])||(p[2]==='primevideo'&&/primevideo/.test(simples(a.name)))})[0]||{}).pkg;return {pkg:k||p[0],nome:p[1],ic:p[2]}});
+  apps.forEach(function(a){if(r.length>=12||r.some(function(x){return x.pkg===a.pkg}))return;var l=LIB.filter(function(l){return simples(l[0])===simples(a.name)&&['arquivos','google-drive','local-send','downloader'].indexOf(l[1])<0})[0];if(l)r.push({pkg:a.pkg,nome:l[0],ic:l[1]})});
+  return r.map(function(a,i){a.id=i+1;return a});
+}
+/* ---------- atalhos abaixo dos apps ---------- */
+/* Funções da TV que um ícone pode abrir, além dos apps instalados. */
+var FUNCOES=[['@home','Home original da TV'],['@hdmi','Entradas HDMI'],['@tv','TV ao vivo'],['@arquivos','Arquivos'],['@config','Configurações da TV'],['@todos','Todos os apps'],['@ajustes','Ajustes do Mazzini TV']];
+var IC={casa:'<path d="M4 11l8-7 8 7v8.500a1 1 0 01-1 1h-4.500v-6h-5v6H5a1 1 0 01-1-1z"/>',hdmi:'<path d="M3 8h18v5l-2.500 3h-13L3 13z"/><path d="M7 11.500h10"/>',pasta:'<path d="M3 6.500a1.500 1.500 0 011.500-1.500H9l2 2.500h8.500A1.500 1.500 0 0121 9v9a1.500 1.500 0 01-1.500 1.500h-15A1.500 1.500 0 013 18z"/>',
+  enviar:'<path d="M12 21v-9M8.500 15L12 11.500l3.500 3.500M7 17a7 7 0 1110 0M4.500 19.500a10.500 10.500 0 1115 0"/>',engrenagem:'<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.800"/>',grade:'<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>',
+  tv:'<rect x="2.500" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/>',som:'<path d="M11 5L6 9H3v6h3l5 4zM15 9a4.500 4.500 0 010 6M18 6a9 9 0 010 12"/>',mudo:'<path d="M11 5L6 9H3v6h3l5 4zM16 9.500l5 5M21 9.500l-5 5"/>',nota:'<path d="M9 18V5.500l10-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+  jogo:'<path d="M7 7h10a5 5 0 014.800 6.400l-.8 2.700a2.700 2.700 0 01-4.800.6L15 15H9l-1.200 1.700a2.700 2.700 0 01-4.800-.6l-.8-2.700A5 5 0 017 7zM7.500 9.500v3M6 11h3M15.500 11h.01M17.500 11h.01"/>',loja:'<path d="M5 8h14l1 12H4zM8.500 8a3.500 3.500 0 017 0"/>',nuvem:'<path d="M7 18.500a4.500 4.500 0 01-.4-9A6 6 0 0118 10.500a4 4 0 01-.5 8z"/>',globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',estrela:'<path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.9z"/>',
+  cel:'<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',cfg:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',wifi:'<path d="M2.500 9a14 14 0 0119 0M5.800 12.700a9 9 0 0112.400 0M9 16.300a4.500 4.500 0 016 0M12 19.800h.01"/>',cabo:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
+  bt:'<path d="M7 7.500L16.500 16.500L12 21V3L16.500 7.500L7 16.500"/>',nova:'<path d="M20 12a8 8 0 11-2.300-5.700M20 3.500v4h-4"/>',volta:'<path d="M20 12H5M11 6l-6 6 6 6"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>'};
+var ICF={'@home':'casa','@hdmi':'hdmi','@tv':'tv','@arquivos':'pasta','@config':'engrenagem','@todos':'grade','@ajustes':'cfg'};
+/* Os que podem ser escolhidos no painel. */
+var ICS=['casa','hdmi','pasta','enviar','engrenagem','grade','tv','nota','jogo','loja','nuvem','globo','estrela','cel','wifi','bt'];
+function svg(n,x){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||IC.estrela)+(x||'')+'</svg>'}
+function atalhosPadrao(){return [['@home','Home','casa'],['@hdmi','HDMI','hdmi'],['@arquivos','Arquivos','pasta'],['org.localsend.localsend_app','AirDrop','enviar'],['@config','Configurações','engrenagem'],['@todos','Todos os apps','grade']].map(function(a,i){return {id:i+1,pkg:a[0],nome:a[1],ic:a[2]}})}
+
+/* Rádios favoritas, com o link de compartilhar do TuneIn. */
+var RADIOS=[['Classic Pan','seUu3'],['Antena 1','seAGM'],['Alpha','seldb'],['Scalla','seIod'],['Nova Brasil','selgc'],['Rock 89','seFet'],['Kiss','sekHv'],['Jovem Pan','seO42'],['Metropolitana','sekUX'],['Mix','seFER'],['Disney','sfy8p'],['Energia 97','sepNn'],['Gazeta','sekVI'],['Nativa','seO65'],['Band','sez7X'],['Transcontinental','selXA'],['Tomorrowland','sfA9L']];
+function radioNome(l){for(var i=0;i<RADIOS.length;i++)if(new RegExp('tun\\.in/'+RADIOS[i][1]+'$').test(txt(l)))return RADIOS[i][0];return ''}
+function ehTuneIn(l){return /^(https?:\/\/)?([\w-]+\.)*(tun\.in|tunein\.com)\//i.test(txt(l))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function txt(s){return String(s==null?'':s).trim()}
+function corOk(h){return /^#[0-9a-f]{6}$/i.test(h||'')}
+function lum(h){function f(i){var c=parseInt(h.slice(i,i+2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}return .2126*f(1)+.7152*f(3)+.0722*f(5)}
+function link(s){s=txt(s);return s&&!/^[a-z][a-z0-9+.-]*:/i.test(s)?'https://'+s:s}
+function versao(s){var m=/(\d+)\.(\d+)/.exec(s||'');return m?[+m[1],+m[2]]:null}
+function solto(s){s=String(s||'').toLowerCase();if(s.normalize)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return ' '+s.replace(/[^a-z0-9]+/g,' ').trim()+' '}
+function palavras(s){return String(s||'').split(/[,;\n]/).map(function(p){return solto(p).trim()}).filter(Boolean)}
+function temPalavra(t,l){t=solto(t);return l.some(function(p){return t.indexOf(' '+p+' ')>=0||t.indexOf(' '+p+'s ')>=0})}
+var PESADAS='morte, morrer, morre, morreu, morto, morta, falece, faleceu, assassinato, assassino, assassina, assassinado, assassinada, homicídio, feminicídio, estupro, abuso sexual, tiroteio, baleado, baleada, esfaqueado, esfaqueada, acidente, tragédia, suicídio, corpo encontrado, sequestro';
+function chaveNot(s){var h=5381,g=52711,i,c;s=simples(s);for(i=0;i<s.length;i++){c=s.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0}return h.toString(36)+g.toString(36)}
+
+/* ---------- notícias ---------- */
+/* Fontes prontas: [código, nome, o que traz, geral]. As "gerais" também falam de música e famosos. Os endereços estão em Server.kt. */
+var PRONTAS=[['estacaonerd','Estação Nerd','Filmes, séries e bilheteria'],['legiao','Legião dos Heróis','Heróis, séries e animes'],['mixseries','Mix de Séries','Séries e doramas'],['cineset','Cine Set','Cinema e premiações'],['poltrona','Poltrona Nerd','Trailers e estreias'],['cinepop','CinePOP','Filmes e trailers'],['papelpop','Papelpop','TV, séries e música',1],['rollingstone','Rolling Stone Brasil','Cinema, TV e música',1],['g1pop','G1 Pop & Arte','Cinema, TV e música',1],['ilustrada','Folha Ilustrada','Cultura, TV e cinema',1]];
+var LIGADAS=['estacaonerd','legiao','mixseries','cineset'];
+var TEMA='filme, série, cinema, trailer, teaser, temporada, episódio, streaming, Netflix, Prime Video, Disney, HBO, Globoplay, Apple TV, Paramount, Pixar, Marvel, DC, estreia, elenco, bilheteria, Oscar, Emmy, Globo de Ouro, novela, ator, atriz, atores, atrizes, cineasta, diretor, diretora, personagem, sequência, spin-off, remake, animação, anime, dorama, documentário, minissérie, reality';
+function pronta(r){for(var i=0;i<PRONTAS.length;i++)if(PRONTAS[i][0]===r)return PRONTAS[i];return null}
+function nomeFonte(f){var p=pronta(f.r);return p?p[1]:f.r==='busca'?'Google Notícias':txt(f.nome)||txt(f.link).replace(/^https?:\/\/(www\.)?/,'').replace(/\/.*$/,'')||'Notícias'}
+function quando(d){if(!d)return '';var m=Math.round((Date.now()-d)/60000);return m<2?'agora há pouco':m<60?'há '+m+' min':m<1440?'há '+Math.floor(m/60)+' h':m<2880?'ontem':'há '+Math.floor(m/1440)+' dias'}
+/* O que passa no rodapé: filtrado, sem repetir e com uma de cada fonte por vez, das mais novas para as mais antigas. */
+function listaNot(c,rss){
+  var n=c.noticias,nao=palavras(n.nao).concat(n.pesadas?palavras(PESADAS):[]),tema=palavras(TEMA),vi={},ls=[],r=[],m=0,i;
+  if(!n.on)return r;
+  n.fontes.forEach(function(f){
+    if(!f.on)return;var p=pronta(f.r),so=p?p[3]&&n.tema:f.r==='outro'&&f.tema,l=[];
+    (rss||[]).forEach(function(x){
+      if(x.o!==f.id||(so&&!temPalavra(x.t,tema))||(nao.length&&temPalavra(x.t,nao)))return;
+      var k=chaveNot(x.t);if(vi[k])return;vi[k]=1;l.push({k:k,t:x.t,f:x.s||nomeFonte(f),d:x.d||0})});
+    l.sort(function(a,b){return b.d-a.d});if(l.length)ls.push(l);m=Math.max(m,l.length)});
+  for(i=0;i<m;i++)ls.forEach(function(l){if(l[i])r.push(l[i])});
+  return r;
+}
+
+/* ---------- filmes e séries ---------- */
+/* Streaming do TMDB e o app dele na TV. */
+var STREAM=[[/netflix/i,/^netflix$/],[/prime video/i,/^(amazon)?primevideo/],[/disney/i,/^disney/],[/^(hbo )?max|hbo/i,/^(hbo)?max$/],[/globoplay/i,/^globoplay/],[/apple tv/i,/^appletv/],[/paramount/i,/^paramount/],[/crunchyroll/i,/^crunchyroll/],[/telecine/i,/^telecine/],[/mubi/i,/^mubi/],[/looke/i,/^looke/],[/claro/i,/^claro/],[/pluto/i,/^pluto/]];
+function appDo(nome,apps){var i,j;for(i=0;i<STREAM.length;i++)if(STREAM[i][0].test(nome))for(j=0;j<(apps||[]).length;j++)if(STREAM[i][1].test(simples(apps[j].name)))return apps[j];return null}
+function listaFilmes(l,ruim){return (l||[]).filter(function(x){return !(ruim&&ruim[x.img])}).map(function(x){return {id:'f'+x.tipo+x.id,t:x.t,img:x.img,l:x.l,filme:true,serie:x.tipo==='tv',onde:x.onde||[]}})}
+/* ---------- plano de fundo ---------- */
+function ytId(l){var m=/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(l||'');return m&&/youtu/.test(l)?m[1]:''}
+function galeria(c){return c.fundo.itens.filter(function(x){return !x.off&&x.url})}
+
+/* ---------- configuração ---------- */
+var CORES={destaque:'#d6d6da',texto:'#ffffff',fundo:'#000000'};
+function padrao(c){
+  c=c||{};
+  ['nome','logo','logoO','logoM','cidade'].forEach(function(k){if(typeof c[k]!=='string')c[k]=''});
+  c.cores=Object.assign({},CORES,c.cores||{});for(var k in CORES)if(!corOk(c.cores[k]))c.cores[k]=CORES[k];
+  if(c.ligar===undefined)c.ligar=true;if(c.casa===undefined)c.casa=true; /* Fire TV: abrir sozinho ao ligar */
+  var n=c.noticias=Object.assign({on:true,vel:2,tema:true,pesadas:false,nao:'',fontes:[]},c.noticias||{});
+  if([1,2,3].indexOf(n.vel)<0)n.vel=2;
+  /* As prontas estão sempre na lista, ligadas ou não, com número fixo. */
+  var suas=n.fontes.filter(function(f){return f.r==='outro'||f.r==='busca'});
+  n.fontes=PRONTAS.map(function(p,i){var v=n.fontes.filter(function(f){return f.r===p[0]})[0];return {id:i+1,r:p[0],on:v?v.on!==false:LIGADAS.indexOf(p[0])>=0}}).concat(suas);
+  suas.forEach(function(f){f.on=f.on!==false});
+  var fi=c.filmes=Object.assign({filmes:true,series:true,servicos:[]},c.filmes||{});if(!Array.isArray(fi.servicos))fi.servicos=[];
+  var fu=c.fundo=Object.assign({modo:'tmdb',seg:15,itens:[],yt:''},c.fundo||{});if(['tmdb','galeria','youtube','cor'].indexOf(fu.modo)<0)fu.modo='tmdb';
+  if(!Array.isArray(fu.itens))fu.itens=[];fu.seg=Math.max(6,Math.min(300,+fu.seg||15));
+  if(!Array.isArray(c.atalhos))c.atalhos=atalhosPadrao();
+  var m=c.musica=Object.assign({on:false,fonte:'radio',radio:'',listas:[]},c.musica||{});
+  if(m.fonte!=='spotify')m.fonte='radio';if(!Array.isArray(m.listas))m.listas=[];
+  return c;
+}
+/* Playlists do Spotify que dá para abrir, na ordem do painel. */
+function playlistBoa(l){return /(playlist|album|artist)[/:][A-Za-z0-9]+/.test(l||'')}
+function playlists(c){return c.musica.listas.filter(function(x){return playlistBoa(x.link)}).map(function(x,i){return {id:x.id,link:x.link,nome:txt(x.nome)||'Playlist '+(i+1)}})}
+function qrSvg(t){
+  try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:1,margin:0,scalable:true})}catch(e){return ''}
+}

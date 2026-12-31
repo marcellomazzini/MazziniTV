@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel Mazzini TV</title>
+<style>
+@font-face{font-family:Bricolage;src:url(/fonts/bricolage.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f2f2f4;color:#111113;font:16px/1.4 Inter,system-ui,sans-serif}
+h1,.hh{font-family:Bricolage,Inter,sans-serif;font-weight:800;margin:0}
+h1{font-size:24px;line-height:1.2}h2{margin:0;font-size:18px;line-height:1.3}
+.d{font-size:14px;color:#55555c}
+button,input,select{font:inherit;color:inherit;margin:0}
+button{cursor:pointer}:focus-visible{outline:3px solid #0a66d6;outline-offset:2px}
+.li{display:flex;align-items:center}.li>*+*{margin-left:8px}
+#cab .li{justify-content:space-between}
+#cab h1{white-space:nowrap}#sit{min-width:0;margin:0;padding:6px 0 6px 12px;border:0;background:none;color:inherit;font:600 14px/1.2 Inter,system-ui,sans-serif;display:flex;align-items:center;cursor:pointer}
+#sit i{flex:none;width:11px;height:11px;border-radius:6px;background:#34c759;margin-right:8px}#sit.off i{background:#ff453a}#sit span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#sit small{display:block;font-size:12px;font-weight:500;color:#ffb4ae}
+main{padding:16px 16px 116px;max-width:560px;margin:0 auto}
+.c{background:#fff;border-radius:18px;padding:18px;margin-bottom:16px}.c>*+*{margin-top:12px}
+.b{min-height:48px;width:100%;border:1px solid #a1a1a8;border-radius:12px;background:#fff;font-size:15px;font-weight:600;padding:0 8px}
+.b.p{background:#111113;color:#fff;border-color:#111113}.b.on{background:#111113;color:#fff;border-color:#111113}.b.r{color:#b3261e}
+.b:disabled{background:#f2f2f4;color:#a1a1a8;border-style:dashed;cursor:not-allowed}
+.i{width:44px;height:44px;flex:none;border:1px solid #a1a1a8;border-radius:12px;background:#fff;padding:0;display:flex;align-items:center;justify-content:center}.i svg{width:20px;height:20px}.i:disabled{opacity:.35}
+label{display:block;font-size:14px;color:#55555c}
+label .f,.f{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid #a1a1a8;border-radius:12px;background:#fff;color:#111113;font-size:16px}
+.li .f{margin-top:0;flex:1;min-width:0;width:auto;height:44px}
+.li>.f+*,.li>*+.f{margin-left:8px}
+.e{padding:10px;border:2px solid #dcdce0;border-radius:14px}.e>*+*{margin-top:8px}.e.on{border-color:#111113}
+.lg{width:84px;height:72px;flex:none;border-radius:12px;background:#3a3a3c;display:flex;align-items:center;justify-content:center;overflow:hidden}.lg img{max-width:100%;max-height:100%}
+.ic{width:92px;height:55px;flex:none;border-radius:10px;overflow:hidden;background:#48484a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;text-align:center}.ic img.t{width:100%;height:100%;object-fit:cover}.ic img.o{width:34px;height:34px}
+.bi{height:64px;padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;background:#2b2b2d}.bi.on{border-color:#0a84ff}.bi img{display:block;width:100%;height:100%;object-fit:cover}
+input[type=color]{width:56px;height:44px;flex:none;padding:4px;border:1px solid #a1a1a8;border-radius:12px;background:#fff}
+.vidro{-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)}
+#nav{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;max-width:420px;margin:0 auto;padding:5px;border-radius:36px;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(238,240,244,.56));border:1px solid rgba(255,255,255,.75);box-shadow:0 0 0 .5px rgba(17,17,19,.22),0 12px 34px rgba(17,17,19,.22),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.5),inset 0 -8px 16px rgba(255,255,255,.18)}
+#nav .g{margin:0;grid-gap:2px}#nav .b{margin:0;height:58px;min-height:0;padding:0;border:0;border-radius:30px;background:none;color:#111113;display:flex;align-items:center;justify-content:center;transition:transform .18s}
+#nav .b.on{background:rgba(17,17,19,.13);color:#111113;box-shadow:inset 0 0 0 1.5px rgba(17,17,19,.55)}#nav .b:active{transform:scale(.94)}#nav .b:focus-visible{outline:3px solid #0a66ff;outline-offset:1px}
+#nav svg{display:block;height:29px;width:auto}
+#cab.vidro{background:rgba(17,17,19,.74);box-shadow:inset 0 -1px 0 rgba(255,255,255,.18)}
+#env{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:7;max-width:420px;margin:0 auto;background:rgba(17,17,19,.74);color:#fff;border-radius:22px;padding:12px 18px;font-size:14px;font-weight:600;display:none;border:1px solid rgba(255,255,255,.26);box-shadow:0 10px 30px rgba(17,17,19,.3),inset 0 1px 1px rgba(255,255,255,.4)}#env div{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:8px;overflow:hidden}#env i{display:block;height:100%;width:0;background:#fff}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#nav{background:#f4f4f6}#cab.vidro,#env{background:#111113}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.vidro{-webkit-backdrop-filter:none;backdrop-filter:none}#nav{background:#f4f4f6}#cab.vidro,#env{background:#111113}}
+@media(prefers-reduced-motion:reduce){#nav .b{transition:none}}
+.av{font-size:14px;line-height:1.45;font-weight:500;color:#5c3b00;background:#fff4d6;border-radius:12px;padding:12px 14px}
+.ck{display:flex;align-items:center;width:100%;min-height:52px;padding:6px 12px;border:1px solid #a1a1a8;border-radius:12px;background:#fff;font-size:15px;font-weight:600;text-align:left}.ck i{flex:none;width:26px;height:26px;border:2px solid #8e8e93;border-radius:8px;margin-right:12px;color:transparent;display:flex}.ck.on i{background:#111113;border-color:#111113;color:#fff}.ck i svg{width:22px;height:22px}.ck span{line-height:1.35}.ck small{display:block;font-size:13px;font-weight:500;color:#55555c}
+.cod{margin-top:10px;padding:12px;border-radius:10px;background:#111113;color:#fff;font:13px/1.7 ui-monospace,Menlo,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
+.b small{display:block;font-size:12px;font-weight:500;line-height:1.3}
+.g{display:grid;grid-gap:8px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#cab{position:sticky;top:0;z-index:5;color:#fff;padding:12px 16px}
+#tv{position:relative;overflow:hidden;border:3px solid #6e6e73;border-radius:8px;background:#000;width:300px;height:169px;margin:10px auto 0}
+#tv iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
+.aba{display:none}.aba.on{display:block}.aba>.hh{font-size:28px;line-height:1.15;margin:2px 4px 14px}
+.top{display:flex;align-items:center;justify-content:space-between}.top h2{flex:1;min-width:0;padding-right:12px}.top .b{width:110px;flex:none}
+h2 .d{display:block;font-weight:500;margin-top:2px}
+.pl svg{width:26px;height:26px;display:block;margin:0 auto}.er{font-size:14px;color:#b3261e;font-weight:600}.er:empty{display:none}
+details summary{font-weight:600;padding:8px 0;cursor:pointer}ol{margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:#55555c}
+.ext{color:#0a58ca;font-weight:600;text-decoration:underline}
+.cr{display:flex;align-items:center;font-weight:600;font-size:16px;color:#111113}.cr input{margin-right:12px}
+#msg{display:none;background:#fff4d6;color:#5c3b00;padding:12px 16px;font-size:14px;font-weight:600;text-align:center}
+#pe{text-align:center;font-size:12px;color:#55555c;padding:4px 0 12px}
+@media(min-width:1000px){#nav{display:none}#cab{position:static;padding:16px 32px}#tv{width:640px;height:360px}main{max-width:1500px;display:grid;grid-gap:20px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;padding:24px 32px}.aba{display:block}#env{left:auto;right:32px;bottom:32px;width:420px}}
+@media(min-width:1000px) and (max-width:1399px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mn{display:flex;align-items:center;width:100%;min-height:66px;padding:8px 18px;border:0;border-top:1px solid #dcdce0;background:#fff;text-align:left;font-weight:600}.mn:first-child{border-top:0}.mn span{flex:1;min-width:0;line-height:1.35}.mn small{display:block;font-size:14px;font-weight:500;color:#55555c}.mn svg{width:20px;height:20px;color:#6e6e73;flex:none}
+.gl{display:flex;align-items:center}.gl>*+*{margin-left:8px}.gl .m{width:92px;height:52px;flex:none;border-radius:8px;background:#1d1d1f center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}.gl b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi{height:52px;padding:0;border:1px solid #a1a1a8;border-radius:10px;background:#2b2b2d;color:#fff;display:flex;align-items:center;justify-content:center}.gi svg{width:28px;height:28px}.gi.on{outline:3px solid #0a84ff;outline-offset:1px}
+.ic svg{width:30px;height:30px}.rd{width:55px;height:55px;flex:none;border-radius:50%;background:#48484a;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}.rd svg{width:30px;height:30px}.rd img{width:36px;height:36px;object-fit:contain}.rd img.t{width:100%;height:100%;object-fit:cover}
+.vt{border:0;background:none;padding:0;min-height:44px;margin:-6px 4px 8px;font-weight:600;display:flex;align-items:center}.vt svg{width:20px;height:20px;margin-right:6px}
+</style></head><body>
+<div id="cab" class="vidro"><div class="li"><h1>Painel Mazzini TV</h1><div id="sit"><i></i><span>Conectando</span></div></div><div id="tv"><iframe title="Prévia da TV" src="/tv?previa=1" tabindex="-1"></iframe></div></div>
+<div id="msg" role="status"></div>
+<main>
+<section class="aba on" id="a1"><div class="hh">Filmes e Séries</div><div id="s1"></div></section>
+<section class="aba" id="a2"><div class="hh">Notícias</div><div id="s2"></div></section>
+<section class="aba" id="a3"><div class="hh">Música</div><div id="s3"></div></section>
+<section class="aba" id="a4"><div class="hh">Plano de Fundo</div><div id="s4"></div></section>
+<section class="aba" id="a5"><div class="hh">Identidade</div><div id="s5"></div></section>
+</main>
+<div id="nav" class="vidro" role="navigation" aria-label="Páginas"><div class="g" style="grid-template-columns:repeat(5,minmax(0,1fr))"><button class="b on" data-aba="1" aria-label="Filmes e Séries" title="Filmes e Séries" aria-current="page"><svg viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h28v12a3 3 0 01-3 3H6a3 3 0 01-3-3zM3 12L2 7l26-5 1 5zM10 5.500l4 4.500M18 4l4 4.500"/></svg></button><button class="b" data-aba="2" aria-label="Notícias" title="Notícias"><svg viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h22v20a3 3 0 003 3H6a3 3 0 01-3-3zM25 11h6v13a3 3 0 01-6 0"/><path d="M8.500 10h11M8.500 16h11M8.500 21h7"/></svg></button><button class="b" data-aba="3" aria-label="Música" title="Música"><svg viewBox="6 32 188 136" fill="currentColor" aria-hidden="true"><rect x="8" y="153" width="33" height="12.500" rx="4"/><rect x="8" y="136" width="33" height="12.500" rx="4"/><rect x="8" y="119" width="33" height="12.500" rx="4"/><rect x="8" y="102" width="33" height="12.500" rx="4"/><rect x="8" y="85" width="33" height="12.500" rx="4"/><rect x="46" y="153" width="33" height="12.500" rx="4"/><rect x="46" y="136" width="33" height="12.500" rx="4"/><rect x="46" y="119" width="33" height="12.500" rx="4"/><rect x="46" y="102" width="33" height="12.500" rx="4"/><rect x="46" y="85" width="33" height="12.500" rx="4"/><rect x="46" y="68" width="33" height="12.500" rx="4"/><rect x="46" y="51" width="33" height="12.500" rx="4"/><rect x="46" y="34" width="33" height="12.500" rx="4"/><rect x="83" y="153" width="33" height="12.500" rx="4"/><rect x="83" y="136" width="33" height="12.500" rx="4"/><rect x="83" y="119" width="33" height="12.500" rx="4"/><rect x="121" y="153" width="33" height="12.500" rx="4"/><rect x="121" y="136" width="33" height="12.500" rx="4"/><rect x="121" y="119" width="33" height="12.500" rx="4"/><rect x="121" y="102" width="33" height="12.500" rx="4"/><rect x="121" y="85" width="33" height="12.500" rx="4"/><rect x="121" y="68" width="33" height="12.500" rx="4"/><rect x="121" y="51" width="33" height="12.500" rx="4"/><rect x="159" y="153" width="33" height="12.500" rx="4"/><rect x="159" y="136" width="33" height="12.500" rx="4"/></svg></button><button class="b" data-aba="4" aria-label="Plano de Fundo" title="Plano de Fundo"><svg viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="28" height="24" rx="4"/><circle cx="11" cy="11" r="2.800"/><path d="M4 23l8-7 5 4 6-7 8 8"/></svg></button><button class="b" data-aba="5" aria-label="Identidade" title="Identidade"><svg viewBox="0 0 34 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3C9 3 3 8.500 3 16s6 13 13 13c2.500 0 3.500-1.500 3.200-3.300-.4-2.600 1-4.200 3.600-4.200H26c3 0 5-2 5-5.500C31 8 25 3 17 3z"/><g fill="currentColor" stroke="none"><circle cx="10" cy="15" r="2.300"/><circle cx="15" cy="9.500" r="2.300"/><circle cx="22" cy="10.500" r="2.300"/></g></svg></button></div></div>
+<div id="env" class="vidro" role="status"><span></span><div><i></i></div></div>
+<input type="file" id="arq" accept="image/*" style="display:none"><input type="file" id="gal" accept="image/*,video/*" multiple style="display:none">
+<script src="/comum.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let C=padrao({}),APPS=[],ST={},CLI=null,ESP=null,aj='',MS={},NOT=null,TF=null,testando=false,UP=null,bib='',avLogo='',ultId=Date.now(),carregado=false;
+const novoId=()=>++ultId;
+const pj=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+const envia=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(b||{})}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'A TV não respondeu.');return j};
+/* ---------- salvar sozinho ---------- */
+let tS=0,salvando=false,denovo=false,pend=false,REV='';
+function mudou(){pend=true;previa();clearTimeout(tS);tS=setTimeout(salva,500)}
+async function salva(){
+  clearTimeout(tS);if(!carregado||!pend)return;if(salvando){denovo=true;return}salvando=true;
+  try{const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8','X-Rev':REV},body:JSON.stringify(C)});
+    if(r.status===409){salvando=denovo=pend=false;await busca();tudo();aviso('Outro celular mudou esta TV. O painel já mostra a versão dele: refaça a sua última mudança.');return}
+    if(!r.ok)throw 0;REV=(await r.json()).rev;if(!denovo)pend=false;sit(true)}catch(e){sit(false);tS=setTimeout(salva,4000)}
+  salvando=false;if(denovo){denovo=false;await salva()}
+}
+async function busca(){const r=await fetch('/api/config',{cache:'no-store'});if(!r.ok)throw 0;REV=r.headers.get('X-Rev')||'0';C=padrao(await r.json());if(!C.apps)C.apps=appsPadrao(APPS)}
+let tA=0;function aviso(t){const e=$('#msg');e.textContent=t;e.style.display='block';clearTimeout(tA);tA=setTimeout(()=>e.style.display='none',9000)}
+function sit(ok){const e=$('#sit');e.className=ok?'':'off';e.lastChild.textContent=ok?txt(C.nome)||'Minha TV':'Sem conexão'}
+/* ---------- prévia ---------- */
+let prevOk=false,tP=0;
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.pronto){prevOk=true;previa()}});
+function previa(){clearTimeout(tP);if(prevOk&&carregado)tP=setTimeout(()=>$('#tv iframe').contentWindow.postMessage({cfg:C},location.origin),150)}
+/* ---------- pedaços ---------- */
+const S=d=>'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+const SOBE=S('M4 12l6-6 6 6'),DESCE=S('M4 8l6 6 6-6'),X='<span style="color:#b3261e;display:flex">'+S('M5 5l10 10M15 5L5 15')+'</span>';
+const bt=(t,a,c,x)=>'<button type="button" class="b '+(c||'')+'" data-a="'+a+'" '+(x||'')+'>'+t+'</button>';
+const bi=(s,a,l,x)=>'<button type="button" class="i" data-a="'+a+'" aria-label="'+esc(l)+'" '+(x||'')+'>'+s+'</button>';
+const seg=(n,l,v,a)=>'<div class="g g'+n+'">'+l.map(o=>bt(o[1],a+':'+o[0],v===o[0]?'on':'','aria-pressed="'+(v===o[0])+'"')).join('')+'</div>';
+const cx=(t,v,p,ph,x)=>'<label>'+t+'<input class="f" type="text" data-p="'+p+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'" '+(x||'')+'></label>';
+const op=(v,t,s)=>'<option value="'+esc(v)+'"'+(String(v)===String(s)?' selected':'')+'>'+esc(t)+'</option>';
+const tit=(t,d)=>'<h2>'+t+(d?'<span class="d">'+d+'</span>':'')+'</h2>';
+const topo=(t,d,on,a)=>'<div class="top">'+tit(t,d)+bt(on?'Ligado':'Desligado',a,on?'on':'','aria-pressed="'+on+'" aria-label="'+t+'"')+'</div>';
+const ck=(on,a,t,s)=>'<button type="button" class="ck'+(on?' on':'')+'" data-a="'+a+'" aria-pressed="'+on+'"><i>'+S('M5 10.500l3.500 3.500L15 6.500')+'</i><span>'+t+(s?'<small>'+s+'</small>':'')+'</span></button>';
+const mover=(k,i,n)=>bi(SOBE,k+'.sobe:'+i,'Subir',i?'':'disabled')+bi(DESCE,k+'.desce:'+i,'Descer',i<n-1?'':'disabled');
+const url=(u,t)=>'<a class="ext" href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';
+const LK='inputmode="url" autocapitalize="off" autocorrect="off"';
+/* ---------- 1. filmes e séries ---------- */
+let FI=null,SV=null,trocaK=false,kE='';
+function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens),n=l.filter(x=>x.serie).length,f=l.length-n;return l.length?[f?f+(f===1?' filme':' filmes'):'',n?n+(n===1?' série':' séries'):''].filter(Boolean).join(' e ')+' no fundo':'Nada com estas escolhas'}
+function pag1(){
+  const f=C.filmes;let h='';
+  if(C.fundo.modo!=='tmdb')h+='<div class="c"><div class="av">O fundo da TV está em outra opção. Os filmes e séries aparecem com o fundo do TMDB.</div>'+bt('Usar filmes e séries no fundo','b.modo:tmdb','p')+'</div>';
+  h+='<div class="c">'+tit('Nos streamings agora','<span id="fq">'+esc(fiTx())+'</span>');
+  if(FI&&(!FI.tem||trocaK))h+='<label>Token de Leitura da API do TMDB<input class="f" id="tk" type="password" autocomplete="off" autocapitalize="off" placeholder="Cole aqui"></label><div class="er" role="alert">'+esc(kE)+'</div>'+bt('Salvar na TV','f.chave','p')+'<div class="d">Fica só nesta TV. Você encontra em '+url('https://www.themoviedb.org/settings/api','themoviedb.org, Configurações, API')+'.</div>';
+  if(FI&&FI.tem)h+=ck(f.filmes,'f.op:filmes','Filmes','')+ck(f.series,'f.op:series','Séries','');
+  h+='</div>';
+  if(FI&&FI.tem)h+='<div class="c">'+tit('Seus streamings','Sem marcar nenhum, valem todos')+(SV?'<div class="g g2">'+SV.map(x=>{const on=f.servicos.includes(x.id);return bt(esc(x.nome),'f.sv:'+x.id,on?'on':'','aria-pressed="'+on+'"')}).join('')+'</div>':'<div class="d">Consultando…</div>')+(trocaK?'':bt('Trocar a chave do TMDB','f.troca'))+'</div>';
+  $('#s1').innerHTML=h+'<div class="d" style="margin:0 4px 16px">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Disponibilidade nos streamings: JustWatch.</div>';
+}
+let tF=0;function leFil(ms){clearTimeout(tF);tF=setTimeout(async()=>{try{await salva();FI=await pj('/api/filmes');if(FI.tem&&!SV)SV=await pj('/api/filmes/servicos').catch(()=>null)}catch(e){return}semDigitar(pag1)},ms||0)}
+/* ---------- notícias ---------- */
+const fSt=f=>{const e=NOT&&(NOT.fontes||[]).find(z=>z.id===f.id);return !f.on?'':!NOT?'Consultando…':!e?'':e.erro?e.erro:e.n+(e.n===1?' notícia':' notícias')};
+function pag2(){
+  const n=C.noticias,su=n.fontes.filter(f=>!pronta1(f));
+  let h='<div class="c">'+topo('Notícias no rodapé',n.on?'<span id="nq">'+quantas()+'</span>':'Desligado',n.on,'n.on')+
+    (n.on?'<div class="d">Velocidade</div>'+seg(3,[[1,'Devagar'],[2,'Normal'],[3,'Rápido']],n.vel,'n.vel'):'')+'</div>';
+  if(n.on){
+    h+='<div class="c">'+tit('Sites de cinema e séries','Marque quantos quiser. A TV reveza entre eles.')+n.fontes.filter(pronta1).filter(f=>f.on||!TF||!TF[f.r]).map(f=>{const p=pronta(f.r),s=fSt(f);return ck(f.on,'n.f:'+f.id,p[1],p[2]+(s?' · <span data-fs="'+f.id+'">'+esc(s)+'</span>':''))}).join('')+'<div class="d" id="tf">'+tfTx()+'</div></div>';
+    h+='<div class="c">'+tit('Outras fontes','Um assunto do Google Notícias ou o RSS de outro site')+su.map(f=>{const i=n.fontes.indexOf(f),b=f.r==='busca';
+      return '<div class="e"><div class="li"><b style="flex:1">'+(b?'Assunto':'Site com RSS')+'</b>'+bi(X,'n.tira:'+f.id,'Remover fonte')+'</div>'+(b?cx('Assuntos, separados por vírgula',f.q||'','noticias.fontes.'+i+'.q','Ex.: Netflix, Stranger Things')
+        :cx('Link do RSS',f.link||'','noticias.fontes.'+i+'.link','https://site.com.br/feed',LK)+cx('Nome que aparece na TV',f.nome||'','noticias.fontes.'+i+'.nome','Ex.: Omelete')+ck(!!f.tema,'n.tm:'+f.id,'Só filmes, séries e TV','Para sites que falam de tudo'))+'<div class="d" data-fs="'+f.id+'">'+esc(fSt(f))+'</div></div>'}).join('')+
+      '<div class="g g2">'+bt('+ Assunto','n.busca')+bt('+ Site com RSS','n.outro')+'</div><div class="d">Também vale para estreias no cinema, como “estreia nos cinemas”.</div></div>';
+    h+='<div class="c">'+tit('Filtros')+ck(n.tema,'n.tema','Só filmes, séries e TV','Tira música e famosos do Papelpop, Rolling Stone, G1 e Folha')+ck(n.pesadas,'n.pes','Sem notícias pesadas','Mortes, crimes e acidentes. Pode barrar também filmes de terror')+cx('Nunca mostrar notícias com','' ,'noticias.nao','Ex.: spoiler, futebol')+'</div>';
+  }
+  $('#s2').innerHTML=h;const e=$('[data-p="noticias.nao"]');if(e)e.value=n.nao;
+}
+const pronta1=f=>!!pronta(f.r);
+function quantas(){if(!NOT)return 'Consultando…';const l=listaNot(C,NOT.itens).length;return l?l+(l===1?' notícia passando':' notícias passando'):'Nenhuma notícia com estas escolhas'}
+function tfTx(){if(testando)return 'Testando os sites nesta TV…';if(!TF)return '';const f=C.noticias.fontes.filter(x=>pronta1(x)&&TF[x.r]);
+  return f.length?'Não funcionaram nesta TV: '+f.map(x=>'<b>'+pronta(x.r)[1]+'</b> ('+esc(TF[x.r].replace(/\.$/,'').replace(/^./,z=>z.toLowerCase()))+')').join(', ')+'.'+bt('Testar de novo','n.testa','','style="margin-top:8px"'):''}
+async function testa(){if(testando)return;testando=true;const e=$('#tf');if(e)e.innerHTML=tfTx();try{TF=await pj('/api/noticias/teste')}catch(x){}testando=false;semDigitar(pag2)}
+let tN=0;function leNot(ms){clearTimeout(tN);tN=setTimeout(async()=>{try{await salva();NOT=await pj('/api/noticias')}catch(e){return}stNot()},ms||0)}
+function stNot(){const q=$('#nq');if(q)q.textContent=quantas();$$('[data-fs]').forEach(e=>{const f=C.noticias.fontes.find(z=>z.id===+e.dataset.fs);if(f)e.textContent=fSt(f)})}
+/* Redesenhar no meio da digitação apagaria o que está sendo escrito. */
+function semDigitar(f){const a=document.activeElement;if(a&&a.matches('input,select'))setTimeout(()=>semDigitar(f),1200);else f()}
+/* ---------- 3. música ---------- */
+const icP='<svg viewBox="0 0 24 24" fill="currentColor"><path d="',icToca=icP+'M8 5l11 7-11 7z"/></svg>',icPara=icP+'M7 5h4v14H7zM14 5h4v14h-4z"/></svg>',icAnt=icP+'M18 6L9 12l9 6zM5 6h2.500v12H5z"/></svg>',icProx=icP+'M6 6l9 6-9 6zM16.500 6H19v12h-2.500z"/></svg>';
+let msE='';
+const musSt=()=>msE||MS.aviso||MS.erro||(MS.tocando?'Tocando '+(MS.nome||''):'Parada');
+const adb=c=>{const ip=/^[\d.]+$/.test(location.hostname)?location.hostname:'IP-DA-TV';return '<details><summary>Como liberar pelo computador</summary><ol>'+(ST.fire?'<li>Na TV: Configurações, Minha Fire TV, Opções do desenvolvedor, ligue Depuração ADB.</li>':'<li>Na TV, ligue as Opções do desenvolvedor e a Depuração USB ou pela rede.</li>')+'<li>No computador com o ADB, rode os dois comandos e aceite o aviso na TV:</li></ol><div class="cod">adb connect '+esc(ip)+':5555<br>adb shell '+(c||'appops set br.mazzinitv.app SYSTEM_ALERT_WINDOW allow')+'</div></details>'};
+function pag3(){
+  const m=C.musica,sp=m.fonte==='spotify',l=m.listas,falta=sp&&MS.tem&&!MS.tem.includes('spotify');
+  let h='<div class="c">'+topo('Som ambiente',m.on?'<span id="mst" role="status">'+esc(musSt())+'</span>':'Toca na tela inicial e para quando você abre um app',m.on,'m.on')+
+    (m.on?'<div class="g g3">'+bt(icAnt,'m.cmd:anterior','pl','aria-label="Anterior"')+bt(MS.tocando?icPara:icToca,'m.toca','p pl','id="mtp" aria-label="Tocar ou pausar"')+bt(icProx,'m.cmd:proxima','pl','aria-label="Próxima"')+'</div>':'')+'</div>';
+  if(m.on){
+    h+='<div class="c">'+tit('De onde vem')+seg(2,[['radio','Rádio (TuneIn)'],['spotify','Spotify']],m.fonte,'m.fonte');
+    if(!sp)h+='<div class="g g2">'+RADIOS.map((r,i)=>{const on=radioNome(m.radio)===r[0];return bt(r[0],'m.fav:'+i,on?'on':'','aria-pressed="'+on+'"')}).join('')+'</div>'+cx('Outra rádio',radioNome(m.radio)?'':m.radio,'musica.radio','https://tunein.com/radio/...',LK)+'<div class="d">No '+url('https://tunein.com','TuneIn')+', abra a rádio, toque em Compartilhar e copie o link.</div></div>';
+    else if(falta)h+='<div class="av"><b>O Spotify não está instalado nesta TV.</b> Instale pela loja de apps, entre na sua conta e volte aqui.</div></div>';
+    else{
+      h+=l.map((x,i)=>'<div class="e"><div class="li"><b style="flex:1;min-width:0">'+(esc(txt(x.nome))||'Playlist '+(i+1))+'</b>'+(l.length>1?mover('m',i,l.length):'')+bi(X,'m.tira:'+i,'Remover playlist')+'</div>'+cx('Nome',x.nome||'','musica.listas.'+i+'.nome','Ex.: Domingo à tarde')+cx('Link da playlist',x.link||'','musica.listas.'+i+'.link','https://open.spotify.com/playlist/...',LK)+'<div class="er" data-lk="'+i+'">'+lkRuim(x)+'</div>'+bt('Tocar esta','m.pl:'+x.id,'',playlistBoa(x.link)?'':'disabled')+'</div>').join('')+
+        bt(l.length?'+ Outra playlist':'+ Adicionar playlist','m.add',l.length?'':'p')+'<div class="d">No '+url('https://open.spotify.com','Spotify')+', abra a playlist, toque em Compartilhar e copie o link.</div></div>';
+      h+='<div class="c">'+tit('Primeira vez ou não tocou?')+'<div class="d">Deixe a tela inicial aberta na TV e toque abaixo. O Spotify abre na TV: entre na sua conta e dê play. Se a tela inicial não voltar, aperte Voltar no controle.</div>'+bt('Abrir o Spotify na TV','m.abrir','',playlists(C).length?'':'disabled')+
+        (MS.cobre===false?'<div class="av"><b>Para trocar de playlist sem o Spotify aparecer</b>, a TV precisa de uma permissão. Sem ela, continua o que tocou por último.</div>'+(ST.fire?'':bt('Permitir na TV','tv:cobrir'))+adb():'')+'</div>';
+    }
+  }
+  h+='<div class="c">'+tit('Caixa Bluetooth','<span id="cxb">'+caixa()+'</span>')+bt('Configurar Bluetooth na TV','tv:bluetooth')+'</div>';
+  $('#s3').innerHTML=h;
+}
+const lkRuim=x=>!txt(x.link)||playlistBoa(x.link)?'':/^https?:\/\/spotify\./.test(x.link)?'Abrindo o link curto…':'Este link não é de uma playlist do Spotify.';
+let SO={};const caixa=()=>SO.btNome?'Conectada: '+esc(SO.btNome):SO.bt==='sem'?'Esta TV não tem Bluetooth':SO.bt==='conectado'?'Conectada':SO.bt==='desligado'?'Bluetooth desligado':'Nenhuma caixa conectada';
+async function mandaMus(c){msE='';try{await salva();await envia('/api/musica',{cmd:c})}catch(e){msE=e.message}setTimeout(musVe,700)}
+async function musVe(){try{const a=JSON.stringify([MS.tem,MS.cobre]);MS=await pj('/api/musica');SO=await pj('/api/som');if(a!==JSON.stringify([MS.tem,MS.cobre]))semDigitar(pag3)}catch(e){return}
+  const e=$('#mst');if(e)e.textContent=musSt();const b=$('#mtp');if(b)b.innerHTML=MS.tocando?icPara:icToca;const c=$('#cxb');if(c)c.innerHTML=caixa()}
+/* ---------- 4. plano de fundo ---------- */
+const MODOS=[['tmdb','Filmes e séries'],['galeria','Fotos e vídeos'],['youtube','YouTube'],['cor','Só a cor']];
+function pag4(){
+  const f=C.fundo,l=f.itens,tempo='<label>Trocar a cada<select class="f" data-n="fundo.seg">'+[8,15,30,60,300].concat([8,15,30,60,300].includes(f.seg)?[]:[f.seg]).map(x=>op(x,x<60?x+' segundos':x/60+(x===60?' minuto':' minutos'),f.seg)).join('')+'</select></label>';
+  let h='<div class="c">'+tit('O que aparece no fundo')+seg(2,MODOS,f.modo,'b.modo');
+  if(f.modo==='tmdb')h+=tempo+'<div class="d">Escolha os streamings na página Filmes e Séries.</div>'+(FI&&!FI.tem?'<div class="av">Falta a chave do TMDB, na página Filmes e Séries.</div>':'');
+  if(f.modo==='youtube')h+=cx('Link do vídeo',f.yt,'fundo.yt','https://youtu.be/...',LK)+'<div class="er" id="yte" role="alert">'+ytRuim()+'</div><div class="d">Toca sem som e repete, para não atrapalhar a música.</div>';
+  h+='</div>';
+  if(f.modo==='galeria')h+='<div class="c">'+tit('Galeria',l.length?l.length+(l.length===1?' item':' itens')+(ESP?', '+tam(ESP)+' livres na TV':''):'Envie fotos e vídeos do celular')+bt('+ Fotos e vídeos','g.add','p')+l.map((x,i)=>'<div class="e"'+(x.off?' style="opacity:.55"':'')+'><div class="gl"><span class="m"'+(x.thumb||x.t==='foto'?' style="background-image:url(\''+esc(x.thumb||x.url)+'\')"':'')+'>'+(x.t==='video'?'VÍDEO':'')+'</span><b>'+esc(x.nome||'')+'</b></div><div class="li">'+bt(x.off?'Mostrar':'Ocultar','g.off:'+i,'','style="flex:1;min-height:44px"')+mover('g',i,l.length)+bi(X,'g.tira:'+i,'Apagar da TV')+'</div></div>').join('')+(l.length?tempo:'')+'<div class="d">Na horizontal ficam melhores. Vídeos tocam sem som até o fim.</div></div>';
+  $('#s4').innerHTML=h;
+}
+const ytRuim=()=>!txt(C.fundo.yt)||ytId(C.fundo.yt)?'':'Este link não é de um vídeo do YouTube.';
+const tam=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
+async function espaco(){try{ESP=(await pj('/api/espaco')).livre}catch(e){}}
+function capa(file){return new Promise(fim=>{
+  const v=document.createElement('video'),u=URL.createObjectURL(file);let ok=false;const sai=r=>{if(ok)return;ok=true;clearTimeout(t);URL.revokeObjectURL(u);fim(r)},t=setTimeout(()=>sai({w:v.videoWidth,h:v.videoHeight}),9000);
+  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+  v.onerror=()=>sai({ruim:true});v.onloadeddata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/3)}catch(e){}};
+  v.onseeked=()=>{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*s)||1;c.height=Math.round(v.videoHeight*s)||1;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>sai({b,w:v.videoWidth,h:v.videoHeight}),'image/jpeg',.8)};
+  v.src=u;v.load()})}
+const EXTV=/\.(mp4|mov|m4v|webm|mkv)$/i;
+async function galeriaEnvia(l){
+  let n=0,mal='';
+  for(const f of l){n++;const de=l.length>1?' '+n+' de '+l.length:'',vid=EXTV.exec(f.name);
+    try{let x={id:novoId(),nome:f.name.replace(/\.[^.]+$/,'').slice(0,60)};
+      if(vid||f.type.startsWith('video/')){
+        if(ESP&&f.size>ESP-3e8)throw new Error('Não cabe na TV ('+tam(f.size)+').');
+        barra('Preparando o vídeo'+de,0);const c=await capa(f);x.t='video';x.thumb=c.b?await sobe(c.b,'thumb','jpg','Preparando o vídeo'+de):'';x.url=await sobe(f,'video',vid?vid[1].toLowerCase():'mp4','Enviando o vídeo'+de);
+      }else{barra('Preparando a foto'+de,0);x.t='foto';x.thumb=await sobe(await reduz(f,320,'image/jpeg'),'thumb','jpg','Enviando a foto'+de);x.url=await sobe(await reduz(f,1920,'image/jpeg'),'foto','jpg','Enviando a foto'+de)}
+      C.fundo.itens.push(x);pag4();mudou()
+    }catch(e){mal=f.name+': '+(e.message||'não foi possível enviar.')}}
+  barra('');await espaco();semDigitar(pag4);if(mal)aviso(mal);
+}
+/* ---------- 5. identidade ---------- */
+const AJL=()=>[['marca','Nome, logotipo e cores',()=>txt(C.nome)||(C.logo?'Com logotipo':'Mazzini TV')],['clima','Clima',()=>txt(C.cidade)||'Escreva a sua cidade'],['apps','Apps favoritos',()=>{const n=(C.apps||[]).filter(a=>!a.off).length;return n+(n===1?' app':' apps')+' em '+(n>6?'2 fileiras':'1 fileira')}],['atalhos','Ícones abaixo dos apps',()=>C.atalhos.filter(a=>!a.off).map(a=>a.nome).join(', ')||'Todos ocultos'],['ligar',ST.fire?'Botão Home e ligar a TV':'Abrir junto com a TV',()=>ST.fire?(!C.casa?'Home abre a tela da Amazon':ST.casa?'Home abre o Mazzini TV':'Falta liberar pelo computador'):'Launcher padrão'],['versao','Atualização',()=>UP&&UP.nova?'Versão '+UP.nova+' disponível':'Versão '+(ST.v||'')]];
+function pag5(){
+  if(!aj){$('#s5').innerHTML='<div class="c" style="padding:4px 0;overflow:hidden">'+AJL().map(a=>'<button type="button" class="mn" data-a="ir:'+a[0]+'"><span>'+a[1]+'<small>'+esc(a[2]())+'</small></span>'+S('M7 4l6 6-6 6')+'</button>').join('')+'</div><div id="pe">Mazzini TV'+(ST.modelo?' em '+esc(ST.modelo):'')+'<br>Clima: MET Norway. Cidades: OpenStreetMap.</div>';return}
+  $('#s5').innerHTML='<button type="button" class="vt" data-a="ir:">'+S('M13 4l-6 6 6 6')+'Identidade</button>'+PG[aj]();
+}
+const opApp=(v,nome,soApps)=>op('','Escolha',v)+'<optgroup label="Funções da TV">'+FUNCOES.map(f=>op(f[0],f[1],v)).join('')+'</optgroup><optgroup label="Apps instalados">'+APPS.map(x=>op(x.pkg,x.name,v)).join('')+(v&&v[0]!=='@'&&!APPS.some(x=>x.pkg===v)?op(v,nome+' (não instalado)',v):'')+'</optgroup>';
+const linhaBt=(k,a,i,n)=>'<div class="li">'+bt(bib===k+a.id?'Fechar':'Nome e ícone',k+'.bib:'+a.id,'','aria-expanded="'+(bib===k+a.id)+'" style="flex:1;min-height:44px"')+bt(a.off?'Mostrar':'Ocultar',k+'.off:'+i,'','style="flex:1;min-height:44px"')+'</div><div class="li" style="justify-content:flex-end">'+mover(k,i,n)+bi(X,k+'.tira:'+i,'Remover')+'</div>';
+const PG={
+  marca(){const k=C.cores,igual=Object.keys(CORES).every(z=>CORES[z]===k[z]);
+    return '<div class="c">'+tit('Nome e logotipo','O nome aparece quando não há logotipo')+cx('Nome',C.nome,'nome','Mazzini TV','maxlength="40"')+
+    '<div class="li"><div class="lg">'+(C.logo?'<img alt="Logotipo" src="'+esc(C.logo)+'">':'<span style="color:#fff;font-size:12px">Sem logo</span>')+'</div>'+bt(C.logo?'Trocar logotipo':'Enviar logotipo','i.logo','p','style="flex:1"')+(C.logo?bi(X,'i.logo0','Remover logotipo'):'')+'</div>'+
+    (C.logo?seg(2,[['orig','Original'],['sem','Sem fundo']],C.logoM||'orig','i.fundo'):'')+(avLogo?'<div class="av">'+avLogo+'</div>':'')+'</div>'+
+    '<div class="c">'+tit('Cores')+[['destaque','Destaque (botão)'],['texto','Textos'],['fundo','Fundo']].map(z=>'<label class="cr"><input type="color" data-c="'+z[0]+'" value="'+k[z[0]]+'">'+z[1]+'</label>').join('')+'<div class="av" id="ctr" style="'+(ruimCor()?'':'display:none')+'">O texto está difícil de ler sobre este fundo. Escolha cores mais diferentes.</div>'+(igual?'':bt('Voltar às cores padrão','i.cores'))+'</div>'},
+  clima(){return '<div class="c">'+tit('Clima no topo','Mostra a temperatura e o nome da cidade')+cx('Cidade',C.cidade,'cidade','Ex.: Guarujá, SP')+'<div class="d" id="cli" role="status">'+cliTx()+'</div></div>'},
+  apps(){const l=C.apps||[];return '<div class="c">'+tit('Apps favoritos','Até 12: 6 na fileira de cima e 6 na de baixo')+l.map((a,i)=>{const lib=LIB.some(z=>z[1]===a.ic),u=lib?'/lib/apps/'+a.ic+'.png':a.ic==='enviado'?a.img:'';
+    return '<div class="e"'+(a.off?' style="opacity:.55"':'')+'><div class="li"><div class="ic">'+(u?'<img class="t" alt="" src="'+esc(u)+'">':ICF[a.pkg]?svg(ICF[a.pkg]):a.pkg?'<img class="o" alt="" src="/api/appicon?pkg='+encodeURIComponent(a.pkg)+'">':'')+'</div><select class="f" data-ap="'+i+'" aria-label="App">'+opApp(a.pkg,a.nome)+'</select></div>'+linhaBt('a',a,i,l.length)+
+      (bib==='a'+a.id?cx('Nome na tela',a.nome,'apps.'+i+'.nome','')+'<div class="g g3">'+LIB.map(z=>'<button type="button" class="bi'+(a.ic===z[1]?' on':'')+'" data-a="a.ic:'+i+'.'+z[1]+'" aria-label="'+z[0]+'"><img alt="" src="/lib/apps/'+z[1]+'.png"></button>').join('')+'</div><div class="g g2">'+bt('Original do app','a.ic:'+i+'.original',a.ic==='original'?'on':'')+bt('Enviar imagem','a.env:'+i,a.ic==='enviado'?'on':'')+'</div><div class="d">Imagem na horizontal, 800 x 480. O nome só aparece com o ícone original.</div>':'')+'</div>'}).join('')+
+    (l.length<12?bt('+ App','a.add','p'):'')+bt('Voltar aos apps padrão','a.seis')+'</div>'},
+  atalhos(){const l=C.atalhos;return '<div class="c">'+tit('Ícones abaixo dos apps','Troque o que cada um abre, o ícone e a ordem')+l.map((a,i)=>'<div class="e"'+(a.off?' style="opacity:.55"':'')+'><div class="li"><div class="rd">'+(a.ic==='enviado'?'<img class="t" alt="" src="'+esc(a.img)+'">':a.ic==='original'?'<img alt="" src="/api/appicon?pkg='+encodeURIComponent(a.pkg)+'">':svg(a.ic))+'</div><div style="flex:1;min-width:0"><b>'+esc(a.nome||'Sem nome')+'</b><select class="f" data-at="'+i+'" aria-label="O que abre" style="width:100%;margin-top:4px">'+opApp(a.pkg,a.nome)+'</select></div></div>'+linhaBt('t',a,i,l.length)+
+      (bib==='t'+a.id?cx('Nome na tela',a.nome,'atalhos.'+i+'.nome','')+'<div class="g g4">'+ICS.map(z=>'<button type="button" class="gi'+(a.ic===z?' on':'')+'" data-a="t.ic:'+i+'.'+z+'" aria-label="Ícone '+z+'">'+svg(z)+'</button>').join('')+'</div><div class="g g2">'+bt('Original do app','t.ic:'+i+'.original',a.ic==='original'?'on':'',a.pkg&&a.pkg[0]!=='@'?'':'disabled')+bt('Enviar imagem','t.env:'+i,a.ic==='enviado'?'on':'')+'</div>':'')+'</div>').join('')+
+    (l.length<9?bt('+ Ícone','t.add','p'):'')+bt('Voltar aos ícones padrão','t.seis')+'<div class="d">Home abre a tela original da TV. HDMI funciona em TVs com Android; TV Box e Fire TV Stick não têm entradas. AirDrop abre o LocalSend.</div></div>'},
+  ligar(){return ST.fire?'<div class="c">'+topo('Botão Home',C.casa?ST.casa?'Abre o Mazzini TV':'Falta liberar pelo computador':'Abre a tela da Amazon',C.casa,'casa')+
+      (C.casa&&!ST.casa?'<div class="av">A Fire TV não deixa trocar o launcher. Com esta permissão, o Mazzini TV percebe quando a tela da Amazon aparece e abre por cima. Libere uma vez só.</div>'+adb('pm grant br.mazzinitv.app android.permission.WRITE_SECURE_SETTINGS')+'<div class="d">Depois, espere alguns segundos: esta página avisa quando estiver ligado.</div>':'')+
+      '<div class="d">A tela da Amazon pode aparecer por um instante. Para ficar nela, use o ícone Home do Mazzini TV.</div></div>'+
+      '<div class="c">'+topo('Abrir ao ligar a TV','Aparece sozinho quando a Fire TV liga ou acorda',C.ligar,'ligar')+(C.ligar&&ST.sdk>=29&&!ST.cobre&&!ST.casa?'<div class="av">Nesta Fire TV, isso funciona depois de liberar o Botão Home, acima.</div>':'')+'</div>'
+    :'<div class="c">'+tit('Launcher padrão','Abre junto com a TV e no botão Home do controle')+bt('Usar o Mazzini TV','tv:padrao','p')+bt('Voltar ao launcher de fábrica','tv:fabrica')+'<div class="d">Confirme na TV com o controle remoto.</div></div>'},
+  versao(){return '<div class="c">'+tit('Atualização','Versão '+esc(ST.v||''))+'<div id="up">'+upTx()+'</div></div>'}
+};
+const cliTx=()=>!txt(C.cidade)?'Sem cidade, o clima não aparece.':!CLI?'Consultando…':CLI.erro?esc(CLI.erro):CLI.graus!==undefined?'Agora em '+esc(CLI.cidade)+': '+CLI.graus+'°':'Consultando…';
+let tC=0;function leCli(ms){clearTimeout(tC);CLI=null;tC=setTimeout(async()=>{if(!txt(C.cidade))return;try{await salva();CLI=await pj('/api/clima')}catch(e){return}const x=$('#cli');if(x)x.innerHTML=cliTx()},ms||0)}
+function ruimCor(){const a=lum(C.cores.texto),b=lum(C.cores.fundo);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)<4.5}
+function upTx(){const u=UP||{};
+  if(u.fase==='baixando')return '<div class="d">Baixando '+u.pct+'%</div>';if(u.fase==='instalando')return '<div class="d">'+esc(u.msg)+'</div>';
+  return (u.nova?'<div class="d" style="margin-bottom:8px"><b>Versão '+esc(u.nova)+' disponível.</b></div>'+bt('Atualizar agora','u.vai','p'):bt('Procurar versão nova','u.ve'))+(u.fase==='assinatura'?'<div class="av" style="margin-top:8px">O APK novo tem outra assinatura. Desinstale o app da TV e instale o novo. '+esc(u.msg)+'</div>':u.msg?'<div class="d" style="margin-top:8px">'+esc(u.msg)+'</div>':u.ok&&!u.nova?'<div class="d" style="margin-top:8px">Você tem a versão mais nova.</div>':'')}
+function upPoe(){const e=$('#up');if(e)e.innerHTML=upTx()}
+async function upSegue(){try{UP=await pj('/api/atualiza?so=1');upPoe();if(UP.fase==='baixando'||UP.fase==='instalando')setTimeout(upSegue,1200)}catch(e){setTimeout(upSegue,3000)}}
+/* Tira o fundo liso do logotipo, no próprio celular. */
+function semFundo(img,miolo){
+  const W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const o=x.getImageData(0,0,W,H),d=o.data,n=W*H,bd=[];let vaz=0;
+  for(let i=0;i<W;i++)bd.push(i,(H-1)*W+i);for(let i=0;i<H;i++)bd.push(i*W,i*W+W-1);
+  const op=bd.filter(i=>{if(d[i*4+3]<200){vaz++;return false}return true});
+  if(vaz>bd.length*.5)return {ja:true,c:apara(c,d)};
+  const med=k=>{const l=op.map(i=>d[i*4+k]).sort((a,b)=>a-b);return l[l.length>>1]},F=[med(0),med(1),med(2)],dist=i=>Math.hypot(d[i*4]-F[0],d[i*4+1]-F[1],d[i*4+2]-F[2]),T=42;
+  if(op.filter(i=>dist(i)<T).length<op.length*.8)return {ruim:true};
+  const f=new Uint8Array(n),q=new Int32Array(n);let a=0,b=0;const poe=i=>{if(!f[i]&&(d[i*4+3]<40||dist(i)<T)){f[i]=1;q[b++]=i}};
+  bd.forEach(poe);if(miolo)for(let i=0;i<n;i++)if(dist(i)<T*.6)poe(i);
+  while(a<b){const i=q[a++],X=i%W;if(X)poe(i-1);if(X<W-1)poe(i+1);if(i>=W)poe(i-W);if(i<n-W)poe(i+W)}
+  if(b>n*.995)return {ruim:true};
+  /* Contorno: a mistura com o fundo vira transparência, para não sobrar uma borda clara. */
+  const D=new Float32Array(n);for(let i=0;i<n;i++)D[i]=f[i]?0:dist(i);
+  const mud=[];
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=y*W+X;if(f[i])continue;let perto=false,mx=D[i];
+    for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const yy=y+v,xx=X+u;if(yy<0||xx<0||yy>=H||xx>=W)continue;const j=yy*W+xx;if(f[j]){if(Math.abs(u)<2&&Math.abs(v)<2)perto=true}else if(D[j]>mx)mx=D[j]}
+    if(perto&&D[i]<mx*.92)mud.push(i,Math.max(.05,D[i]/mx))}
+  for(let k=0;k<mud.length;k+=2){const i=mud[k]*4,al=mud[k+1];for(let z=0;z<3;z++)d[i+z]=Math.max(0,Math.min(255,F[z]+(d[i+z]-F[z])/al));d[i+3]*=al}
+  for(let i=0;i<n;i++)if(f[i])d[i*4+3]=0;
+  x.putImageData(o,0,0);return {c:apara(c,d)};
+}
+/* Corta a sobra transparente em volta e mede se o desenho é escuro. */
+function apara(c,d){
+  const W=c.width,H=c.height;let x0=W,y0=H,x1=-1,y1=-1,s=0,m=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,al=d[i+3];if(al<24)continue;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(Math.max(d[i],d[i+1],d[i+2])<70)s+=al;m+=al}
+  if(x1<0)return c;const r=document.createElement('canvas');r.width=x1-x0+1;r.height=y1-y0+1;r.getContext('2d').drawImage(c,-x0,-y0);r.escuro=s/m>.35;return r;
+}
+
+async function fundo(modo){
+  avLogo='';if(!C.logoO)C.logoO=C.logo;
+  if(modo==='orig'){C.logo=C.logoO;C.logoM='orig';return}
+  barra('Removendo o fundo…',.3);const r=semFundo(await abreImg(C.logoO),true);
+  if(r.ruim){C.logo=C.logoO;C.logoM='orig';avLogo='O fundo deste logotipo não é liso. Envie um PNG com fundo transparente.';return}
+  C.logo=await sobe(await new Promise(f=>r.c.toBlob(f,'image/png')),'logo','png');C.logoM='sem';
+  avLogo=r.c.escuro&&lum(C.cores.fundo)<.2?'Este logotipo é escuro e pode sumir no fundo escuro. Se acontecer, envie a versão branca ou use o Original.':'';
+}
+/* ---------- imagens ---------- */
+const abreImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Não foi possível abrir esta imagem. Use JPG ou PNG.'));i.src=src});
+async function reduz(file,max,tipo){
+  const u=URL.createObjectURL(file);try{const i=await abreImg(u),s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*s));c.height=Math.max(1,Math.round(i.naturalHeight*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,tipo,.9));if(!b)throw new Error('Imagem grande demais.');return b}finally{URL.revokeObjectURL(u)}
+}
+function barra(t,p){const e=$('#env');e.style.display=t?'block':'none';if(t){e.firstChild.textContent=t;e.querySelector('i').style.width=Math.round((p||0)*100)+'%'}}
+const sobe=(b,slot,ext,t)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST','/api/upload?slot='+slot+'&ext='+ext);x.setRequestHeader('Content-Type','application/octet-stream');
+  x.upload.onprogress=e=>barra((t||'Enviando imagem')+' '+(e.total?Math.round(e.loaded/e.total*100):0)+'%',e.total?e.loaded/e.total:0);x.onerror=()=>no(new Error('O envio foi interrompido. Confira o Wi-Fi e tente de novo.'));
+  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}j.url?ok(j.url):no(new Error(j.error||'Não foi possível enviar.'))};x.send(b)});
+let aoEscolher=null;
+function imagem(max,tipo,slot,f){const a=$('#arq');a.value='';aoEscolher=async file=>{barra('Enviando imagem…',.1);await f(await sobe(await reduz(file,max,tipo),slot,tipo==='image/png'?'png':'jpg'))};a.click()}
+$('#arq').onchange=async e=>{const l=e.target.files,f=aoEscolher;if(!l.length||!f)return;try{await f(l[0]);tudo();mudou()}catch(x){aviso(x.message||'Não foi possível enviar.')}barra('')};
+$('#gal').onchange=e=>{const l=[...e.target.files];if(l.length)galeriaEnvia(l)};
+/* ---------- ações ---------- */
+const troca=(l,i,d)=>{const j=i+d;if(j<0||j>=l.length)return;const t=l[i];l[i]=l[j];l[j]=t};
+const fonte=id=>C.noticias.fontes.find(f=>f.id===+id);
+/* Cada ação devolve a página que muda; com "não salva", nada vai para a TV. */
+const NS=0;
+const AC={
+  'ir':k=>{aj=k;bib='';pag5();scrollTo(0,0);if(k==='clima')leCli();return NS},
+  'f.op':k=>{C.filmes[k]=!C.filmes[k];leFil(300);return pag1},'f.sv':i=>{const l=C.filmes.servicos,k=l.indexOf(+i);k<0?l.push(+i):l.splice(k,1);leFil(1200);return pag1},'f.troca':()=>{trocaK=true;pag1();return NS},
+  'b.modo':m=>{C.fundo.modo=m;pag1();if(m==='galeria')espaco().then(()=>semDigitar(pag4));return pag4},'g.add':()=>{const g=$('#gal');g.value='';g.click();return NS},'g.off':i=>{const x=C.fundo.itens[i];x.off=!x.off;return pag4},'g.sobe':i=>{troca(C.fundo.itens,+i,-1);return pag4},'g.desce':i=>{troca(C.fundo.itens,+i,1);return pag4},'g.tira':i=>{C.fundo.itens.splice(+i,1);return pag4},
+  'n.vel':v=>{C.noticias.vel=+v;return pag2},
+  'f.chave':()=>{const v=txt($('#tk').value);if(!v){kE='Cole o token primeiro.';pag1();return NS}aviso('Conferindo com o TMDB…');envia('/api/filmes/chave',{chave:v}).then(()=>{kE='';trocaK=false;FI=SV=null;try{$('#tv iframe').contentWindow.leFilmes()}catch(e){}$('#msg').style.display='none';pag1();leFil()}).catch(e=>{$('#msg').style.display='none';kE=e.message;pag1()});return NS},
+  'n.on':()=>{C.noticias.on=!C.noticias.on;leNot(300);return pag2},'n.f':i=>{const f=fonte(i);f.on=!f.on;leNot(300);return pag2},
+  'n.busca':()=>{C.noticias.fontes.push({id:novoId(),r:'busca',on:true,q:''});return pag2},'n.outro':()=>{C.noticias.fontes.push({id:novoId(),r:'outro',on:true,link:'',nome:'',tema:false});return pag2},
+  'n.tira':i=>{C.noticias.fontes=C.noticias.fontes.filter(f=>f.id!==+i);leNot(300);return pag2},'n.tm':i=>{const f=fonte(i);f.tema=!f.tema;return pag2},
+  'n.tema':()=>{C.noticias.tema=!C.noticias.tema;return pag2},'n.pes':()=>{C.noticias.pesadas=!C.noticias.pesadas;return pag2},'n.testa':()=>{testa();return NS},
+  'm.on':()=>{const m=C.musica;m.on=!m.on;if(m.on&&!m.radio&&m.fonte==='radio')m.radio='http://tun.in/'+RADIOS[1][1];setTimeout(musVe,3000);return pag3},
+  'm.fonte':v=>{C.musica.fonte=v;if(v==='radio'&&!C.musica.radio)C.musica.radio='http://tun.in/'+RADIOS[1][1];return pag3},'m.fav':i=>{C.musica.radio='http://tun.in/'+RADIOS[i][1];msE='';setTimeout(musVe,3000);return pag3},
+  'm.add':()=>{C.musica.listas.push({id:novoId(),nome:'',link:''});return pag3},'m.tira':i=>{C.musica.listas.splice(+i,1);return pag3},'m.sobe':i=>{troca(C.musica.listas,+i,-1);return pag3},'m.desce':i=>{troca(C.musica.listas,+i,1);return pag3},
+  'm.cmd':c=>{mandaMus(c).then(()=>setTimeout(rele,1500));return NS},'m.toca':()=>{mandaMus(MS.tocando?'pause':'play');return NS},'m.pl':i=>{mandaMus('tocar:'+i);return NS},'m.abrir':()=>{mandaMus('abrir:'+playlists(C)[0].id);return NS},
+  'a.bib':i=>{bib=bib==='a'+i?'':'a'+i;pag5();return NS},'a.off':i=>{C.apps[i].off=!C.apps[i].off;return pag5},'a.sobe':i=>{troca(C.apps,+i,-1);return pag5},'a.desce':i=>{troca(C.apps,+i,1);return pag5},'a.tira':i=>{C.apps.splice(+i,1);return pag5},
+  'a.ic':v=>{const k=v.indexOf('.');C.apps[+v.slice(0,k)].ic=v.slice(k+1);return pag5},'a.env':i=>{const a=C.apps[i];imagem(800,'image/png','app',u=>{a.img=u;a.ic='enviado'});return NS},
+  'a.add':()=>{C.apps.push({id:novoId(),pkg:'',nome:'',ic:'original'});return pag5},'a.seis':()=>{C.apps=appsPadrao(APPS).map(a=>Object.assign(a,{id:novoId()}));bib='';return pag5},
+  't.bib':i=>{bib=bib==='t'+i?'':'t'+i;pag5();return NS},'t.off':i=>{C.atalhos[i].off=!C.atalhos[i].off;return pag5},'t.sobe':i=>{troca(C.atalhos,+i,-1);return pag5},'t.desce':i=>{troca(C.atalhos,+i,1);return pag5},'t.tira':i=>{C.atalhos.splice(+i,1);return pag5},
+  't.ic':v=>{const k=v.indexOf('.');C.atalhos[+v.slice(0,k)].ic=v.slice(k+1);return pag5},'t.env':i=>{const a=C.atalhos[i];imagem(256,'image/png','atalho',u=>{a.img=u;a.ic='enviado'});return NS},
+  't.add':()=>{C.atalhos.push({id:novoId(),pkg:'',nome:'',ic:'estrela'});return pag5},'t.seis':()=>{C.atalhos=atalhosPadrao().map(a=>Object.assign(a,{id:novoId()}));bib='';return pag5},
+  'casa':()=>{C.casa=!C.casa;return pag5},'ligar':()=>{C.ligar=!C.ligar;return pag5},'tv':f=>{envia('/api/tv',{faz:f}).then(()=>aviso('Olhe para a TV e confirme com o controle remoto.')).catch(e=>aviso(e.message));return NS},
+  'i.logo':()=>{imagem(1000,'image/png','logo',async u=>{C.logo=C.logoO=u;await fundo('sem')});return NS},'i.logo0':()=>{C.logo=C.logoO=C.logoM=avLogo='';return pag5},
+  'i.fundo':v=>{fundo(v).then(()=>{pag5();mudou()}).catch(e=>aviso(e.message)).then(()=>barra(''));return NS},
+  'i.cores':()=>{C.cores=Object.assign({},CORES);return pag5},
+  'u.ve':async()=>{UP={msg:'Procurando…'};upPoe();try{UP=await pj('/api/atualiza?forca=1');UP.ok=true}catch(e){UP={msg:'A TV não respondeu.'}}upPoe()},
+  'u.vai':async()=>{try{await envia('/api/atualiza')}catch(e){}UP=Object.assign({},UP,{fase:'baixando',pct:0,msg:''});upPoe();setTimeout(upSegue,800)}
+};
+async function rele(){if(pend||salvando)return;try{const a=C.musica.radio;await busca();if(a!==C.musica.radio)semDigitar(pag3)}catch(e){}}
+addEventListener('click',e=>{
+  const n=e.target.closest('[data-aba]');
+  if(n){$$('[data-aba]').forEach(b=>{b.classList.toggle('on',b===n);b===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});$$('.aba').forEach(a=>a.classList.toggle('on',a.id==='a'+n.dataset.aba));scrollTo(0,0);return}
+  const b=e.target.closest('[data-a]');if(!b||b.disabled||!carregado)return;
+  const k=b.dataset.a.indexOf(':'),a=k<0?b.dataset.a:b.dataset.a.slice(0,k),r=AC[a](k<0?'':b.dataset.a.slice(k+1));
+  if(typeof r==='function'){r();mudou();const f=$('[data-a="'+b.dataset.a+'"]');if(f)f.focus({preventScroll:true})}
+});
+let tL=0;
+addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;if(!carregado)return;
+  if(d.c){C.cores[d.c]=t.value;$('#ctr').style.display=ruimCor()?'':'none';mudou();return}
+  if(!d.p)return;const p=d.p.split('.'),u=p.pop();let o=C;p.forEach(k=>o=o[k]);o[u]=t.value;
+  if(d.p==='nome')sit(true);if(d.p==='cidade')leCli(1500);if(d.p==='fundo.yt')$('#yte').innerHTML=ytRuim();if(d.p.startsWith('noticias.'))leNot(1500);
+  if(/listas\.\d+\.link/.test(d.p)){const x=o,i=p[2];$('[data-lk="'+i+'"]').innerHTML=lkRuim(x);const b=$('[data-a="m.pl:'+x.id+'"]');b.disabled=!playlistBoa(x.link);const ab=$('[data-a="m.abrir"]');if(ab)ab.disabled=!playlists(C).length;clearTimeout(tL);
+    if(/^https?:\/\/spotify\./.test(txt(x.link)))tL=setTimeout(async()=>{try{x.link=(await envia('/api/musica/link',{link:x.link})).link||'link curto inválido'}catch(z){}semDigitar(pag3);t.blur();mudou()},500)}
+  mudou();
+});
+addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;if(!carregado)return;
+  if(d.n){const p=d.n.split('.');C[p[0]][p[1]]=+t.value;mudou()}
+  const esco=(a,at)=>{const x=APPS.find(z=>z.pkg===t.value),f=FUNCOES.find(z=>z[0]===t.value);a.pkg=t.value;if(x||f)a.nome=f?f[1]:x.name;
+    if(at)a.ic=x?'original':ICF[t.value]||'estrela';
+    else if(f)a.ic=f[0]==='@tv'?'tv-ao-vivo':f[0]==='@arquivos'?'arquivos':'original';else if(x){const l=LIB.find(z=>simples(z[0])===simples(x.name));a.ic=l?l[1]:'original'}t.blur();pag5();mudou()};
+  if(d.ap!==undefined)esco(C.apps[+d.ap]);if(d.at!==undefined)esco(C.atalhos[+d.at],1);
+  if(d.c)pag5();
+});
+/* ---------- começo ---------- */
+function tudo(){pag1();pag2();pag3();pag4();pag5();sit(true)}
+(async function abre(){
+  try{const r=await Promise.all([pj('/api/apps').catch(()=>[]),pj('/api/status'),pj('/api/musica').catch(()=>({})),pj('/api/som').catch(()=>({}))]);APPS=r[0];ST=r[1];MS=r[2];SO=r[3];await busca()}catch(e){sit(false);setTimeout(abre,3000);return}
+  carregado=true;tudo();
+  /* No primeiro acesso, grava o padrão para a TV saber que já foi configurada. */
+  if(REV==='0'){pend=true;salva()}
+  previa();leFil();leNot();testa();leCli();espaco();pj('/api/atualiza').then(u=>{UP=u;if(!aj)pag5();upPoe();if(u.nova)aviso('Versão '+u.nova+' disponível em Identidade, Atualização.')}).catch(()=>{});
+  setInterval(()=>{if(document.hidden)return;musVe();vigia()},4000);
+})();
+/* Outro celular ou o controle da TV mudou algo: atualiza se ninguém estiver mexendo aqui. */
+async function vigia(){if(pend||salvando)return;try{const s=await pj('/api/status');sit(true);if(s.cobre!==ST.cobre||s.casa!==ST.casa){ST=s;semDigitar(()=>{pag3();pag5()})}if(s.rev!==REV&&!pend&&!salvando){const a=document.activeElement;if(a&&a.matches('input,select'))return;await busca();tudo();previa()}}catch(e){sit(false)}}
+</script></body></html>

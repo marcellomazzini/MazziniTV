@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no"><title>Mazzini TV</title>
+<style>
+@font-face{font-family:Bricolage;src:url(/fonts/bricolage.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}
+body{font-family:Inter,Roboto,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;color:inherit;margin:0;padding:0;border:0;background:none;cursor:pointer}
+button:focus{outline:0}
+/* A janela tem o tamanho exato da TV e corta o resto: o palco de 1920 não pode esticar a página. */
+#janela{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
+#palco{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.cheio{position:absolute;left:0;top:0;width:100%;height:100%}
+.t{font-family:Bricolage,Inter,sans-serif;font-weight:800}
+.tela{display:none}
+/* Com o vídeo no player da TV, a página fica transparente e ele aparece por trás. */
+.furo,.furo body,.furo #palco{background:transparent!important}
+#fundo{background:transparent}
+.ft{position:absolute;left:0;top:0;width:100%;height:100%;background-size:cover;background-position:center;opacity:0;transition:opacity 1s}
+.ft.on{opacity:1}
+#yt{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;opacity:0;transition:opacity 1s}#yt.on{opacity:1}
+#yt>div{position:absolute;left:0;top:-130px;width:1920px;height:1340px}#yt iframe{width:100%;height:100%;border:0;display:block}
+#veu{pointer-events:none}
+/* topo */
+#topo{position:absolute;left:80px;right:80px;top:44px;height:84px;display:flex;align-items:center;text-shadow:0 0 14px rgba(0,0,0,.45)}
+#marca{flex:1;min-width:0;height:80px;display:flex;align-items:center;font-size:46px;letter-spacing:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#marca img{max-height:80px;max-width:400px;object-fit:contain;object-position:left center}
+.wx{display:flex;align-items:center;white-space:nowrap;margin-right:52px}.wx svg{width:66px;height:66px;margin-right:14px}
+.wx b{font-size:52px;font-weight:700;letter-spacing:-1px;margin-right:16px}
+.wx span,#rel span{font-size:24px;font-weight:600;line-height:1.3}.wx span{max-width:300px;overflow:hidden;text-overflow:ellipsis}.wx i{display:block;font-style:normal;font-weight:500;opacity:.88}
+#rel{display:flex;align-items:center;margin-right:40px;white-space:nowrap}
+#rel b{font-size:58px;font-weight:700;letter-spacing:-1px;margin-right:20px}
+#pill{display:flex;align-items:center;padding:8px;border-radius:44px;background:rgba(44,44,46,.82);text-shadow:none}
+#pill button{display:flex;align-items:center;height:68px;padding:0 12px;border-radius:34px;margin:0 3px;color:#fff}
+#pill button:focus{background:#fff;color:#111113}
+#pill svg{width:44px;height:44px;display:block}
+#pill span{max-width:230px;margin:0 8px 0 12px;font-size:26px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* filme do fundo */
+#meio{position:absolute;left:80px;right:80px;top:150px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;transition:opacity .35s}
+#meio.tr{opacity:0}
+#nt{margin:0;max-width:1150px;line-height:1.05;letter-spacing:-.022em;overflow-wrap:break-word;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+#nl{display:flex;align-items:center;margin-top:26px;font-size:30px;font-weight:600;min-height:76px}
+#nl img{height:60px;width:60px;border-radius:14px;margin-right:14px;display:block}#nf{display:flex;align-items:center;margin-right:32px}
+#ler{height:76px;padding:0 32px;border-radius:24px;font-size:28px;font-weight:700;white-space:nowrap}
+#ler:focus{box-shadow:0 0 0 5px #000,0 0 0 10px #fff}
+/* apps, atalhos e notícias */
+#baixo{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center}
+/* Um dock para cada fileira. */
+.fila{display:flex;justify-content:flex-start;padding:16px;border-radius:38px;background:rgba(52,52,54,.8)}.fila+.fila{margin-top:14px}
+.tile{width:252px;height:146px;border-radius:26px;background:#48484a;color:#fff;font-weight:700;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-right:16px;overflow:hidden;transition:transform .15s;flex:none}
+.tile:last-child{margin-right:0}
+.tile span{max-width:226px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile img{width:70px;height:70px;object-fit:contain;margin-bottom:8px}
+.tile svg{width:64px;height:64px;margin-bottom:8px}
+.tile.bn img{width:100%;height:100%;margin:0;object-fit:cover}
+.tile:focus{transform:scale(1.1);position:relative;z-index:2;box-shadow:0 0 0 5px #fff,0 26px 46px rgba(0,0,0,.55)}
+#at{display:flex;justify-content:center;margin-top:22px}
+.at{width:176px;display:flex;flex-direction:column;align-items:center;font-size:22px;font-weight:600}
+.at>i{width:76px;height:76px;border-radius:50%;background:rgba(72,72,76,.88);color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .15s}
+.at svg{width:40px;height:40px}.at img{width:48px;height:48px;object-fit:contain}.at img.c{width:76px;height:76px;object-fit:cover}
+.at span{max-width:170px;margin-top:8px;height:28px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.at:focus>i{background:#fff;color:#111113;transform:scale(1.14)}
+#rod{position:absolute;left:0;right:0;bottom:0;height:64px;background:rgba(18,18,20,.86);color:#fff;overflow:hidden;display:none}
+.fx{position:absolute;left:0;top:0;height:64px;line-height:64px;white-space:nowrap;font-size:29px;font-weight:600;transform:translateX(1920px)}
+.fx b{font-weight:500;opacity:.68;margin:0 70px 0 16px}
+/* todos os apps */
+#todos{background:rgba(0,0,0,.93);flex-direction:column;padding:70px 100px 0}#todos h1{margin:0 0 34px;font-size:64px;letter-spacing:-2px}
+#tl{flex:1;overflow:hidden;padding:20px 10px 60px;display:flex;flex-wrap:wrap;align-content:flex-start}
+#tl .tile{margin:0 28px 28px 0}
+/* ajustes, por cima da tela inicial */
+#menu{background:rgba(0,0,0,.6);align-items:stretch;justify-content:flex-end}
+#menu>div{width:820px;padding:44px 56px;background:#1d1d1f;display:flex;flex-direction:column;justify-content:center}
+#menu h1{margin:0 0 28px 28px;font-size:72px;line-height:1.05;letter-spacing:-2px}
+#ml{overflow:hidden;padding:4px 0}
+.lm{display:flex;align-items:center;width:100%;height:104px;flex:none;padding:0 28px;border-radius:28px;text-align:left;margin-top:6px}
+.lm svg{flex:none;width:52px;height:52px;margin-right:32px}.lm span{flex:1;min-width:0;font-size:36px;font-weight:600;line-height:1.25}
+.lm i{display:block;font-style:normal;font-size:27px;font-weight:500;color:#b4b4bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm:focus{background:#fff;color:#000}.lm:focus i{color:#48484a}
+/* conectar o celular e detalhes do filme */
+.par{background:#000;padding:0 160px;align-items:center;justify-content:space-between}
+.par .l{flex:1;min-width:0;margin-right:120px}
+.par h1{margin:0;font-size:104px;line-height:1.02;letter-spacing:-3px}
+.par p{margin:36px 0;font-size:38px;font-weight:500;line-height:1.4;color:#d2d2d7}
+#lt{font-size:72px;letter-spacing:-.02em}
+#url{display:inline-block;padding:20px 40px;border-radius:24px;background:#d6d6da;color:#111113;font-size:54px;font-weight:700;letter-spacing:-1px}
+.qr{flex:none;width:600px;padding:48px;border-radius:48px;background:#fff}.qr svg{display:block;width:100%;height:auto}
+.bt{height:88px;padding:0 48px;border:3px solid #fff;border-radius:24px;font-size:32px;font-weight:600}.bt:focus{background:#fff;color:#000}
+</style></head><body>
+<div id="janela"><div id="palco">
+  <div id="home" class="cheio">
+    <div id="fundo" class="cheio"><div id="f0" class="ft"></div><div id="f1" class="ft"></div><div id="yt"></div></div><div id="veu" class="cheio"></div>
+    <div id="topo"><div id="marca" class="t"></div><div id="cl"></div><div id="rel"><b id="hh"></b><span id="dd"></span></div><div id="pill"></div></div>
+    <div id="meio"><h1 class="t" id="nt"></h1><div id="nl"><div id="nf"></div><button id="ler"></button></div></div>
+    <div id="baixo"><div id="dock"></div><div id="at"></div></div>
+    <div id="rod"></div>
+  </div>
+  <div id="todos" class="cheio tela"><h1 class="t">Todos os apps</h1><div id="tl"></div></div>
+  <div id="menu" class="cheio tela"><div><h1 class="t" id="mt"></h1><div id="ml"></div></div></div>
+  <div id="qrn" class="cheio tela par"><div class="l"><h1 class="t" id="lt"></h1><p>Aponte a câmera do celular para ver os detalhes no TMDB.</p><button class="bt" id="qf">Voltar</button></div><div class="qr" id="qq"></div></div>
+  <div id="con" class="cheio tela par"><div class="l"><h1 class="t">Conecte seu celular</h1><p>Com o celular no mesmo Wi-Fi da TV, aponte a câmera para o QR code ou abra este endereço no navegador:</p><div id="url"></div><p style="font-size:30px">Esta tela fecha sozinha quando o celular conectar.</p><button class="bt" id="cf">Fechar</button></div><div class="qr" id="cq"></div></div>
+</div></div>
+<script src="/qrcode.js"></script><script src="/comum.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},A=window.Android;
+/* Dentro do painel, esta mesma página é a prévia: não toca música nem vídeo e não recebe teclas. */
+var PREVIA=/[?&]previa=1/.test(location.search);
+var C=padrao({}),bruto='',tela='home',est={rede:'wifi',sinal:4,bt:'sem'},fora=false,APPS=null;
+function pega(u,f,e){fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(f).catch(function(x){if(e)e(x)})}
+
+/* ---------- tamanho ---------- */
+var medida='';
+function ajusta(){
+  var j=$('janela'),w=j.clientWidth,h=j.clientHeight,s=Math.min(w/1920,h/1080);if(!w||!h)return;medida=w+'x'+h;
+  $('palco').style.transform='translate('+(w-1920*s)/2+'px,'+(h-1080*s)/2+'px) scale('+s+')';
+}
+addEventListener('resize',ajusta);ajusta();
+setInterval(function(){var j=$('janela');if(j.clientWidth+'x'+j.clientHeight!==medida)ajusta()},1500);
+
+/* ---------- telas ---------- */
+function filhos(e){return e?[].slice.call(e.children):[]}
+function todosDe(q){return [].slice.call(document.querySelectorAll(q))}
+function foca(e){if(e&&!PREVIA)e.focus()}
+var ultimo='';
+function mostra(t){if(tela==='home')ultimo=chaveDe(document.activeElement);tela=t;['menu','todos','qrn','con'].forEach(function(i){$(i).style.display=i===t?'flex':'none'})}
+/* Cada botão da tela inicial tem um nome fixo: o foco volta para ele mesmo depois de redesenhar. */
+function chaveDe(e){return e&&e.getAttribute&&(e.getAttribute('data-k')||e.id)||''}
+function volta(k){var e=k&&(document.querySelector('#home [data-k="'+k+'"]')||$(k));foca(e&&e.offsetParent?e:document.querySelector('#dock .tile')||filhos($('at'))[0]||filhos($('pill'))[0])}
+function irInicio(){PILHA=[];mostra('home');volta('')}
+function voltar(){if(tela==='menu'&&PILHA.length>1){PILHA.pop();desenhaMenu();return}if(tela!=='home'){var k=ultimo;PILHA=[];mostra('home');volta(k)}}
+
+/* ---------- relógio ---------- */
+var DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function tique(){
+  var d=new Date(),z=function(n){return (n<10?'0':'')+n},h=z(d.getHours())+':'+z(d.getMinutes()),x=DIAS[d.getDay()]+'<br>'+d.getDate()+' de '+MES[d.getMonth()];
+  if($('hh').textContent!==h)$('hh').textContent=h;if($('dd')._x!==x){$('dd')._x=x;$('dd').innerHTML=x}
+}
+tique();setInterval(tique,1000);
+
+/* ---------- clima ---------- */
+var clima={};
+var SOL='<circle cx="38" cy="38" r="17" fill="currentColor"/><path d="M38 6v8M38 62v8M6 38h8M62 38h8M15 15l6 6M55 55l6 6M15 61l6-6M55 21l6-6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>';
+var NUVEM='<path d="M20 58a14 14 0 010-28 19 19 0 0136-2 15 15 0 012 30Z" fill="currentColor"/>';
+function tempo(c){
+  c=c||'';var noite=/_night$/.test(c);
+  var r=function(i,t){return [i,t]};
+  if(/thunder/.test(c))return r('<g transform="translate(0 -10)">'+NUVEM+'</g><path d="M40 46L30 60h9l-4 13 14-17h-9l5-10z" fill="#ffc83d"/>','Tempestade');
+  if(/snow|sleet/.test(c))return r('<g transform="translate(0 -10)">'+NUVEM+'</g><g fill="currentColor"><circle cx="24" cy="60" r="3.500"/><circle cx="38" cy="67" r="3.500"/><circle cx="52" cy="60" r="3.500"/></g>','Neve');
+  if(/rain/.test(c))return r('<g transform="translate(0 -10)">'+NUVEM+'</g><path d="M25 56l-4 11M39 56l-4 11M53 56l-4 11" stroke="#6cb8ff" stroke-width="5" stroke-linecap="round"/>',/light/.test(c)?'Chuva fraca':/heavy/.test(c)?'Chuva forte':/showers/.test(c)?'Pancadas de chuva':'Chuva');
+  if(/fog/.test(c))return r('<path d="M12 26h52M12 40h52M12 54h52" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>','Neblina');
+  if(/^clearsky|^fair/.test(c))return r(noite?'<path d="M52 47A24 24 0 0129 16a24 24 0 1031 34 22 22 0 01-8-3z" fill="currentColor"/>':SOL,/^fair/.test(c)?'Poucas nuvens':noite?'Céu limpo':'Sol');
+  if(/^partly/.test(c))return r((noite?'<path d="M66 25A13 13 0 0152 7a13.500 13.500 0 1014 18z" fill="currentColor"/>':'<circle cx="54" cy="21" r="9.500" fill="currentColor"/><path d="M54 2v4M35 21h4M69 21h4M40.500 7.500l3 3M67.500 7.500l-3 3" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>')+'<g transform="translate(0 20) scale(.84)">'+NUVEM+'</g>',noite?'Algumas nuvens':'Sol e nuvens');
+  return r(NUVEM,'Nublado');
+}
+function desenhaClima(){
+  var h='';if(txt(C.cidade)&&clima.graus!==undefined){var t=tempo(clima.codigo);h='<div class="wx"><svg viewBox="0 0 76 76">'+t[0]+'</svg><b>'+clima.graus+'°</b><span>'+esc(clima.cidade)+'<i>'+t[1]+'</i></span></div>'}
+  if($('cl')._h!==h){$('cl')._h=h;$('cl').innerHTML=h}
+}
+function leClima(){if(!txt(C.cidade)){clima={};desenhaClima();return}pega('/api/clima',function(j){clima=j;desenhaClima()})}
+
+/* ---------- tela inicial ---------- */
+/* Troca o conteúdo só quando mudou, sem perder o foco. */
+function poeH(e,h,liga){if(e._h===h)return;var k=e.contains(document.activeElement)?chaveDe(document.activeElement):'';e._h=h;e.innerHTML=h;liga();if(k)volta(k)}
+function desenhaPill(){
+  var h='',risco='<path d="M4 3l16 18"/>',t=toca(),nm=musNome();
+  if(C.musica.on)h+='<button id="bM" aria-label="'+(t?'Parar a música':'Tocar a música')+'">'+svg(t?'som':'mudo')+(t&&nm?'<span>'+esc(nm)+'</span>':'')+'</button>';
+  h+='<button id="bW" aria-label="Rede">'+svg(est.rede==='cabo'?'cabo':'wifi',est.rede==='nao'?risco:'')+'</button>';
+  if(est.bt!=='sem')h+='<button id="bB" aria-label="Bluetooth">'+svg('bt',est.bt==='desligado'?risco:est.bt==='conectado'?'<circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="20" cy="12" r="1" fill="currentColor"/>':'')+'</button>';
+  h+='<button id="bA" aria-label="Ajustes">'+svg('cfg')+'</button><button id="bC" aria-label="Configurações da TV">'+svg('engrenagem')+'</button>';
+  poeH($('pill'),h,function(){
+    if($('bM'))$('bM').onclick=function(){musicaCmd(toca()?'pause':'play')};
+    $('bW').onclick=function(){A&&A.wifi()};if($('bB'))$('bB').onclick=function(){A&&A.bluetooth()};$('bA').onclick=abreMenu;$('bC').onclick=function(){A&&A.android()}});
+}
+function tileH(a,k){var u=a.ic==='enviado'?a.img:a.ic&&a.ic!=='original'?'/lib/apps/'+a.ic+'.png':'';
+  return '<button class="tile'+(u?' bn':'')+'" data-k="'+k+'" aria-label="'+esc(a.nome)+'">'+(!u&&ICF[a.pkg]?svg(ICF[a.pkg]):'<img alt="" src="'+esc(u||'/api/appicon?pkg='+encodeURIComponent(a.pkg))+'">')+(u?'':'<span>'+esc(a.nome)+'</span>')+'</button>'}
+function appsJa(){return (C.apps||appsPadrao(APPS||[])).filter(function(a){return a.pkg&&!a.off}).slice(0,12)}
+function atJa(){return C.atalhos.filter(function(a){return a.pkg&&!a.off}).slice(0,9)}
+function desenhaApps(){
+  var ap=appsJa(),at=atJa(),h='',i;for(i=0;i<ap.length;i+=6)h+='<div class="fila">'+ap.slice(i,i+6).map(function(a){return tileH(a,'a'+a.id)}).join('')+'</div>';
+  $('dock').style.display=ap.length?'':'none';
+  poeH($('dock'),h,function(){todosDe('#dock .tile').forEach(function(b,i){b.onclick=function(){abreApp(ap[i].pkg)}})});
+  poeH($('at'),at.map(function(a){return '<button class="at" data-k="t'+a.id+'" aria-label="'+esc(a.nome)+'"><i>'+(a.ic==='enviado'?'<img class="c" alt="" src="'+esc(a.img)+'">':a.ic==='original'?'<img alt="" src="/api/appicon?pkg='+encodeURIComponent(a.pkg)+'">':svg(a.ic))+'</i><span>'+esc(a.nome)+'</span></button>'}).join(''),
+    function(){filhos($('at')).forEach(function(b,i){b.onclick=function(){abreApp(at[i].pkg)}})});
+  lugares();
+}
+/* O filme ocupa o espaço que sobra entre o topo e os apps. */
+function lugares(){
+  var rod=NOTL.length&&C.noticias.on,b=$('baixo');$('rod').style.display=rod?'block':'none';b.style.bottom=(rod?84:40)+'px';
+  $('meio').style.height=Math.max(150,1080-(rod?84:40)-b.offsetHeight-150-24)+'px';
+}
+function desenhaHome(){
+  var f=C.cores.fundo,r=[1,3,5].map(function(i){return parseInt(f.slice(i,i+2),16)}).join(),g=function(a){return 'rgba('+r+','+a+')'},v=$('veu').style;
+  $('palco').style.background=f;$('home').style.color=C.cores.texto;
+  v.background=C.fundo.modo==='cor'?'none':'linear-gradient(180deg,'+g(.72)+','+g(0)+' 22%)'+(C.fundo.modo==='tmdb'?',linear-gradient(90deg,'+g(.86)+','+g(.55)+' 38%,'+g(0)+' 72%)':'')+',linear-gradient(0deg,'+g(.8)+','+g(.25)+' 40%,'+g(0)+' 62%)';
+  $('ler').style.background=C.cores.destaque;$('ler').style.color=lum(C.cores.destaque)>.2?'#111113':'#fff';
+  var m=C.logo?'<img alt="" src="'+esc(C.logo)+'">':esc(txt(C.nome)||'Mazzini TV');if($('marca')._h!==m){$('marca')._h=m;$('marca').innerHTML=m}
+  desenhaPill();desenhaApps();desenhaClima();
+}
+/* "@": função da TV. Os apps são procurados na hora, para valer também para um instalado depois. */
+function abreApp(p){
+  if(PREVIA)return;
+  if(p==='@todos'){abreTodos();return}if(p==='@ajustes'){abreMenu();return}if(!A)return;
+  if(p==='@home'){A.casa();return}if(p==='@config'){A.android();return}if(p==='@hdmi'){abreHdmi();return}
+  if(p.charAt(0)!=='@'){A.abre(p);return}
+  var s=SEIS.filter(function(x){return x[2]===p})[0];
+  pega('/api/apps',function(l){A.abre(s&&achaApp(s,l)||p)},function(){A.abre(p)});
+}
+function abreHdmi(){
+  var l=[];try{l=JSON.parse(A.hdmis())}catch(e){}
+  if(l.length<2){A.hdmi(l.length?l[0].id:'');return}
+  mostra('menu');PILHA=[{t:'HDMI',f:function(){return l.map(function(x){return ['h'+x.id,x.nome,x.on?'Conectado':'','hdmi',function(){A.hdmi(x.id)}]}).concat([VOLTA()])}}];desenhaMenu();
+}
+function abreTodos(){
+  mostra('todos');$('tl').innerHTML='';pega('/api/apps',function(l){APPS=l;if(tela!=='todos')return;
+    $('tl').innerHTML=l.map(function(a,i){return tileH({pkg:a.pkg,nome:a.name,ic:'original'},'x'+i)}).join('');filhos($('tl')).forEach(function(b,i){b.onclick=function(){abreApp(l[i].pkg)}});foca($('tl').firstChild)});
+}
+
+/* ---------- plano de fundo ---------- */
+var FIL=[],L=[],RUIM={},pos=-1,cam=0,tN=0,vezN=0,atual=null,TEMK=true,YTP=null,ytV='',VN=0;
+function leFilmes(){if(C.fundo.modo!=='tmdb')return;pega('/api/filmes',function(j){TEMK=j.tem!==false;FIL=j.itens||[];montaFundo()})}
+window.leFilmes=leFilmes;
+/* Refaz a lista sem interromper o que está na tela, se ele continuar nela. */
+function montaFundo(){
+  var m=C.fundo.modo;if(m!=='youtube')paraYt();
+  L=m==='tmdb'?listaFilmes(FIL,RUIM):m==='galeria'?galeria(C):[];
+  if(m==='youtube'){limpaFundo();youtube(ytId(C.fundo.yt));return}
+  var i=-1;if(atual)L.forEach(function(x,k){if(x.id===atual.id&&(x.img||x.url)===(atual.img||atual.url))i=k});
+  if(i>=0){pos=i;if(atual.t!=='video')agenda();return}
+  pos=-1;if(L.length)passa(1);else limpaFundo();
+}
+function limpaFundo(){clearTimeout(tN);vezN++;atual=null;foto('');paraVideo();
+  $('nt').textContent='';$('nf').textContent=C.fundo.modo==='tmdb'&&!TEMK?'Para ver filmes aqui, cadastre a chave do TMDB no painel do celular.':'';$('ler').style.display='none';$('meio').className=''}
+function agenda(){clearTimeout(tN);if(L.length>1||(L.length&&!atual))tN=setTimeout(function(){if(fora||tela==='con'||tela==='qrn'){agenda();return}passa(1)},C.fundo.seg*1000)}
+function passa(d){if(!L.length)return;pos=((pos<0&&d<0?0:pos)+d+L.length)%L.length;poe(L[pos])}
+/* A foto carrega antes de aparecer. Se falhar, passa para a próxima. */
+function poe(x){
+  var v=++vezN,u=x.img||x.url;clearTimeout(tN);
+  if(x.t==='video'&&!PREVIA){abreVideo(x,v);return}
+  if(x.t==='video')u=x.thumb||'';if(!u){pinta(x,'');return}
+  var i=new Image(),t=setTimeout(function(){fim(false)},15000);
+  function fim(ok){if(v!==vezN)return;clearTimeout(t);i.onload=i.onerror=null;if(ok){pinta(x,u);return}falhou(x)}
+  i.onload=function(){fim(true)};i.onerror=function(){fim(false)};i.src=u;
+}
+function falhou(x){if(x.filme){RUIM[x.img]=1;L=listaFilmes(FIL,RUIM);pos--}else x.ruim=(x.ruim||0)+1;
+  /* Tudo com problema (sem internet, por exemplo): espera em vez de ficar tentando sem parar. */
+  if(!L.length){limpaFundo();RUIM={};tN=setTimeout(montaRede,60000);return}clearTimeout(tN);tN=setTimeout(function(){passa(1)},x.ruim>1?10000:300)}
+function montaRede(){leFilmes()}
+function foto(u){
+  var a=$('f'+cam),b=$('f'+(1-cam));if(u&&a._u===u&&a.className.indexOf('on')>0)return;
+  if(u){b._u=u;b.style.backgroundImage='url("'+u.replace(/["\\\n]/g,encodeURIComponent)+'")';b.className='ft on';cam=1-cam}
+  a.className='ft';setTimeout(function(){if(a.className==='ft'){a.style.backgroundImage='';a._u=''}},1100);
+}
+function pinta(x,u){
+  var era=atual;atual=x;if(x.t!=='video')paraVideo();foto(u);agenda();
+  if(!x.filme){if(era&&era.filme||$('nt').textContent||$('nf').textContent){$('nt').textContent='';$('nf').innerHTML=''}sumeLer();return}
+  $('meio').className='tr';
+  setTimeout(function(){if(atual!==x)return;titulo(x.t);$('nf').innerHTML=linhaFilme(x);var ap=appDe(x);$('ler').textContent=ap?'Abrir '+ap.name:'Ver detalhes';$('ler').style.display='';$('meio').className=''},350);
+}
+function sumeLer(){var f=document.activeElement===$('ler');$('ler').style.display='none';if(f)volta('')}
+function titulo(t){var e=$('nt'),s,max=$('meio').offsetHeight-110;e.textContent=t;for(s=88;s>38;s-=5){e.style.fontSize=s+'px';if(e.offsetHeight<=Math.min(max,s*1.05*2+4))break}}
+function linhaFilme(x){
+  var n=x.onde.map(function(o){return o.nome}),u=n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0]||'';
+  return x.onde.map(function(o){return '<img alt="" src="'+esc(o.logo)+'" onerror="this.style.display=\'none\'">'}).join('')+'<span>'+esc((x.serie?'Série: ':'Filme: ')+u)+'</span>';
+}
+/* O app do primeiro streaming que estiver instalado nesta TV. */
+function appDe(x){for(var i=0;x&&x.filme&&i<x.onde.length;i++){var a=appDo(x.onde[i].nome,APPS);if(a)return a}return null}
+$('ler').onclick=function(){var x=atual,ap=appDe(x);if(!x)return;if(ap){abreApp(ap.pkg);return}$('lt').textContent=x.t;$('qq').innerHTML=qrSvg(x.l);mostra('qrn');foca($('qf'))};
+$('qf').onclick=$('cf').onclick=function(){voltar()};
+/* Vídeo enviado: player do Android, atrás da página. Um só na galeria: recomeça ao terminar. */
+var VID=null;
+function furo(s){document.documentElement.className=s?'furo':''}
+function abreVideo(x,v){
+  if(A&&A.videoAbre){VID=x;VN=v;A.videoAbre(v,x.url);return}
+  pinta(x,x.thumb||'');
+}
+window.videoEv=function(n,e){
+  if(!VID||n!==VN)return;var x=VID;
+  if(e==='pronto'){atual=x;clearTimeout(tN);$('nt').textContent='';$('nf').innerHTML='';sumeLer();furo(true);foto('')}
+  else if(e==='fim'){if(L.length<2&&C.fundo.modo==='galeria')A.videoDeNovo();else passa(1)}
+  else if(e==='erro'){VID=null;furo(false);falhou(x)}
+  else if(e==='perdeu'){if(!fora)poe(x)}
+};
+function paraVideo(){furo(false);if(VID&&A&&A.videoPara)A.videoPara();VID=null}
+/* YouTube: sempre mudo, sem botões, repetindo. O corte em cima e embaixo tira o título e o canal. */
+function paraYt(){ytV='';clearTimeout(YT_t);if(YTP)try{YTP.destroy()}catch(e){}YTP=null;$('yt').className='';$('yt').innerHTML=''}
+var YT_t=0;
+function youtube(id){
+  if(id===ytV)return;paraYt();ytV=id;if(!id)return;
+  if(PREVIA){foto('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg');return}
+  var tenta=function(){clearTimeout(YT_t);YT_t=setTimeout(function(){if(ytV===id){ytV='';youtube(id)}},30000)};
+  function vai(){
+    if(ytV!==id)return;$('yt').innerHTML='<div><div id="yp"></div></div>';
+    YTP=new YT.Player('yp',{width:'100%',height:'100%',videoId:id,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,cc_load_policy:0,modestbranding:1,playsinline:1,mute:1,origin:location.origin},events:{
+      onReady:function(e){e.target.getIframe().tabIndex=-1;e.target.mute();if(!fora)e.target.playVideo()},
+      onStateChange:function(e){if(ytV!==id)return;if(e.data===1){$('yt').className='on';try{e.target.unloadModule('captions')}catch(x){}}if(e.data===0){e.target.seekTo(0);e.target.playVideo()}},
+      onError:function(e){if(ytV!==id)return;$('yt').className='';if([100,101,150].indexOf(e.data)>=0)$('nf').textContent='Este vídeo do YouTube não pode ser mostrado fora do YouTube. Escolha outro no painel.';else tenta()}}});
+  }
+  if(window.YT&&YT.Player){vai();return}
+  window.onYouTubeIframeAPIReady=vai;var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=tenta;document.head.appendChild(s);
+}
+
+/* ---------- notícias no rodapé ---------- */
+/* Duas faixas se revezam: a seguinte entra quando o fim da anterior aparece. Poucas notícias por faixa, para pesar pouco. */
+var RSS=[],NOTL=[],np=0,tR=[],corre=false;
+function leNot(){if(!C.noticias.on){NOTL=[];paraFaixa();lugares();return}pega('/api/noticias',function(j){RSS=j.itens||[];montaNot()})}
+function montaNot(){
+  var tinha=NOTL.length>0;NOTL=listaNot(C,RSS);if(tinha!==NOTL.length>0){lugares();if(atual&&atual.filme)titulo(atual.t)}
+  if(!NOTL.length)paraFaixa();else if(!corre)faixa();
+}
+function paraFaixa(){corre=false;tR.forEach(clearTimeout);tR=[];$('rod').innerHTML=''}
+function faixa(){
+  if(!NOTL.length||fora){corre=false;return}corre=true;
+  var e=document.createElement('div'),h='',i,v=[0,75,120,180][C.noticias.vel],n=Math.min(6,NOTL.length);
+  for(i=0;i<n;i++){var x=NOTL[np++%NOTL.length];h+=esc(x.t)+'<b>'+esc(x.f)+'</b>'}
+  e.className='fx';e.innerHTML=h;$('rod').appendChild(e);var w=e.offsetWidth,t=(w+1920)/v;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){e.style.transition='transform '+t+'s linear';e.style.transform='translateX('+-w+'px)'})});
+  tR=[setTimeout(faixa,w/v*1000)].concat(tR.slice(0,3));setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e)},t*1000+500);
+}
+
+/* ---------- ajustes e conexão ---------- */
+var avNova='',vAtual='',PILHA=[];
+function VOLTA(){return ['volta','Voltar','','volta',voltar]}
+function abreMenu(){avNova='';status();if(tela!=='menu')mostra('menu');PILHA=[{t:'Ajustes',f:linhas}];desenhaMenu()}
+function entra(t,f){PILHA.push({t:t,f:f});desenhaMenu(true)}
+function linhas(){
+  var m=C.musica,l=[['cel','Painel no celular','Filmes, notícias, música, fundo e identidade','cel',conectar],
+    ['som','Som ambiente',!m.on?'Desligado':(m.fonte==='spotify'?'Spotify':'TuneIn')+(toca()?', tocando '+musNome():', parado'),'nota',function(){entra('Som ambiente',linhasSom)}],
+    ['wifi',est.rede==='cabo'?'Rede':'Wi-Fi',est.rede==='cabo'?'Conectada por cabo':est.rede==='nao'?'Sem conexão':'Conectado',est.rede==='cabo'?'cabo':'wifi',function(){A&&A.wifi()}]];
+  if(est.bt!=='sem')l.push(['bt','Bluetooth',est.btNome?'Conectado: '+est.btNome:est.bt==='conectado'?'Conectado':est.bt==='desligado'?'Desligado':'Nenhuma caixa conectada','bt',function(){A&&A.bluetooth()}]);
+  if(!est.fire)l.push(['casa','Launcher padrão','Abrir o Mazzini TV junto com a TV','casa',function(){A&&A.padrao()}]);
+  return l.concat([['nova','Atualização',avNova||'Procurar versão nova','nova',atualiza],['tv','Configurações da TV','','engrenagem',function(){A&&A.android()}],VOLTA()]);
+}
+function linhasSom(){
+  var m=C.musica,on=function(f){return m.on&&m.fonte===f};
+  return [['tunein','TuneIn',on('radio')?'Ligado: '+musNome():'Rádios ao vivo',on('radio')?'ok':'nota',function(){entra('TuneIn',linhasRadio)}],
+    ['spotify','Spotify',on('spotify')?'Ligado: '+musNome():playlists(C).length?'Suas playlists':'Adicione uma playlist no painel do celular',on('spotify')?'ok':'nota',function(){if(playlists(C).length)entra('Spotify',linhasSpot);else conectar()}],
+    ['desl','Desligado','',m.on?'mudo':'ok',function(){mudaCfg(function(c){c.musica.on=false})}],VOLTA()];
+}
+function linhasRadio(){var a=C.musica.on&&!spot()?radioNome(C.musica.radio):'';return [VOLTA()].concat(RADIOS.map(function(r){return ['r'+r[1],r[0],'',a===r[0]?'ok':'nota',function(){musPara(false);mudaCfg(function(c){c.musica.on=true;c.musica.fonte='radio';c.musica.radio='http://tun.in/'+r[1]})}]}))}
+function linhasSpot(){return playlists(C).map(function(p){return ['p'+p.id,p.nome,'',C.musica.on&&spot()&&MU.link===p.link?'ok':'nota',function(){
+    try{localStorage.setItem('musLink',p.link)}catch(e){}
+    if(C.musica.on&&spot())musicaCmd('tocar:'+p.id);else{musPara(false);mudaCfg(function(c){c.musica.on=true;c.musica.fonte='spotify'})}}]}).concat([VOLTA()])}
+function desenhaMenu(novo){
+  var p=PILHA[PILHA.length-1],a=document.activeElement,f=a&&a.getAttribute&&a.getAttribute('data-m');if(!p)return;
+  var l=p.f();$('mt').textContent=p.t;
+  $('ml').innerHTML=l.map(function(x){return '<button class="lm" data-m="'+esc(x[0])+'">'+svg(x[3])+'<span>'+esc(x[1])+(x[2]?'<i>'+esc(x[2])+'</i>':'')+'</span></button>'}).join('');
+  var b=filhos($('ml')),i=novo&&l[0][0]==='volta'?1:0;b.forEach(function(e,k){e.onclick=l[k][4];if(novo?l[k][3]==='ok'&&l[k][0]!=='desl':l[k][0]===f)i=k});foca(b[i]);rola();
+}
+function atualiza(){
+  if(vAtual){fetch('/api/atualiza',{method:'POST'});vAtual='';avNova='Baixando a versão nova...';desenhaMenu();setTimeout(segueNova,800);return}
+  avNova='Procurando...';desenhaMenu();
+  pega('/api/atualiza?forca=1',function(j){vAtual=j.nova||'';avNova=j.nova?'Versão '+j.nova+' disponível. Aperte OK para instalar':j.fase==='erro'&&j.msg?j.msg:'Você tem a versão mais nova ('+j.atual+')';if(tela==='menu')desenhaMenu()},function(){avNova='Sem internet agora';if(tela==='menu')desenhaMenu()});
+}
+function segueNova(){pega('/api/atualiza?so=1',function(j){avNova=j.fase==='baixando'?'Baixando '+j.pct+'%':j.fase==='assinatura'?'Assinatura diferente. '+j.msg:j.msg||'';if(tela==='menu')desenhaMenu();if(j.fase==='baixando'||j.fase==='instalando')setTimeout(segueNova,1500)})}
+var visto=-1,vConta=-1;
+function conectar(){
+  var ip=A?A.ip():location.hostname,u=(ip||'sem rede')+(ip?':'+(location.port||8095):'');
+  $('url').textContent=u;$('cq').style.display=ip?'':'none';$('cq').innerHTML=ip?qrSvg('http://'+u):'';vConta=visto;mostra('con');foca($('cf'));
+}
+function status(){if(!A||PREVIA)return;try{est=JSON.parse(A.status())}catch(e){}desenhaPill()}
+
+/* ---------- música ambiente ---------- */
+/* para: a pessoa parou. ext: o Spotify está tocando. */
+var MU={el:null,para:false,ext:false,abriu:false,link:'',erro:'',ate:0,desde:0,cala:0,tent:0};
+try{MU.para=localStorage.getItem('musPara')==='1'}catch(e){}
+function spot(){return C.musica.fonte==='spotify'}
+function toca(){return !PREVIA&&C.musica.on&&!MU.para&&(spot()?MU.ext:!!(MU.el&&!MU.el.paused&&!MU.erro))}
+function musNome(){if(!spot())return radioNome(C.musica.radio)||'Rádio';var x=playlists(C).filter(function(p){return p.link===MU.link})[0];return x?x.nome:'Spotify'}
+function musPara(v){MU.para=v;try{localStorage.setItem('musPara',v?'1':'')}catch(e){}}
+function radio(){
+  var l=txt(C.musica.radio);clearTimeout(MU.t);if(!l||PREVIA)return;
+  var e=MU.el||(MU.el=new Audio());MU.erro='';
+  e.onplaying=function(){MU.erro='';desenhaPill()};
+  e.onerror=function(){MU.erro='A rádio não respondeu. Tentando de novo.';clearTimeout(MU.t);MU.t=setTimeout(function(){if(!MU.para&&!fora)radio()},15000);desenhaPill()};
+  e.src=ehTuneIn(l)?'/api/radio?l='+encodeURIComponent(link(l)):link(l);
+  if(!MU.para&&!fora){var p=e.play();if(p&&p.catch)p.catch(function(){})}
+}
+function calaRadio(){clearTimeout(MU.t);if(MU.el){MU.el.onerror=MU.el.onplaying=null;MU.el.pause();MU.el.removeAttribute('src');MU.el.load();MU.el=null}}
+/* antes: a música como estava. Mudar o nome ou a ordem não interrompe o que toca. */
+function musLiga(antes){
+  if(PREVIA)return;var m=C.musica;
+  if(antes&&antes.on&&m.on&&antes.fonte===m.fonte){
+    if(spot()){var l=playlists(C);if(MU.abriu&&(!l.length||l.some(function(x){return x.link===MU.link})))return}
+    else if(antes.radio===m.radio&&MU.el)return;
+  }
+  if(antes&&antes.on&&antes.fonte==='spotify'&&MU.abriu&&MU.ext&&A){A.musicaTecla('pause');if(!spot()||!m.on)setTimeout(function(){if((!spot()||!C.musica.on)&&!toca()&&A.musicaAtiva())A.musicaTecla('para')},1500)}
+  calaRadio();MU.ext=false;MU.abriu=false;MU.erro='';
+  /* Escolher no painel vale como dar play. Ao abrir a TV, respeita quem deixou mudo. */
+  if(antes&&m.on)musPara(false);
+  if(!m.on||MU.para)return;
+  if(spot())spotAbre();else radio();
+}
+function marca(x){MU.abriu=true;MU.link=x.link;MU.ext=true;MU.ate=Date.now()+30000;MU.desde=0;MU.cala=0;try{localStorage.setItem('musLink',x.link)}catch(e){}desenhaPill()}
+function spotAbre(){
+  var l=playlists(C),u='';if(!l.length||!A)return;try{u=localStorage.getItem('musLink')||''}catch(e){}
+  var x=l.filter(function(p){return p.link===u})[0]||l[0];marca(x);if(!A.musicaAtiva())A.musicaAbre(x.link);
+}
+function spotTroca(d){
+  var l=playlists(C),k=-1;if(!l.length||!A)return;l.forEach(function(x,i){if(x.link===MU.link)k=i});
+  var x=l[(k+d+l.length)%l.length];marca(x);A.musicaTroca(x.link);
+}
+window.musicaCmd=function(c,r){
+  var q=/^(tocar|abrir):(\d+)$/.exec(c),x=q&&playlists(C).filter(function(p){return p.id===+q[2]})[0];
+  /* A playlist acabou de ser colada no painel e ainda não chegou aqui. */
+  if(q&&!r&&(!x||!C.musica.on||!spot())){carrega();setTimeout(function(){musicaCmd(c,1)},1500);return}
+  if(!C.musica.on||PREVIA)return;
+  if(q){if(!x||!A)return;musPara(false);marca(x);if(q[1]==='abrir'){MU.ate=Date.now()+180000;A.musicaMostra(x.link)}else A.musicaTroca(x.link);return}
+  if(c==='pause'){musPara(true);if(spot()){if(A){A.musicaTecla('pause');setTimeout(function(){if(MU.para&&A.musicaAtiva())A.musicaTecla('para')},1500)}MU.ext=false}else if(MU.el)MU.el.pause()}
+  else if(c==='play'){musPara(false);if(!spot())radio();else if(!MU.abriu)spotAbre();else{MU.ext=true;MU.ate=Date.now()+25000;if(A)A.musicaTecla('play');
+    /* O Spotify pode ter sido fechado: se não retomar, começa a playlist de novo. */
+    setTimeout(function(){if(!MU.para&&!fora&&spot()&&A&&!A.musicaAtiva())spotTroca(0)},6000)}}
+  else if(spot()){musPara(false);if(A)A.musicaTecla(c)}
+  else{var i=RADIOS.map(function(z){return z[0]}).indexOf(radioNome(C.musica.radio));if(i>=0){i=(i+(c==='proxima'?1:-1)+RADIOS.length)%RADIOS.length;musPara(false);trocaRadio('http://tun.in/'+RADIOS[i][1])}}
+  desenhaPill();
+};
+/* Próxima e anterior no controle: outra rádio favorita, também gravada na TV. */
+function trocaRadio(l){mudaCfg(function(c){c.musica.radio=l})}
+/* Mudança feita direto na TV: grava na mesma configuração do painel. */
+function mudaCfg(f){
+  fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json().then(function(c){c=padrao(c);if(!c.apps)c.apps=appsPadrao(APPS||[]);f(c);return fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8','X-Rev':r.headers.get('X-Rev')||''},body:JSON.stringify(c)})})}).then(function(){carrega()}).catch(function(){});
+}
+if(!PREVIA)setInterval(function(){
+  var m=C.musica,n=Date.now();
+  if(m.on&&!fora&&!MU.para){
+    if(spot()&&A&&MU.abriu){
+      /* O Spotify não avisa que a playlist acabou: 30 s de silêncio contam como fim. Se nem começou, espera cada vez mais. */
+      var t=!!A.musicaAtiva();
+      if(t){MU.ate=0;MU.cala=0;if(!MU.desde)MU.desde=n;if(n-MU.desde>60000)MU.tent=0;MU.ext=true}
+      else if(n>MU.ate){MU.ext=false;if(!MU.cala)MU.cala=n;var tocou=MU.desde&&MU.cala-MU.desde>60000;
+        if(n-MU.cala>(tocou?30000:[60000,120000,300000,600000][Math.min(3,MU.tent)])){if(!tocou)MU.tent++;spotTroca(1)}}
+    }else if(!spot()&&MU.el&&!MU.erro){
+      /* Rádio que trava sem dar erro, ou que outro app calou: liga de novo. */
+      var ct=MU.el.currentTime;if(MU.el.paused||ct===MU.ct){if(++MU.pz>=8){MU.pz=0;radio()}}else MU.pz=0;MU.ct=ct;
+    }
+  }
+  desenhaPill();
+  if(!A)return;A.spotify(m.on&&spot()&&MU.ext);if(MU.ac!==toca()){MU.ac=toca();A.acesa(MU.ac)}
+  A.musicaEstado(JSON.stringify({tocando:toca(),nome:musNome(),erro:MU.erro,link:MU.link}));
+},2000);
+/* Outro app abriu por cima, ou a TV voltou para cá. */
+window.aoSair=function(){fora=true;clearTimeout(tN);clearTimeout(MU.t);if(MU.el)MU.el.pause();if(YTP)try{YTP.pauseVideo()}catch(e){}paraFaixa()};
+window.aoVoltar=function(){
+  var vinha=fora;fora=false;ajusta();status();if(tela==='menu')desenhaMenu();else if(document.activeElement===document.body)volta(ultimo);
+  if(!vinha)return;carrega();montaNot();if(YTP)try{YTP.playVideo()}catch(e){}
+  if(VID){if(!A.videoToca())poe(VID)}else agenda();
+  if(!C.musica.on||MU.para)return;if(!spot())radio();else if(MU.abriu&&A&&!A.musicaAtiva())setTimeout(function(){if(!fora&&!MU.para&&!A.musicaAtiva())musicaCmd('play')},900);
+};
+
+/* ---------- configuração ---------- */
+var primeira=true;
+function aplica(t){
+  if(t===bruto)return;bruto=t;var a=C,x;try{x=JSON.parse(t)}catch(e){return}
+  C=padrao(x);var p=primeira;primeira=false;function mudou(k){return p||JSON.stringify(a[k])!==JSON.stringify(C[k])}
+  desenhaHome();
+  if(mudou('musica'))musLiga(p?null:a.musica);
+  if(mudou('cidade')){clima={};desenhaClima();clearTimeout(tC);tC=setTimeout(leClima,PREVIA?1200:50)}
+  if(mudou('fundo')){montaFundo();if(p||a.fundo.modo!==C.fundo.modo)leFilmes()}
+  if(!p&&mudou('filmes')){clearTimeout(tF);tF=setTimeout(leFilmes,PREVIA?1000:50)}
+  if(mudou('noticias')){if(p||a.noticias.on!==C.noticias.on||JSON.stringify(a.noticias.fontes)!==JSON.stringify(C.noticias.fontes)){clearTimeout(tL);tL=setTimeout(leNot,PREVIA?1000:50)}else montaNot()}
+  if(tela==='menu')desenhaMenu();
+}
+var tL=0,tC=0,tF=0,REV='';
+window.carrega=function(){fetch('/api/config',{cache:'no-store'}).then(function(r){REV=r.headers.get('X-Rev')||'';return r.text()}).then(function(t){
+  var nova=primeira&&t.trim()==='{}';aplica(t);if(nova&&!PREVIA){visto=0;conectar()}}).catch(function(){setTimeout(carrega,2000)})};
+function olha(){if(fora)return;pega('/api/status',function(j){if(tela==='con'&&vConta>=0&&j.visto>vConta)voltar();visto=j.visto;if(vConta<0)vConta=visto;if(REV&&j.rev!==REV)carrega()})}
+
+/* ---------- controle remoto ---------- */
+window.tecla=function(c){if(c==='menu'){if(tela==='home')abreMenu();else voltar()}else musicaCmd(c==='alterna'?(toca()?'pause':'play'):c)};
+function filas(){
+  if(tela==='menu')return filhos($('ml')).map(function(b){return [b]});
+  if(tela==='todos'){var l=filhos($('tl')),r=[],i;for(i=0;i<l.length;){var y=l[i].offsetTop,f=[];while(i<l.length&&l[i].offsetTop===y)f.push(l[i++]);r.push(f)}return r}
+  if(tela!=='home')return [];
+  return [filhos($('pill')),$('ler').style.display==='none'?[]:[$('ler')]].concat(todosDe('#dock .fila').map(filhos),[filhos($('at'))]).filter(function(f){return f.length});
+}
+/* Para os lados, o vizinho. Para cima e para baixo, o botão mais perto na fileira seguinte. */
+function anda(d){
+  var F=filas(),a=document.activeElement,i,j=-1,k=-1;for(i=0;i<F.length;i++)if((k=F[i].indexOf(a))>=0){j=i;break}
+  if(j<0){if(tela==='home')volta('');else if(F.length)foca(F[0][0]);return}
+  if(d==='L'||d==='R'){
+    if(a===$('ler')){passa(d==='L'?-1:1);return}
+    if(tela==='menu'){if(d==='L')voltar();return}
+    foca(F[j][k+(d==='L'?-1:1)]);rola();return}
+  var G=F[j+(d==='U'?-1:1)];if(!G)return;
+  var c=function(e){var r=e.getBoundingClientRect();return r.left+r.width/2},x=c(a),m=G[0];G.forEach(function(e){if(Math.abs(c(e)-x)<Math.abs(c(m)-x)-1)m=e});foca(m);rola();
+}
+function rola(){var e=document.activeElement,p=tela==='todos'?$('tl'):tela==='menu'?$('ml'):null;if(!p||!p.contains(e))return;var y=e.offsetTop-p.offsetTop;if(y-30<p.scrollTop)p.scrollTop=y-30;else if(y+e.offsetHeight+40>p.scrollTop+p.clientHeight)p.scrollTop=y+e.offsetHeight+40-p.clientHeight}
+if(PREVIA){
+  addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.cfg)aplica(JSON.stringify(e.data.cfg))});
+  pega('/api/apps',function(l){APPS=l;desenhaApps()});parent.postMessage({pronto:1},location.origin);
+}else{
+  addEventListener('keydown',function(e){
+    var k={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
+    if(k){e.preventDefault();anda(k);return}
+    if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){e.preventDefault();var a=document.activeElement;if(!e.repeat&&a&&a.tagName==='BUTTON'&&a.offsetParent!==null)a.click();return}
+    if(e.key==='Escape'||e.key==='GoBack'||e.key==='BrowserBack'){e.preventDefault();voltar()}
+  });
+  pega('/api/apps',function(l){APPS=l;desenhaApps();if(tela==='home'&&document.activeElement===document.body)volta('')});
+  status();carrega();setInterval(olha,2500);setInterval(function(){if(!fora&&tela==='home')status()},10000);
+}
+setInterval(function(){if(!fora)leNot()},300000);setInterval(function(){if(!fora)leClima()},900000);setInterval(function(){if(!fora)leFilmes()},1800000);
+</script></body></html>
