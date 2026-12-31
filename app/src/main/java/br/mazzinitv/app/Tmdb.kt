@@ -100,27 +100,53 @@ class Tmdb(ctx: Context) {
     private val planos = listOf("flatrate", "free", "ads")
     private fun onde(ids: List<Int>) = "&watch_region=BR&with_watch_monetization_types=" + planos.joinToString("%7C") + "&with_watch_providers=" + ids.joinToString("%7C")
 
+    /** Posição de cada título no "em alta hoje" do TMDB (o que as pessoas estão procurando no dia, no mundo todo). */
+    private fun emAlta(t: String): Map<Int, Int> {
+        val m = LinkedHashMap<Int, Int>()
+        cada((1..5).map { JSONObject().put("p", it) }) { pede("trending/$t/day?language=pt-BR&page=${it.getInt("p")}") }.forEach { r ->
+            val a = r.getJSONArray("results"); for (i in 0 until a.length()) a.getJSONObject(i).getInt("id").let { if (it !in m) m[it] = m.size }
+        }
+        return m
+    }
+
     /**
-     * Os 10 títulos em alta de cada streaming no Brasil, pela popularidade do dia no TMDB.
-     * Não é a lista oficial de cada serviço, que eles não oferecem para outros apps.
+     * O que é atual em um streaming: filmes lançados e séries com episódio novo nos últimos [dias], do mais popular para o menos.
+     * Sem o corte por data, a popularidade geral do TMDB enche a lista de clássicos.
+     */
+    private fun atuais(t: String, ids: List<Int>, dias: Int, paginas: Int): List<JSONObject> {
+        val agora = System.currentTimeMillis(); val campo = if (t == "tv") "air_date" else "primary_release_date"
+        // 10763 e 10767: telejornal e programa de entrevistas.
+        val u = "discover/$t?language=pt-BR&include_adult=false&sort_by=popularity.desc&$campo.gte=${dia.format(Date(agora - dias * 86_400_000L))}&$campo.lte=${dia.format(Date(agora))}" +
+            (if (t == "tv") "&without_genres=10763%7C10767" else "") + onde(ids)
+        val l = ArrayList<JSONObject>()
+        for (p in 1..paginas) { val r = pede("$u&page=$p"); val a = r.getJSONArray("results"); for (i in 0 until a.length()) l.add(a.getJSONObject(i)); if (p >= r.optInt("total_pages", 1)) break }
+        return l.filter { !it.isNull("poster_path") }
+    }
+
+    /**
+     * Os 10 títulos em alta hoje em cada streaming do Brasil: primeiro os atuais que estão no "em alta hoje" do TMDB, na ordem de lá,
+     * depois os lançamentos mais populares. Não é a lista oficial de cada serviço, que eles não oferecem para outros apps.
      */
     fun tops(f: JSONObject): JSONObject = synchronized(topArq) {
         val vazio = JSONObject().put("tem", tem()).put("filas", JSONArray())
         if (!tem() || !f.optBoolean("on", true)) return vazio
         val tipos = listOf("filmes" to "movie", "series" to "tv").filter { f.optBoolean(it.first, true) }.map { it.second }
         val ids = escolhidos(f)
-        val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora)); val marca = "2|$tipos|$ids"
+        val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora)); val marca = "3|$tipos|$ids"
         val cache = try { JSONObject(topArq.readText()) } catch (e: Exception) { JSONObject() }
         val serve = cache.optString("marca") == marca
         if (serve && (agora < cache.optLong("ate") && cache.optString("dia") == hoje || agora < esperaTop)) return cache
         try {
             val quais = daqui().filter { ids.isEmpty() || it.s.id in ids }
-            val filas = JSONArray()
+            val filas = JSONArray(); val alta = tipos.associateWith { emAlta(it) }; val novo = dia.format(Date(agora - 3 * 365 * 86_400_000L))
             cada(quais.flatMap { q -> tipos.map { t -> JSONObject().put("s", q.s.id).put("t", t) } }) { x ->
                 val q = quais.first { it.s.id == x.getString("s") }; val t = x.getString("t")
-                val r = pede("discover/$t?language=pt-BR&include_adult=false&sort_by=popularity.desc" + onde(q.ids)).getJSONArray("results")
+                val pos = alta[t] ?: emptyMap()
+                fun ordem(l: List<JSONObject>) = l.sortedBy { y -> pos[y.getInt("id")] ?: if (t != "tv" || y.optString("first_air_date") >= novo) 1000 else 2000 }
+                var l = ordem(atuais(t, q.ids, if (t == "tv") 60 else 540, 3))
+                if (l.size < 10) l = l + ordem(atuais(t, q.ids, if (t == "tv") 365 else 1460, 1))
                 val itens = JSONArray()
-                (0 until r.length()).map { r.getJSONObject(it) }.filter { !it.isNull("poster_path") }.take(10).forEach { y ->
+                l.distinctBy { it.getInt("id") }.take(10).forEach { y ->
                     itens.put(JSONObject().put("id", y.getInt("id")).put("t", y.optString(if (t == "tv") "name" else "title"))
                         .put("img", "https://image.tmdb.org/t/p/w342" + y.getString("poster_path")).put("l", "https://www.themoviedb.org/$t/${y.getInt("id")}?language=pt-BR"))
                 }
@@ -141,7 +167,7 @@ class Tmdb(ctx: Context) {
         val filmes = f.optBoolean("filmes", true); val series = f.optBoolean("series", true)
         val ids = escolhidos(f)
         val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora))
-        val marca = "2|$filmes|$series|$ids"
+        val marca = "3|$filmes|$series|$ids"
         val cache = try { JSONObject(cacheArq.readText()) } catch (e: Exception) { JSONObject() }
         val serve = cache.optString("marca") == marca
         if (serve && (agora < cache.optLong("ate") && cache.optString("dia") == hoje || agora < espera)) return cache
@@ -179,6 +205,7 @@ class Tmdb(ctx: Context) {
     private fun item(tipo: String, x: JSONObject) = JSONObject().put("id", x.getInt("id")).put("tipo", tipo)
         .put("t", x.optString(if (tipo == "tv") "name" else "title"))
         .put("img", "https://image.tmdb.org/t/p/w1280" + x.getString("backdrop_path"))
+        .put("capa", if (x.isNull("poster_path")) "" else "https://image.tmdb.org/t/p/w342" + x.optString("poster_path"))
         .put("l", "https://www.themoviedb.org/$tipo/${x.getInt("id")}?language=pt-BR")
 
     /** Títulos que estão agora em streaming por assinatura no Brasil, com o nome de cada serviço. */
