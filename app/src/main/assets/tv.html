@@ -64,11 +64,12 @@ button:focus{outline:0}
 .tile span{max-width:256px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile img{width:70px;height:70px;object-fit:contain;margin-bottom:8px}
 .tile svg{width:64px;height:64px;margin-bottom:8px}
-.tile.vz{background:rgba(14,14,16,.3)}
+.tile.vz{background:linear-gradient(180deg,rgba(46,46,48,.84),rgba(32,32,34,.84))}
 .tile.bn img{width:100%;height:100%;margin:0;object-fit:cover}
 .tile:focus{transform:scale(1.1);position:relative;z-index:2;box-shadow:0 0 0 5px #fff,0 26px 46px rgba(0,0,0,.55)}
 #pag{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:transform .35s ease-out}
-#veu2{background:rgba(0,0,0,.72);opacity:0;transition:opacity .35s;pointer-events:none}
+/* Na segunda página, fundo preto. */
+#veu2{background:#000;opacity:0;transition:opacity .35s;pointer-events:none}
 #mais{position:absolute;left:50%;bottom:-22px;margin-left:-12px;height:16px;display:none}#mais svg{width:24px;height:16px;display:block;opacity:.75}
 .pl .pf0{padding:0 6px}.pl .pf0 i{width:56px;height:56px;border-radius:50%;overflow:hidden;background:#636366 center/cover;color:#fff;display:flex;align-items:center;justify-content:center}.pl .pf0 svg{width:34px;height:34px}
 .pl .pf0:focus i{box-shadow:0 0 0 3px #111113}
@@ -80,6 +81,10 @@ button:focus{outline:0}
 .pi{position:relative;flex:none;width:306px;margin-right:40px}.ps{position:relative;display:block;width:306px;padding-left:96px;text-align:left;color:#fff}
 /* Favoritar, por cima da capa. */
 .fv{position:absolute;left:236px;top:12px;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}.fv svg{width:34px;height:34px}.fv:focus{background:#fff;color:#111113;box-shadow:0 0 0 5px #00d4ff;transform:scale(1.12)}
+.nv{position:absolute;left:168px;top:12px;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:3}.nv:focus{background:#fff;box-shadow:0 0 0 5px #00d4ff;transform:scale(1.12)}
+.nv img,.lr img{width:38px;height:38px;border-radius:9px;object-fit:contain}.lr img{margin-right:12px}
+/* Continuar assistindo: cena deitada, com a barra de quanto já viu. */
+.pi.cw{width:372px;margin-right:34px}.cw .ps{width:372px;padding-left:0}.cw .ps>i{width:372px;height:209px}.cw u{position:absolute;left:18px;right:18px;bottom:16px;height:7px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;z-index:2}.cw u s{display:block;height:100%;background:#00d4ff}
 .ps small{display:block;font-size:19px;font-weight:500;opacity:.75;margin-top:4px}
 /* A posição, grande, ao lado do cartaz. */
 .ps>b{position:absolute;right:236px;top:226px;white-space:nowrap;font-family:Bricolage,Inter,sans-serif;font-size:92px;line-height:92px;letter-spacing:-6px;font-weight:800;color:#00d4ff}
@@ -87,7 +92,9 @@ button:focus{outline:0}
 /* O nome inteiro, em quantas linhas precisar: a fileira cresce junto. */
 .ps span{display:block;overflow-wrap:break-word;word-wrap:break-word;margin-top:22px;font-size:22px;line-height:28px;font-weight:600;opacity:.85}.ps em{font-style:normal}
 .ps>i:after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:26px;background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 78%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 2px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.22)}
+/* Segurando OK: a capa encolhe devagar até favoritar. */
 .ps:focus>i{transform:scale(1.06);box-shadow:0 0 0 5px #fff}.ps:focus span{opacity:1}
+.ps.seg>i,.ps.seg:focus>i{transform:scale(.94);transition:transform .9s linear}
 /* ícones do rodapé, entre os apps e as notícias */
 #rodi{align-self:center;margin-top:14px;display:none}#rodi img{width:44px;height:44px;object-fit:contain}#rodi img.c{border-radius:50%;object-fit:cover}#rodi span{display:none;max-width:420px}#rodi button:focus span{display:block}
 /* notícias: barra de vidro no meio, 20% mais estreita que o dock, com a etiqueta branca na ponta */
@@ -111,6 +118,7 @@ button:focus{outline:0}
 #cct{display:flex;align-items:center;height:84px;flex:none;margin:0 0 20px 22px}
 #ch{flex:1}
 .pl button.on{background:rgba(255,255,255,.26)}.pl button.on:focus{background:#fff}
+.pl button{position:relative}.pl u{position:absolute;right:8px;top:8px;width:16px;height:16px;border-radius:50%;background:#00d4ff;box-shadow:0 0 0 3px rgba(0,0,0,.55)}
 .pl .hm{width:44px;height:44px;border-radius:0;background:url(/lib/home.png) center/42px no-repeat}.pl button:focus .hm{filter:invert(1)}
 #mt{margin:0 0 12px 24px;font-size:44px;letter-spacing:-1px;flex:none}#mt:empty{display:none}
 #ml{flex:1;min-height:0;overflow:hidden;padding:8px 0 40px 14px;display:flex;flex-wrap:wrap;align-content:flex-start}
@@ -134,9 +142,9 @@ button:focus{outline:0}
   <div id="home" class="cheio">
     <div id="fundo" class="cheio"><div id="fot" class="cheio" style="overflow:hidden"><div id="f0" class="ft"></div><div id="f1" class="ft"></div></div><div id="yt"></div></div><div id="veu" class="cheio"></div><div id="veu2" class="cheio"></div>
     <div id="pag"><div id="topo"><div id="marca" class="t"></div><div id="rel"><b id="hh"></b><span id="dd"></span></div><div id="cl"></div><div id="pill" class="pl"></div></div>
-    <div id="meio"><h1 class="t" id="nt"></h1><div id="nl"><div id="nf"></div></div><div id="nb"><button id="ler" class="lr"></button><button id="fav" class="lr"></button></div></div>
+    <div id="meio"><h1 class="t" id="nt"></h1><div id="nl"><div id="nf"></div></div><div id="nb"><button id="nuv" class="lr" style="display:none"></button><button id="ler" class="lr"></button><button id="fav" class="lr"></button></div></div>
     <div id="baixo"><div id="dock"></div><div id="rodi" class="pl"></div><div id="mais"><svg viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 9L25 5"/></svg></div></div>
-    <div id="tops"><div id="tf"></div><div id="tt"></div></div></div>
+    <div id="tops"><div id="tc"></div><div id="tf"></div><div id="tt"></div></div></div>
     <div id="rod"><div id="rl">Notícias</div><div id="rb"></div></div>
   </div>
   <div id="todos" class="cheio tela"><h1 class="t">Todos os apps</h1><div id="tl"></div></div>
@@ -182,10 +190,10 @@ function mostra(t){['cl','pill'].forEach(function(i){$(i).style.visibility=t==='
 function chaveDe(e){return e&&e.getAttribute&&(e.getAttribute('data-k')||e.id)||''}
 function volta(k){var e=k&&(document.querySelector('#home [data-k="'+k+'"]')||$(k));foca(e&&e.offsetParent?e:document.querySelector('#dock .tile')||filhos($('pill'))[0])}
 function rolaPag(){
-  var a=document.activeElement,c=a&&a.parentNode&&a.parentNode.className==='pi'?a.parentNode:null,y=0;
+  var a=document.activeElement,c=a&&a.parentNode&&/^pi/.test(a.parentNode.className)?a.parentNode:null,y=0;
   if(c){var p=c.parentNode,f=p.parentNode,fs=todosDe('.tp'),vi=fs.indexOf(f),u=p.lastChild;p._k=filhos(p).indexOf(c);
     y=1080+Math.min(f.offsetTop-70,Math.max(-70,$('tops').offsetHeight-1050));carregaPosters(f);if(fs[vi+1])carregaPosters(fs[vi+1]);fs.forEach(function(e,n){e.style.visibility=n>vi+1||n<vi&&y===1010+f.offsetTop?'hidden':''});
-    p.style.transform='translateX(-'+Math.max(0,Math.min(c.offsetLeft-p.offsetLeft-692,u.offsetLeft-p.offsetLeft+306-1728))+'px)'}
+    p.style.transform='translateX(-'+Math.max(0,Math.min(c.offsetLeft-p.offsetLeft-692,u.offsetLeft-p.offsetLeft+u.offsetWidth-1728))+'px)'}
   if($('pag')._y===y)return;$('pag')._y=y;if(y&&$('fot')._fx)$('fot')._fx();$('pag').style.transform=y?'translateY(-'+y+'px)':'none';$('veu2').style.opacity=y?1:0;$('rod').style.opacity=y?0:'';
 }
 function irInicio(){PILHA=[];mostra('home');volta('')}
@@ -227,7 +235,7 @@ function poeH(e,h,liga){if(e._h===h)return;var k=e.contains(document.activeEleme
 function barraH(p,aba){
   var t=toca(),nm=musNome(),on=function(n){return aba===n?' class="on"':''};
   var B=C.barra;return (B.som?'<button id="'+p+'S" aria-label="'+(!C.musica.on?'Som ambiente':t?'Parar a música':'Tocar a música')+'">'+svg(t?'som':'mudo')+(t&&nm?'<span>'+esc(nm)+'</span>':'')+'</button>':'')+
-    (B.home?'<button id="'+p+'H" aria-label="Home"'+on(0)+'>'+(B.icHome?svg(B.icHome):'<i class="hm"></i>')+'</button>':'')+'<button id="'+p+'A" aria-label="Ajustes"'+on(1)+'>'+svg(B.icAj||'cfg')+'</button>'+
+    (B.home?'<button id="'+p+'H" aria-label="Home"'+on(0)+'>'+(B.icHome?svg(B.icHome):'<i class="hm"></i>')+'</button>':'')+'<button id="'+p+'A" aria-label="Ajustes'+(NOVA?', versão nova disponível':'')+'"'+on(1)+'>'+(NOVA?'<u></u>':'')+svg(B.icAj||'cfg')+'</button>'+
     (B.perfil?'<button id="'+p+'P" class="pf0" aria-label="Painel do celular"><i'+(C.foto?' style="background-image:url('+esc(C.foto)+')"></i>':'>'+svg('pessoa')+'</i>')+'</button>':'');
 }
 function desenhaPill(){
@@ -291,25 +299,46 @@ var TOPS=[];
 function leTops(){if(!C.top.on){TOPS=[];desenhaTops();return}pega('/api/tops',function(j){TOPS=j.filas||[];desenhaTops()})}
 window.leTops=leTops;
 /* Um cartaz: a capa abre, e o coração por cima guarda nos favoritos. n: a posição, ou 0. */
-function cartaz(o,k,n){return '<div class="pi"><button class="ps" data-k="s'+k+'" aria-label="'+(n?n+'. ':'')+esc(o.t)+'">'+(n?'<b>'+n+'</b>':'')+'<i><img alt="" data-u="'+esc(o.img)+'"></i><span><em>'+esc(o.t)+'</em>'+(n||!o.nome?'':'<small>'+esc(o.nome)+'</small>')+'</span></button><button class="fv" data-k="v'+k+'" data-f="'+o.tipo+o.id+'">'+svg('coracao')+'</button></div>'}
-function ligaCartazes(f,l){filhos(f.lastChild).forEach(function(c,n){c.firstChild.onclick=function(){abreTitulo(l[n],appDo(l[n].nome,APPS))};c.lastChild.onclick=function(){favorita(l[n])}})}
+function cartaz(o,k,n){return '<div class="pi"><button class="ps" data-k="s'+k+'" aria-label="'+(n?n+'. ':'')+esc(o.t)+'">'+(n?'<b>'+n+'</b>':'')+'<i><img alt="" data-u="'+esc(o.img)+'"></i><span><em>'+esc(o.t)+'</em>'+(n||!o.nome?'':'<small>'+esc(o.nome)+'</small>')+'</span></button><button class="fv" data-k="v'+k+'" data-f="'+o.tipo+o.id+'">'+svg('coracao')+'</button>'+(nuvioDe(APPS)?'<button class="nv" data-k="n'+k+'" aria-label="Abrir no Nuvio">'+icNuvio()+'</button>':'')+'</div>'}
+function icNuvio(){var n=nuvioDe(APPS);return n?'<img alt="" src="/api/appicon?pkg='+encodeURIComponent(n.pkg)+'">':''}
+function noNuvio(o){if(!PREVIA&&A&&A.nuvio)A.nuvio(o.tipo,o.id)}
+function ligaCartazes(f,l){filhos(f.lastChild).forEach(function(c,n){var nv=c.querySelector('.nv');
+  /* No painel, a pessoa escolhe se o OK na capa abre o streaming ou o Nuvio. */
+  c.firstChild.onclick=function(){if(nv&&C.nuvio.capa==='nuvio')noNuvio(l[n]);else abreTitulo(l[n],appDo(l[n].nome,APPS))};c.children[1].onclick=function(){favorita(l[n])};if(nv)nv.onclick=function(){noNuvio(l[n])}})}
 function desenhaTops(){
   var F=TOPS.map(function(f){return f.itens.map(function(x){return {id:x.id,tipo:f.tipo,t:x.t,img:x.img,l:x.l,nome:f.nome}})});
   poeH($('tt'),TOPS.map(function(f,i){return '<div class="tp"><h2><img alt="" src="'+esc(f.logo)+'" onerror="this.style.display=\'none\'">'+esc(f.nome)+'<i>'+(f.tipo==='tv'?'Séries':'Filmes')+' em alta hoje</i></h2><div class="pf">'+F[i].map(function(o,n){return cartaz(o,f.id+f.tipo+o.id,n+1)}).join('')+'</div></div>'}).join(''),
     function(){filhos($('tt')).forEach(function(f,i){ligaCartazes(f,F[i])})});
   desenhaFav();
 }
+/* ---------- continuar assistindo, do Nuvio ---------- */
+var CONT=[];
+window.leNuvio=function(){if(PREVIA||!C.nuvio.cont||!nuvioDe(APPS)){if(CONT.length){CONT=[];desenhaCont()}return}pega('/api/nuvio',function(j){CONT=j.itens||[];desenhaCont()})};
+function desenhaCont(){
+  poeH($('tc'),CONT.length?'<div class="tp"><h2>Continuar assistindo<i>Nuvio</i></h2><div class="pf">'+CONT.map(function(x){
+    var s=[x.ep?(x.temp?'T'+x.temp+' E'+x.ep:'Episódio '+x.ep):'',x.falta?'Faltam '+x.falta+' min':x.pct?x.pct+'% visto':x.ep?'Próximo episódio':''].filter(Boolean).join(', ');
+    return '<div class="pi cw"><button class="ps" data-k="c'+esc(x.k)+'" aria-label="Continuar '+esc(x.t)+'"><i>'+(x.img?'<img alt="" data-u="'+esc(x.img)+'" onerror="this.style.display=\'none\'">':'')+(x.pct?'<u><s style="width:'+x.pct+'%"></s></u>':'')+'</i><span><em>'+esc(x.t)+'</em>'+(s?'<small>'+esc(s)+'</small>':'')+'</span></button></div>'}).join('')+'</div></div>':'',
+    function(){if(CONT.length)filhos($('tc').firstChild.lastChild).forEach(function(c,n){c.firstChild.onclick=function(){if(A&&A.nuvioContinua)A.nuvioContinua(CONT[n].link)}})});
+  temMais();
+}
+function temMais(){$('mais').style.display=TOPS.length||C.favoritos.length||CONT.length?'block':'none';lugares()}
 /* ---------- favoritos, para assistir depois ---------- */
 function ehFav(o){return C.favoritos.some(function(x){return x.tipo===o.tipo&&x.id===o.id})}
 function desenhaFav(){
   var l=C.favoritos;
   poeH($('tf'),l.length?'<div class="tp"><h2>Favoritos<i>Para assistir depois</i></h2><div class="pf">'+l.map(function(o){return cartaz(o,'fav'+o.tipo+o.id,0)}).join('')+'</div></div>':'',function(){if(l.length)ligaCartazes($('tf').firstChild,l)});
   todosDe('.fv').forEach(function(b){var k=b.getAttribute('data-f'),on=l.some(function(x){return x.tipo+x.id===k});b.className='fv'+(on?' on':'');b.setAttribute('aria-label',on?'Tirar dos favoritos':'Adicionar aos favoritos')});
-  botaoFav();$('mais').style.display=TOPS.length||l.length?'block':'none';lugares();
+  botaoFav();temMais();
 }
 /* O filme do fundo, no formato dos favoritos. */
 function doFundo(x){var a=appDe(x),o=x.onde.filter(function(z){return a&&appDo(z.nome,APPS)===a})[0]||x.onde[0];return {id:x.n,tipo:x.serie?'tv':'movie',t:x.t,img:x.capa||x.img,l:x.l,nome:o?o.nome:''}}
-function botaoFav(){if(!atual||!atual.filme)return;var on=ehFav(doFundo(atual));$('fav').className='lr'+(on?' on':'');var h=svg('coracao')+(on?'Nos favoritos':'Favoritos');if($('fav')._h!==h){$('fav')._h=h;$('fav').innerHTML=h}}
+function botaoFav(){if(!atual||!atual.filme)return;var on=ehFav(doFundo(atual));$('fav').className='lr'+(on?' on':'');var h=svg('coracao')+(on?'Nos favoritos':'Favoritos');if($('fav')._h!==h){$('fav')._h=h;$('fav').innerHTML=h}
+  var n=nuvioDe(APPS)?icNuvio()+'Nuvio':'';$('nuv').style.display=n?'':'none';if($('nuv')._h!==n){$('nuv')._h=n;$('nuv').innerHTML=n}
+  /* Com o Nuvio, a ordem é Nuvio, o streaming do filme (só o nome) e Favoritos. */
+  var ap=appDe(atual);$('ler').textContent=ap?(n?'':'Abrir ')+ap.name:'Ver detalhes'}
+var segN=null,segT=0;
+function solta(){clearTimeout(segT);if(segN)segN.classList.remove('seg');segN=null}
+function segura(a){solta();segN=a;a.classList.add('seg');segT=setTimeout(function(){var ok=segN===a&&a===document.activeElement;solta();if(ok)a.nextSibling.click()},900)}
 function favorita(o){
   if(PREVIA)return;var tira=ehFav(o),f=document.activeElement,nosFav=$('tf').contains(f),k=nosFav?filhos(f.parentNode.parentNode).indexOf(f.parentNode):0;
   var faz=function(c){c.favoritos=c.favoritos.filter(function(x){return x.tipo!==o.tipo||x.id!==o.id});if(!tira)c.favoritos.unshift(o);c.favoritos=c.favoritos.slice(0,60)};
@@ -318,6 +347,7 @@ function favorita(o){
   if(nosFav){var r=todosDe('#tf .ps');foca(r[Math.min(k,r.length-1)]||document.querySelector('#tt .ps')||document.querySelector('#dock .tile'))}else rolaPag();
   mudaCfg(faz);
 }
+$('nuv').onclick=function(){if(atual&&atual.filme)noNuvio(doFundo(atual))};
 $('fav').onclick=function(){if(atual&&atual.filme)favorita(doFundo(atual))};
 /* Os pôsteres só carregam quando a fileira chega perto, para pesar pouco. */
 function carregaPosters(f){if(f._ok)return;f._ok=1;[].slice.call(f.querySelectorAll('img[data-u]')).forEach(function(i){i.src=i.getAttribute('data-u')})}
@@ -416,7 +446,7 @@ function pinta(x,u){
   var era=atual;atual=x;if(x.t!=='video')paraVideo();foto(u);agenda();
   if(!x.filme){if(era&&era.filme||$('nt').textContent||$('nf').textContent){$('nt').textContent='';$('nf').innerHTML=''}sumeLer();return}
   $('meio').className='tr';
-  setTimeout(function(){if(atual!==x)return;titulo(x.t);$('nf').innerHTML=linhaFilme(x);var ap=appDe(x);$('ler').textContent=ap?'Abrir '+ap.name:'Ver detalhes';$('nb').style.display='flex';botaoFav();$('meio').className=''},350);
+  setTimeout(function(){if(atual!==x)return;titulo(x.t);$('nf').innerHTML=linhaFilme(x);$('nb').style.display='flex';botaoFav();$('meio').className=''},350);
 }
 function sumeLer(){var f=$('nb').contains(document.activeElement);$('nb').style.display='none';if(f)volta('')}
 function titulo(t){var e=$('nt'),s,max=$('meio').offsetHeight-190;e.textContent=t;for(s=88;s>38;s-=5){e.style.fontSize=s+'px';if(e.offsetHeight<=Math.min(max,s*1.05*2+4))break}}
@@ -484,7 +514,7 @@ var avNova='',vAtual='',PILHA=[];
 function VOLTA(){return ['volta','Voltar','','volta',voltar]}
 /* O menu do topo: aba 0 = Home, aba 1 = Ajustes. As listas dentro delas (rádios, HDMI) entram por cima, com título e Voltar. */
 var ABAS=[linhasAt,linhas];
-function abreMenu(n){avNova='';status();if(tela!=='menu')mostra('menu');PILHA=[{aba:n||0,f:ABAS[n||0]}];
+function abreMenu(n){avNova=vAtual='';if(n===1)veNova();status();if(tela!=='menu')mostra('menu');PILHA=[{aba:n||0,f:ABAS[n||0]}];
   desenhaMenu(true)}
 function linhasAt(){return atJa().map(function(a){
   var h=icH(a);
@@ -495,7 +525,7 @@ function linhas(){
     ['cel','Painel do celular','Abrir o QR code','cel',conectar],
     ['wifi',est.rede==='cabo'?'Rede':'Wi-Fi',est.rede==='cabo'?'Conectada por cabo':est.rede==='nao'?'Sem conexão':'Conectado',est.rede==='cabo'?'cabo':'wifi',function(){A&&A.wifi()}]];
   if(est.bt!=='sem')l.push(['bt','Bluetooth',est.btNome?'Conectado: '+est.btNome:est.bt==='conectado'?'Conectado':est.bt==='desligado'?'Desligado':'Nenhuma caixa conectada','bt',function(){A&&A.bluetooth()}]);
-  return l.concat([['nova','Atualização',avNova||'Procurar versão nova','nova',atualiza],['tv','Configurações do Android','','engrenagem',function(){A&&A.android()}],VOLTA()]);
+  return l.concat([['nova','Atualização',avNova||(NOVA?'Instalar a versão '+NOVA:'Procurar versão nova'),'nova',atualiza],['tv','Configurações do Android','','engrenagem',function(){A&&A.android()}],VOLTA()]);
 }
 function linhasSom(){
   var m=C.musica,on=function(f){return m.on&&m.fonte===f};
@@ -515,10 +545,14 @@ function desenhaMenu(novo){
   /* Quem está nas abas continua nelas. */
   if(naAba&&!p.t)return;foca(b[i]||$('tH'));rola();
 }
+/* A TV procura sozinha e avisa: um ponto no ícone de Ajustes e o número na linha Atualização. O servidor consulta o GitHub no máximo a cada 10 minutos. */
+var NOVA='';
+function veNova(){if(PREVIA||fora)return;pega('/api/atualiza?entrou=1',function(j){var n=j.nova||'';if(n===NOVA)return;NOVA=n;desenhaPill();if(tela==='menu')desenhaMenu()})}
 function atualiza(){
+  if(!vAtual&&!avNova)vAtual=NOVA;
   if(vAtual){fetch('/api/atualiza',{method:'POST'});vAtual='';avNova='Baixando a versão nova...';desenhaMenu();setTimeout(segueNova,800);return}
   avNova='Procurando...';desenhaMenu();
-  pega('/api/atualiza?forca=1',function(j){vAtual=j.nova||'';avNova=j.nova?'Versão '+j.nova+' disponível. Aperte OK para instalar':j.fase==='erro'&&j.msg?j.msg:'Você tem a versão mais nova ('+j.atual+')';if(tela==='menu')desenhaMenu()},function(){avNova='Sem internet agora';if(tela==='menu')desenhaMenu()});
+  pega('/api/atualiza?forca=1',function(j){vAtual=j.nova||'';avNova=j.nova?'Instalar a versão '+j.nova:j.fase==='erro'&&j.msg?j.msg:'Em dia, versão '+j.atual;if(tela==='menu')desenhaMenu()},function(){avNova='Sem internet agora';if(tela==='menu')desenhaMenu()});
 }
 function segueNova(){pega('/api/atualiza?so=1',function(j){avNova=j.fase==='baixando'?'Baixando '+j.pct+'%':j.fase==='assinatura'?'Assinatura diferente. '+j.msg:j.msg||'';if(tela==='menu')desenhaMenu();if(j.fase==='baixando'||j.fase==='instalando')setTimeout(segueNova,1500)})}
 var visto=-1,vConta=-1;
@@ -610,7 +644,7 @@ if(!PREVIA)setInterval(function(){
 window.aoSair=function(){fora=true;clearTimeout(tN);clearTimeout(MU.t);if(MU.el)MU.el.pause();if(YTP)try{YTP.pauseVideo()}catch(e){}paraFaixa()};
 window.aoVoltar=function(){
   var vinha=fora;fora=false;ajusta();status();if(tela==='menu')desenhaMenu();else if(document.activeElement===document.body)volta(ultimo);
-  if(!vinha)return;carrega();montaNot();if(YTP)try{YTP.playVideo()}catch(e){}
+  if(!vinha)return;veNova();leApps();carrega();montaNot();if(YTP)try{YTP.playVideo()}catch(e){}
   if(VID){if(!A.videoToca())poe(VID)}else agenda();
   if(!C.musica.on||MU.para)return;if(!spot())radio();else if(MU.abriu&&A&&!A.musicaAtiva())setTimeout(function(){if(!fora&&!MU.para&&!A.musicaAtiva())musicaCmd('play')},900);
 };
@@ -626,6 +660,7 @@ function aplica(t){
   if(mudou('fundo')){montaFundo();if(p||a.fundo.modo!==C.fundo.modo)leFilmes()}
   if(!p&&mudou('favoritos'))desenhaFav();
   if(!p&&a.fundo.trans!==C.fundo.trans)mostraTrans();
+  if(mudou('nuvio'))leNuvio();
   if(mudou('top')){clearTimeout(tT);tT=setTimeout(leTops,PREVIA?1200:300)}
   if(!p&&mudou('filmes')){clearTimeout(tF);tF=setTimeout(leFilmes,PREVIA?1000:50)}
   if(mudou('noticias')){lugares();if(p||a.noticias.on!==C.noticias.on||JSON.stringify(a.noticias.fontes)!==JSON.stringify(C.noticias.fontes)){clearTimeout(tL);tL=setTimeout(leNot,PREVIA?1000:50)}else montaNot()}
@@ -639,26 +674,30 @@ function olha(){if(fora)return;pega('/api/status',function(j){if(tela==='con'&&v
 /* ---------- controle remoto ---------- */
 window.tecla=function(c){if(c==='menu'){if(tela==='home')abreMenu(C.barra.home?0:1);else voltar()}else musicaCmd(c==='alterna'?(toca()?'pause':'play'):c)};
 function todosDe2(p,q){return [].slice.call(p.querySelectorAll(q))}
+/* Um app instalado ou removido muda os botões. */
+function leApps(){pega('/api/apps',function(l){var n=!!nuvioDe(APPS);APPS=l;desenhaApps();if(n!==!!nuvioDe(l))desenhaTops();leNuvio()})}
 function filas(){
   if(tela==='menu'||tela==='todos'){var l=filhos($(tela==='menu'?'ml':'tl')),r=tela==='menu'?[filhos($('cpl'))]:[],i;for(i=0;i<l.length;){var y=l[i].offsetTop,f=[];while(i<l.length&&l[i].offsetTop===y)f.push(l[i++]);r.push(f)}return r}
   if(tela!=='home')return [];
-  return [filhos($('pill')),$('nb').style.display==='flex'?filhos($('nb')):[]].concat(todosDe('#dock .fila').map(filhos),[filhos($('rodi'))],todosDe('.pf').map(function(p){return todosDe2(p,'.ps')})).filter(function(f){return f.length});
+  return [filhos($('pill')),$('nb').style.display==='flex'?filhos($('nb')).filter(function(b){return b.style.display!=='none'}):[]].concat(todosDe('#dock .fila').map(filhos),[filhos($('rodi'))],todosDe('.pf').map(function(p){return todosDe2(p,'.ps')})).filter(function(f){return f.length});
 }
 /* Para os lados, o vizinho. Para cima e para baixo, o botão mais perto na fileira seguinte. */
 function anda(d){
   var F=filas(),a=document.activeElement,i,j=-1,k=-1;
   /* Da capa, para cima chega ao coração. Dele, para baixo volta à capa, e para os lados vai às capas vizinhas. */
-  if(tela==='home'&&a.className==='ps'&&d==='U'){foca(a.nextSibling);return}
-  if(tela==='home'&&/^fv/.test(a.className)){a=a.previousSibling;if(d==='D'){foca(a);return}}
+  if(tela==='home'&&/^ps/.test(a.className)&&d==='U'&&a.nextSibling){foca(a.nextSibling);return}
+  if(tela==='home'&&/^(fv|nv)/.test(a.className)){
+    var ir=a.className==='nv'?d==='R'&&a.previousSibling:d==='L'&&a.nextSibling;if(ir){foca(ir);return}
+    a=a.parentNode.firstChild;if(d==='D'){foca(a);return}}
   for(i=0;i<F.length;i++)if((k=F[i].indexOf(a))>=0){j=i;break}
   if(j<0){if(tela==='home')volta('');else if(F.length)foca(F[0][0]);return}
   if(d==='L'||d==='R'){
-    /* Nas pontas dos dois botões, passa para outro filme. */
-    if(a===$('ler')&&d==='L'||a===$('fav')&&d==='R'){passa(d==='L'?-1:1);return}
+    /* Nas pontas dos botões, passa para outro filme. */
+    if(a.parentNode===$('nb')&&(k===0&&d==='L'||k===F[j].length-1&&d==='R')){passa(d==='L'?-1:1);return}
     foca(F[j][k+(d==='L'?-1:1)]);rola();return}
   var G=F[j+(d==='U'?-1:1)];if(!G)return;
   /* No Top 10, cada fileira começa no 1º, ou de onde a pessoa parou nela. */
-  if(G[0].className==='ps'){foca(G[G[0].parentNode._k||0]);return}
+  if(/^ps/.test(G[0].className)){foca(G[G[0].parentNode._k||0]);return}
   var c=function(e){var r=e.getBoundingClientRect();return r.left+r.width/2},x=c(a),m=G[0];G.forEach(function(e){if(Math.abs(c(e)-x)<Math.abs(c(m)-x)-1)m=e});foca(m);rola();
 }
 function rola(){var e=document.activeElement,p=tela==='todos'?$('tl'):tela==='menu'?$('ml'):null;if(!p||!p.contains(e))return;var y=e.offsetTop-p.offsetTop;if(y-30<p.scrollTop)p.scrollTop=y-30;else if(y+e.offsetHeight+40>p.scrollTop+p.clientHeight)p.scrollTop=y+e.offsetHeight+40-p.clientHeight}
@@ -666,14 +705,19 @@ if(PREVIA){
   addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.cfg)aplica(JSON.stringify(e.data.cfg))});
   pega('/api/apps',function(l){APPS=l;desenhaApps()});pega('/api/status',function(j){HDM=j.hdmi||[];desenhaApps()});parent.postMessage({pronto:1},location.origin);
 }else{
+  addEventListener('keyup',function(e){if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){var a=segN;solta();if(a&&a===document.activeElement)a.click()}});
+  addEventListener('blur',solta);
   addEventListener('keydown',function(e){
     var k={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
     if(k){e.preventDefault();anda(k);return}
-    if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){e.preventDefault();var a=document.activeElement;if(!e.repeat&&a&&a.tagName==='BUTTON'&&a.offsetParent!==null)a.click();return}
+    if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){e.preventDefault();var a=document.activeElement;if(e.repeat||!a||a.tagName!=='BUTTON'||a.offsetParent===null)return;
+      /* Na capa, OK rápido abre (ao soltar) e OK segurado põe ou tira dos favoritos. */
+      if(a.className==='ps'&&a.nextSibling){segura(a);return}a.click();return}
     if(e.key==='Escape'||e.key==='GoBack'||e.key==='BrowserBack'){e.preventDefault();voltar()}
   });
-  pega('/api/apps',function(l){APPS=l;desenhaApps();if(tela==='home'&&document.activeElement===document.body)volta('')});
+  pega('/api/apps',function(l){APPS=l;desenhaApps();desenhaTops();leNuvio();if(tela==='home'&&document.activeElement===document.body)volta('')});
   status();carrega();setInterval(olha,2500);setInterval(function(){if(!fora&&tela==='home')status()},10000);
 }
-setInterval(function(){if(!fora)leNot()},300000);setInterval(function(){if(!fora)leClima()},900000);setInterval(function(){if(!fora){leFilmes();leTops()}},1800000);
+setTimeout(veNova,PREVIA?0:6000);setInterval(veNova,1800000);
+setInterval(function(){if(!fora){leNot();leNuvio()}},300000);setInterval(function(){if(!fora)leClima()},900000);setInterval(function(){if(!fora){leFilmes();leTops()}},1800000);
 </script></body></html>

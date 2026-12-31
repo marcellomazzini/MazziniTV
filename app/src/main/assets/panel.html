@@ -120,6 +120,7 @@ const LK='inputmode="url" autocapitalize="off" autocorrect="off"';
 let FI=null,SV=null,trocaK=false,kE='';
 function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens),n=l.filter(x=>x.serie).length,f=l.length-n;return l.length?[f?f+(f===1?' filme':' filmes'):'',n?n+(n===1?' série':' séries'):''].filter(Boolean).join(' e ')+' no fundo':'Nada com estas escolhas'}
 const gradeSv=(l,a)=>'<div class="g g2">'+SV.map(x=>{const on=l.includes(x.id);return bt(esc(x.nome),a+':'+x.id,on?'on':'','aria-pressed="'+on+'"'+(x.tem?'':' disabled'))}).join('')+'</div>';
+let NU=null;async function leNu(){if(!nuvioDe(APPS)||!C.nuvio.cont)return;try{NU=await pj('/api/nuvio')}catch(e){return}semDigitar(pag1)}
 function pag1(){
   const f=C.filmes,no=C.fundo.modo==='tmdb';let h='';
   if(no||FI&&(!FI.tem||trocaK)){h+='<div class="c">'+(no?tit('Filmes e séries','<span id="fq">'+esc(fiTx())+'</span>'):tit('Chave do TMDB','Para o Top 10 e os filmes do fundo'));
@@ -130,6 +131,8 @@ function pag1(){
   if(FI&&FI.tem){const t=C.top;h+='<div class="c">'+topo('Top 10 em alta hoje',t.on?'Aparece ao descer a tela inicial':'Desligado',t.on,'p.on')+(t.on?'<div class="g g2">'+bt('Filmes','p.op:filmes',t.filmes?'on':'','aria-pressed="'+t.filmes+'"')+bt('Séries','p.op:series',t.series?'on':'','aria-pressed="'+t.series+'"')+'</div>'+
     (SV?'<div class="d">Streamings. Sem marcar nenhum, aparecem todos.</div>'+gradeSv(t.servicos,'p.sv'):'')+
     '<div class="d">São os lançamentos em alta hoje no TMDB, separados por streaming. Não é o Top 10 oficial de cada app.</div>':'')+'</div>'}
+  if(nuvioDe(APPS)){const n=C.nuvio;h+='<div class="c">'+tit('Nuvio','Instalado nesta TV')+'<div class="d">O OK na capa abre</div>'+seg(2,[['app','O streaming'],['nuvio','O Nuvio']],n.capa,'nu.capa')+
+    ck(n.cont,'nu.cont','Continuar assistindo','Fileira na segunda página, com o que você parou no Nuvio')+(!n.cont||!NU?'':!NU.pode?'<div class="av">Falta permitir na TV. A pergunta fala em ler as listas de TV: é por elas que o Nuvio mostra onde você parou.</div>'+bt('Permitir na TV','nu.pede','p')+(ST.fire?'<div class="d">Se a pergunta não aparecer na TV, libere uma vez pelo computador:</div>'+adb('pm grant br.mazzinitv.app android.permission.READ_TV_LISTINGS'):''):'<div class="d">'+(NU.itens.length?NU.itens.length+(NU.itens.length===1?' título':' títulos')+' para continuar.':'Nada para continuar ainda. Abra o Nuvio nesta TV, espere a tela inicial dele carregar e volte aqui.')+'</div>')+'</div>'}
   if(C.favoritos.length)h+='<div class="c">'+tit('Favoritos','Guardados na TV, para assistir depois')+C.favoritos.map((x,i)=>'<div class="e"><div class="li"><b style="flex:1;min-width:0">'+esc(x.t)+(x.nome?' <span class="d">'+esc(x.nome)+'</span>':'')+'</b>'+bi(X,'v.tira:'+i,'Remover dos favoritos')+'</div></div>').join('')+'</div>';
   $('#s1').innerHTML=h+'<div class="d" style="margin:0 4px 16px">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Disponibilidade nos streamings: JustWatch.</div>';
 }
@@ -353,6 +356,8 @@ const AC={
   'a.bib':i=>{bib=bib==='a'+i?'':'a'+i;pagA();return NS},'a.off':i=>{C.apps[i].off=!C.apps[i].off;return pagA},'a.sobe':i=>{troca(C.apps,+i,-1);return pagA},'a.desce':i=>{troca(C.apps,+i,1);return pagA},'a.tira':i=>{C.apps.splice(+i,1);return pagA},
   'a.ic':v=>{const k=v.indexOf('.');C.apps[+v.slice(0,k)].ic=v.slice(k+1);return pagA},'a.env':i=>{const a=C.apps[i];imagem(800,'image/png','app',u=>{a.img=u;a.ic='enviado'});return NS},
   'a.add':()=>{C.apps.push({id:novoId(),pkg:'',nome:'',ic:'original'});return pagA},'a.seis':()=>{C.apps=appsPadrao(APPS).map(a=>Object.assign(a,{id:novoId()}));bib='';return pagA},
+  'nu.capa':v=>{C.nuvio.capa=v;return pag1},'nu.cont':()=>{C.nuvio.cont=!C.nuvio.cont;NU=null;setTimeout(async()=>{await leNu();if(C.nuvio.cont&&NU&&!NU.pode)AC['nu.pede']()},600);return pag1},
+  'nu.pede':()=>{envia('/api/tv',{faz:'nuvio'}).catch(()=>{});aviso('Responda na TV com o controle.');[4000,9000,16000].forEach(t=>setTimeout(leNu,t));return NS},
   'b.trans':v=>{C.fundo.trans=v;return pag4},'v.tira':i=>{C.favoritos.splice(+i,1);return pag1},
   'ap':v=>{apT=v;bib='';pagA();return NS},'ict':v=>{icT=v;bib='';pag5();return NS},'b.on':k=>{C.barra[k]=!C.barra[k];return pag5},'b.ic':v=>{const k=v.indexOf('.');C.barra[v.slice(0,k)]=v.slice(k+1);return pag5},
   't.seis':()=>{C.atalhos=atalhosPadrao().map(a=>Object.assign(a,{id:novoId()}));bib='';return pag5},
@@ -415,7 +420,7 @@ function tudo(){pagA();pag1();pag2();pag3();pag4();pag5();sit(true)}
   carregado=true;tudo();
   /* No primeiro acesso, grava o padrão para a TV saber que já foi configurada. */
   if(REV==='0'){pend=true;salva()}
-  previa();leFil();leNot();testa();leCli();espaco();pj('/api/atualiza').then(u=>{UP=u;if(!aj)pag5();upPoe();if(u.nova)aviso('Versão '+u.nova+' disponível em Ajustes, Atualização.')}).catch(()=>{});
+  previa();leNu();leFil();leNot();testa();leCli();espaco();pj('/api/atualiza?entrou=1').then(u=>{UP=u;if(!aj)pag5();upPoe();if(u.nova)aviso('Versão '+u.nova+' disponível em Ajustes, Atualização.')}).catch(()=>{});
   setInterval(()=>{if(document.hidden)return;musVe();vigia()},4000);
 })();
 /* Outro celular ou o controle da TV mudou algo: atualiza se ninguém estiver mexendo aqui. */

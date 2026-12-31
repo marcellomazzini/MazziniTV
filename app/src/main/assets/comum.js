@@ -85,6 +85,8 @@ var STREAM=[[/netflix/i,/^netflix$/],[/prime video/i,/^(amazon)?primevideo/],[/d
 /* Até a 1.1 a escolha era gravada com o número do TMDB. */
 var SERVN={8:'netflix',119:'prime',337:'disney',350:'apple',1899:'hbo',384:'hbo',531:'paramount',307:'globoplay',227:'telecine',300:'pluto',19:'netmovies',47:'looke'};
 function servs(l){return (Array.isArray(l)?l:[]).map(function(x){return typeof x==='number'?SERVN[x]:x}).filter(function(x,i,a){return x&&a.indexOf(x)===i})}
+/* O Nuvio instalado nesta TV, se houver. */
+function nuvioDe(apps){return (apps||[]).filter(function(a){return a.pkg==='com.nuvio.tv'||a.pkg==='com.nuvio.app'})[0]||null}
 function appDo(nome,apps){var i,j;for(i=0;i<STREAM.length;i++)if(STREAM[i][0].test(nome))for(j=0;j<(apps||[]).length;j++)if(STREAM[i][1].test(simples(apps[j].name)))return apps[j];return null}
 function listaFilmes(l,ruim){return (l||[]).filter(function(x){return !(ruim&&ruim[x.img])}).map(function(x){return {id:'f'+x.tipo+x.id,n:x.id,capa:x.capa||'',t:x.t,img:x.img,l:x.l,filme:true,serie:x.tipo==='tv',onde:x.onde||[]}})}
 /* Transições entre as imagens do fundo: as mesmas do TV Indoor. */
@@ -115,7 +117,7 @@ function padrao(c){
   /* Na 1.2 o menu Home mudou de lugar: os que vinham prontos na 1.1 saem uma vez. Dá para pôr de volta no painel. */
   if(!Array.isArray(c.atalhos))c.atalhos=atalhosPadrao();
   else if(!c.homeOk)c.atalhos=c.atalhos.filter(function(a){return ['@home','@loja','@config','@ajustes'].indexOf(a.pkg)<0});
-  c.homeOk=true;if(!Array.isArray(c.rodape))c.rodape=[];
+  c.homeOk=true;c.nuvio=Object.assign({capa:'app',cont:false},c.nuvio||{});if(c.nuvio.capa!=='nuvio')c.nuvio.capa='app';if(!Array.isArray(c.rodape))c.rodape=[];
   /* Barra do topo: o que aparece e os ícones de Home e Ajustes (vazio = o de fábrica). */
   c.barra=Object.assign({som:true,home:true,perfil:true,icHome:'',icAj:''},c.barra||{});
   if(c.hdmi!=='app')c.hdmi='tv';

@@ -82,6 +82,17 @@ class MainActivity : Activity() {
         Actions.homeSettings(this)
     }
 
+    /** Pergunta na TV se pode ler a lista "Continuar assistindo" do Nuvio. */
+    fun pedeNuvio() = runOnUiThread { if (!Nuvio.pode(this)) try { requestPermissions(arrayOf(Nuvio.PERMISSAO), 78) } catch (e: Exception) { } }
+    override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) {
+        super.onRequestPermissionsResult(c, p, r)
+        if (c == 78) js("if(window.leNuvio)leNuvio()")
+    }
+    private fun vai(i: android.content.Intent?) = runOnUiThread {
+        if (i == null) Actions.toast(this, "O Nuvio não está instalado nesta TV")
+        else { Casa.regra.abriuApp(); try { startActivity(i) } catch (e: Exception) { Actions.toast(this, "Atualize o Nuvio para abrir o título direto") } }
+    }
+
     @Suppress("DEPRECATION")
     private fun telaCheia() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
@@ -153,6 +164,10 @@ class MainActivity : Activity() {
             if (i == null) Actions.semApp(this@MainActivity, pkg)
             else { if (Musica.eh(pkg)) Musica.abrindo = true; Casa.regra.abriuApp(); try { startActivity(i) } catch (e: Exception) { Musica.abrindo = false } }
         }
+
+        /** Página do título no Nuvio, e o ponto onde a pessoa parou. */
+        @JavascriptInterface fun nuvio(tipo: String, id: Int) = vai(Nuvio.titulo(this@MainActivity, tipo, id))
+        @JavascriptInterface fun nuvioContinua(link: String) = vai(Nuvio.continua(this@MainActivity, link))
 
         @JavascriptInterface fun ip(): String = try {
             // O QR code usa o endereço do Wi-Fi ou do cabo, nunca o de uma VPN.

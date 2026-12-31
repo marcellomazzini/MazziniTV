@@ -84,6 +84,7 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/noticias" -> { if (session.parms["denovo"] == "1") rss.denovo(); json(noticias().toString()) }
                 u == "/api/noticias/teste" -> json(testa().toString())
                 u == "/api/clima" -> json(clima.clima(cfg().optString("cidade")).toString())
+                u == "/api/nuvio" -> json(Nuvio.estado(ctx).toString())
                 u == "/api/espaco" -> json(JSONObject().put("livre", media.usableSpace).toString())
                 u == "/api/filmes" -> json(tmdb.lista(cfg().optJSONObject("filmes") ?: JSONObject()).toString())
                 u == "/api/tops" -> json(tmdb.tops(cfg().optJSONObject("top") ?: JSONObject()).toString())
@@ -99,7 +100,7 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/musica" -> mandaMusica(body(session).optString("cmd"))
                 u == "/api/musica/link" && post -> json(JSONObject().put("link", Musica.linkInteiro(body(session).optString("link"))).toString())
                 u == "/api/som" -> json(Status.json(ctx))
-                u == "/api/atualiza" && !post -> json((if (session.parms["so"] == "1") Atualiza.estado(ctx) else Atualiza.verifica(ctx, session.parms["forca"] == "1")).toString())
+                u == "/api/atualiza" && !post -> json((if (session.parms["so"] == "1") Atualiza.estado(ctx) else Atualiza.verifica(ctx, session.parms["forca"] == "1", session.parms["entrou"] == "1")).toString())
                 u == "/api/atualiza" -> { session.parseBody(HashMap()); Atualiza.instala(ctx); ok() }
                 u == "/api/tv" && post -> {
                     val c = MainActivity.inst ?: ctx
@@ -108,6 +109,7 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                         "fabrica" -> Actions.factory(ctx)
                         "bluetooth" -> Actions.bluetooth(c)
                         "cobrir" -> Musica.permite(c)
+                        "nuvio" -> MainActivity.inst?.pedeNuvio()
                     }
                     ok()
                 }

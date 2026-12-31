@@ -1,0 +1,73 @@
+package br.mazzinitv.app
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.database.Cursor
+import android.net.Uri
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Conversa com o app Nuvio, se ele estiver instalado.
+ * Abrir um título: o Nuvio atende links nuvio://tmdb/movie/ID e nuvio://tmdb/series/ID.
+ * Continuar assistindo: o Nuvio publica a lista no provedor de TV do Android (canal da tela inicial). Para um app comum ler
+ * o que outro publicou, a pessoa precisa permitir READ_TV_LISTINGS. Nada é gravado lá.
+ */
+object Nuvio {
+    const val PERMISSAO = "android.permission.READ_TV_LISTINGS"
+    private val pacotes = listOf("com.nuvio.tv", "com.nuvio.app")
+
+    fun pacote(c: Context): String? = pacotes.firstOrNull { p -> c.packageManager.let { it.getLeanbackLaunchIntentForPackage(p) ?: it.getLaunchIntentForPackage(p) } != null }
+    fun pode(c: Context) = c.checkSelfPermission(PERMISSAO) == PackageManager.PERMISSION_GRANTED
+
+    fun titulo(c: Context, tipo: String, id: Int): Intent? {
+        val p = pacote(c) ?: return null
+        return Intent(Intent.ACTION_VIEW, Uri.parse("nuvio://tmdb/" + (if (tipo == "tv") "series" else "movie") + "/$id")).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    /** O link que o próprio Nuvio publicou. Só vale se for para o Nuvio. */
+    fun continua(c: Context, link: String): Intent? {
+        val p = pacote(c) ?: return null
+        val i = try { Intent.parseUri(link, Intent.URI_INTENT_SCHEME) } catch (e: Exception) { return null }
+        val k = i.component
+        if (k == null || k.packageName != p) return null
+        i.selector = null
+        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        return i
+    }
+
+    fun estado(c: Context): JSONObject {
+        val p = pacote(c)
+        val o = JSONObject().put("tem", p != null).put("pode", pode(c)).put("itens", JSONArray())
+        if (p == null || !pode(c)) return o
+        // Primeiro o canal do app; se ele não existir, a fileira "Assistir a seguir" do Android.
+        for (t in listOf("preview_program", "watch_next_program")) {
+            val l = try { le(c, t, p) } catch (e: Exception) { o.put("erro", e.javaClass.simpleName); emptyList<JSONObject>() }
+            if (l.isNotEmpty()) { o.remove("erro"); return o.put("itens", JSONArray(l)) }
+        }
+        return o
+    }
+
+    private fun le(c: Context, tabela: String, p: String): List<JSONObject> {
+        val l = ArrayList<Pair<Long, JSONObject>>()
+        // Sem filtro na consulta: o Android recusa filtros de quem não é app do sistema.
+        c.contentResolver.query(Uri.parse("content://android.media.tv/$tabela"), null, null, null, null)?.use { q ->
+            while (q.moveToNext()) {
+                val link = q.s("intent_uri")
+                if (q.s("package_name") != p || q.s("title").isEmpty() || link.isEmpty()) continue
+                val tam = q.n("duration_millis"); val pos = q.n("last_playback_position_millis")
+                l.add((if (tabela == "preview_program") q.n("weight") else q.n("last_engagement_time_utc_millis")) to JSONObject()
+                    .put("k", q.s("internal_provider_id").ifEmpty { q.s("_id") }).put("t", q.s("title")).put("img", q.s("poster_art_uri").ifEmpty { q.s("thumbnail_uri") })
+                    .put("temp", q.s("season_display_number")).put("ep", q.s("episode_display_number")).put("ept", q.s("episode_title"))
+                    .put("pct", if (tam > 0) (pos * 100 / tam).coerceIn(0, 100) else 0)
+                    // 100000 é a duração de mentira que o Nuvio usa quando só sabe a porcentagem.
+                    .put("falta", if (tam > 0 && tam != 100_000L) ((tam - pos) / 60_000).coerceAtLeast(0) else 0).put("link", link))
+            }
+        }
+        return l.sortedByDescending { it.first }.map { it.second }.distinctBy { it.getString("k") }.take(20)
+    }
+
+    private fun Cursor.s(n: String): String { val i = getColumnIndex(n); return if (i < 0 || isNull(i)) "" else getString(i) ?: "" }
+    private fun Cursor.n(n: String): Long { val i = getColumnIndex(n); return if (i < 0 || isNull(i)) 0 else getLong(i) }
+}
