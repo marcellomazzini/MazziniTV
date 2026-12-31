@@ -16,7 +16,8 @@ button:focus{outline:0}
 .tela{display:none}
 /* Com o vídeo no player da TV, a página fica transparente e ele aparece por trás. */
 .furo,.furo body,.furo #palco{background:transparent!important}
-#fundo{background:transparent}
+/* z-index 0: o que se mexe nas transições não sai do fundo nem cobre o conteúdo. */
+#fundo,#fot{z-index:0}#fundo{background:transparent}
 .ft{position:absolute;left:0;top:0;width:100%;height:100%;background-size:cover;background-position:center;opacity:0;transition:opacity 1s}
 .ft.on{opacity:1}
 #yt{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;opacity:0;transition:opacity 1s}#yt.on{opacity:1}
@@ -182,7 +183,7 @@ function rolaPag(){
   if(c){var p=c.parentNode,f=p.parentNode,fs=todosDe('.tp'),vi=fs.indexOf(f),u=p.lastChild;p._k=filhos(p).indexOf(c);
     y=1080+Math.min(f.offsetTop-70,Math.max(-70,$('tops').offsetHeight-1050));carregaPosters(f);if(fs[vi+1])carregaPosters(fs[vi+1]);fs.forEach(function(e,n){e.style.visibility=n>vi+1||n<vi&&y===1010+f.offsetTop?'hidden':''});
     p.style.transform='translateX(-'+Math.max(0,Math.min(c.offsetLeft-p.offsetLeft-692,u.offsetLeft-p.offsetLeft+306-1728))+'px)'}
-  if($('pag')._y===y)return;$('pag')._y=y;$('pag').style.transform=y?'translateY(-'+y+'px)':'none';$('veu2').style.opacity=y?1:0;$('rod').style.opacity=y?0:'';
+  if($('pag')._y===y)return;$('pag')._y=y;if(y&&$('fot')._fx)$('fot')._fx();$('pag').style.transform=y?'translateY(-'+y+'px)':'none';$('veu2').style.opacity=y?1:0;$('rod').style.opacity=y?0:'';
 }
 function irInicio(){PILHA=[];mostra('home');volta('')}
 function voltar(){if(tela==='menu'&&PILHA.length>1){PILHA.pop();desenhaMenu();return}if(tela!=='home'){var k=ultimo;PILHA=[];mostra('home');volta(k)}else if($('pag')._y)volta('')}
@@ -335,7 +336,7 @@ function montaFundo(){
 }
 function limpaFundo(){clearTimeout(tN);vezN++;atual=null;foto('');paraVideo();
   $('nt').textContent='';$('nf').textContent=C.fundo.modo==='tmdb'&&!TEMK?'Para ver filmes aqui, cadastre a chave do TMDB no painel do celular.':'';$('nb').style.display='none';$('meio').className=''}
-function agenda(){clearTimeout(tN);if(L.length>1||(L.length&&!atual))tN=setTimeout(function(){if(fora||tela==='con'||tela==='qrn'){agenda();return}passa(1)},C.fundo.seg*1000)}
+function agenda(){clearTimeout(tN);if(L.length>1||(L.length&&!atual))tN=setTimeout(function(){/* Na segunda página o fundo fica parado. */if(fora||tela==='con'||tela==='qrn'||$('pag')._y){agenda();return}passa(1)},C.fundo.seg*1000)}
 function passa(d){if(!L.length)return;pos=((pos<0&&d<0?0:pos)+d+L.length)%L.length;poe(L[pos])}
 /* A foto carrega antes de aparecer. Se falhar, passa para a próxima. */
 function poe(x){
@@ -353,6 +354,7 @@ function montaRede(){leFilmes()}
 function foto(u){
   if($('fot')._fx)$('fot')._fx();
   var a=$('f'+cam),b=$('f'+(1-cam)),T=C.fundo.trans;if(u&&a._u===u&&a.className.indexOf('on')>0)return;
+  if($('pag')._y)T='nenhuma';
   if(u&&a._u&&a.className==='ft on'&&T!=='fade'&&b.animate&&!fora&&!semMov()&&$('fundo').offsetWidth){
     cam=1-cam;a.style.transition=b.style.transition='none';a.style.zIndex=0;b.style.zIndex=1;
     b._u=u;b.style.backgroundImage='url("'+u.replace(/["\\\n]/g,encodeURIComponent)+'")';b.className='ft on';
@@ -362,7 +364,7 @@ function foto(u){
   a.className='ft';setTimeout(function(){if(a.className==='ft'){a.style.backgroundImage='';a._u=''}},1100);
 }
 /* Escolheu outra transição: a próxima imagem entra na hora, para ver como fica. */
-var tD=0;function mostraTrans(){clearTimeout(tD);tD=setTimeout(function(){if(L.length>1&&(!atual||atual.t!=='video'))passa(1)},400)}
+var tD=0;function mostraTrans(){clearTimeout(tD);tD=setTimeout(function(){if(L.length>1&&!$('pag')._y&&(!atual||atual.t!=='video'))passa(1)},400)}
 function semMov(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 /* Desfoque só no sentido do movimento. Fora dos aparelhos mais lentos. */
 function borra(o,id){if(!lento)o.style.filter='url(#'+id+')'}
