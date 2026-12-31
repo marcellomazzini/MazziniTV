@@ -66,8 +66,7 @@ class Tmdb(ctx: Context) {
         Servico("hbo", "HBO Max", "^(hbo|max\\b)"), Servico("paramount", "Paramount+", "^paramount"),
         Servico("globoplay", "Globoplay", "^globo ?play"), Servico("telecine", "Telecine", "^telecine"),
         Servico("pluto", "Pluto TV", "^pluto"), Servico("netmovies", "Netmovies", "^net ?movies"),
-        Servico("looke", "Looke", "^looke"), Servico("claro", "Claro TV+", "^claro"), Servico("vivo", "Vivo Play", "^vivo"),
-        Servico("sky", "Sky+", "^sky ?(\\+|plus|play)?$"), Servico("playplus", "PlayPlus", "^play ?plus"))
+        Servico("looke", "Looke", "^looke"), Servico("claro", "Claro TV+", "^claro"))
     private class Achado(val s: Servico, val ids: List<Int>, val logo: String)
     private var achadosEm = 0L
     private var listaAchada: List<Achado> = emptyList()

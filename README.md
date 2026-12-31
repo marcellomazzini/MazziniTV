@@ -7,19 +7,19 @@ Tela inicial para Android TV, Google TV, TV Box e Fire TV (Android 6 ou mais nov
 ## Instalar
 1. Leve o APK para a TV pelo LocalSend, por pendrive ou pelo Downloader e permita instalar de fontes desconhecidas.
 2. Abra o Mazzini TV e aponte a câmera do celular para o QR code. O endereço também aparece na tela, como `192.168.0.10:8095`.
-3. Em **Identidade > Abrir junto com a TV**, defina o Mazzini TV como launcher padrão. Na Fire TV, veja [Fire TV](#fire-tv).
+3. Em **Ajustes > Abrir junto com a TV**, defina o Mazzini TV como launcher padrão. Na Fire TV, veja [Fire TV](#fire-tv).
 
 ## Painel no celular
-- **Filmes e Séries:** o que está agora nos streamings do Brasil (TMDB), com escolha dos seus serviços, e os 10 títulos em alta de cada um ao descer a tela inicial.
-- **Notícias:** RSS de cinema, séries e streaming, passando no rodapé da TV.
+- **Apps:** até 12 favoritos na tela inicial (de fábrica: TV ao Vivo, YouTube, Netflix, Spotify e UniTV) e a tela Todos os apps, com ícones e ordem.
 - **Música:** som ambiente do TuneIn ou do Spotify. Para quando você abre um app e volta com a tela inicial. Também dá para escolher na TV, em Ajustes.
-- **Plano de Fundo:** filmes e séries do TMDB, fotos e vídeos do celular, um vídeo do YouTube ou só uma cor.
-- **Identidade:** nome, logotipo, foto do topo, cores, ícones e ordem da tela Todos os apps, cidade do clima, até 12 apps favoritos, atalhos do menu Home, no canto superior direito (HDMI, Arquivos, AirDrop pelo LocalSend e Todos os Apps), abrir junto com a TV e atualização.
+- **Plano de Fundo:** filmes e séries dos streamings do Brasil (TMDB), fotos e vídeos do celular, um vídeo do YouTube ou só uma cor. Aqui também ficam os 10 títulos em alta de cada streaming, que aparecem ao descer a tela inicial.
+- **Notícias:** RSS de cinema, séries e streaming, com velocidade e cor da barra.
+- **Ajustes:** foto de perfil, nome, logotipo, cores, clima, ícones do topo e do rodapé, abrir junto com a TV e atualização.
 
 O painel não tem senha: quem estiver no mesmo Wi-Fi pode mudar a tela inicial.
 
 ## Filmes e séries
-Cole no painel, em **Filmes e Séries**, o Token de Leitura da API do [TMDB](https://www.themoviedb.org/settings/api). Ele fica só na TV. **Nunca coloque o token no código deste repositório, que é público.**
+Cole no painel, em **Plano de Fundo**, o Token de Leitura da API do [TMDB](https://www.themoviedb.org/settings/api). Ele fica só na TV. **Nunca coloque o token no código deste repositório, que é público.**
 
 Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. A disponibilidade nos streamings é fornecida pelo JustWatch. Clima: MET Norway (CC BY 4.0). Cidades: OpenStreetMap.
 
@@ -31,7 +31,7 @@ adb connect IP-DA-TV:5555
 adb shell pm grant br.mazzinitv.app android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Com isso, o app liga o próprio serviço de acessibilidade, que percebe quando a tela da Amazon aparece e abre o Mazzini TV por cima. Ele recebe só o nome da tela que abriu, nunca o conteúdo. Desligue quando quiser em **Identidade > Botão Home e ligar a TV**. Desinstalar o app desfaz tudo. A ideia e a espera para não bloquear as Configurações vêm do [fire-tv-toolkit](https://github.com/jeremykenedy/fire-tv-toolkit), de Jeremy Kenedy; o código daqui é próprio.
+Com isso, o app liga o próprio serviço de acessibilidade, que percebe quando a tela da Amazon aparece e abre o Mazzini TV por cima. Ele recebe só o nome da tela que abriu, nunca o conteúdo. Desligue quando quiser em **Ajustes > Botão Home e ligar a TV**. Desinstalar o app desfaz tudo. A ideia e a espera para não bloquear as Configurações vêm do [fire-tv-toolkit](https://github.com/jeremykenedy/fire-tv-toolkit), de Jeremy Kenedy; o código daqui é próprio.
 
 Para trocar de playlist sem o Spotify aparecer, há outra permissão, opcional:
 
