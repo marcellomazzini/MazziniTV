@@ -12,14 +12,14 @@ Tela inicial para Android TV, Google TV, TV Box e Fire TV (Android 6 ou mais nov
 ## Painel no celular
 - **Apps:** até 12 favoritos na tela inicial (de fábrica: TV ao Vivo, YouTube, Netflix, Spotify e UniTV) e a tela Todos os apps, com ícones e ordem.
 - **Música:** som ambiente do TuneIn ou do Spotify. Para quando você abre um app e volta com a tela inicial. Também dá para escolher na TV, em Ajustes.
-- **Plano de Fundo:** filmes e séries dos streamings do Brasil (TMDB), fotos e vídeos do celular, um vídeo do YouTube ou só uma cor. Aqui também ficam os 10 títulos em alta de cada streaming, que aparecem ao descer a tela inicial.
+- **Streamings:** os favoritos, o Nuvio (se estiver instalado) e o plano de fundo: filmes e séries dos streamings do Brasil (TMDB), fotos e vídeos do celular, um vídeo do YouTube ou só uma cor. Aqui também ficam os 10 títulos em alta de cada streaming, que aparecem ao descer a tela inicial.
 - **Notícias:** RSS de cinema, séries e streaming, com velocidade e cor da barra.
 - **Ajustes:** foto de perfil, nome, logotipo, cores, clima, ícones do topo e do rodapé, abrir junto com a TV e atualização.
 
 O painel não tem senha: quem estiver no mesmo Wi-Fi pode mudar a tela inicial.
 
 ## Filmes e séries
-Cole no painel, em **Plano de Fundo**, o Token de Leitura da API do [TMDB](https://www.themoviedb.org/settings/api). Ele fica só na TV. **Nunca coloque o token no código deste repositório, que é público.**
+Cole no painel, em **Streamings**, o Token de Leitura da API do [TMDB](https://www.themoviedb.org/settings/api). Ele fica só na TV. **Nunca coloque o token no código deste repositório, que é público.**
 
 Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. A disponibilidade nos streamings é fornecida pelo JustWatch. Clima: MET Norway (CC BY 4.0). Cidades: OpenStreetMap.
 
