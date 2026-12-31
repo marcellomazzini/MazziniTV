@@ -80,17 +80,18 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/config" -> salva(session)
                 u == "/api/status" -> { Casa.acerta(ctx); json(JSONObject().put("visto", visto).put("rev", synchronized(this) { rev() }).put("fire", Musica.fire)
                     .put("sdk", android.os.Build.VERSION.SDK_INT).put("cobre", Musica.podeCobrir(ctx)).put("v", Atualiza.versao(ctx))
-                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).toString()) }
+                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).put("hdmi", Actions.hdmis(ctx)).toString()) }
                 u == "/api/noticias" -> { if (session.parms["denovo"] == "1") rss.denovo(); json(noticias().toString()) }
                 u == "/api/noticias/teste" -> json(testa().toString())
                 u == "/api/clima" -> json(clima.clima(cfg().optString("cidade")).toString())
                 u == "/api/espaco" -> json(JSONObject().put("livre", media.usableSpace).toString())
                 u == "/api/filmes" -> json(tmdb.lista(cfg().optJSONObject("filmes") ?: JSONObject()).toString())
+                u == "/api/tops" -> json(tmdb.tops(cfg().optJSONObject("top") ?: JSONObject()).toString())
                 u == "/api/filmes/servicos" -> json((if (tmdb.tem()) tmdb.servicos() else JSONArray()).toString())
                 u == "/api/filmes/chave" && post -> tmdb.salva(body(session).optString("chave")).let { if (it == null) { MainActivity.inst?.js("if(window.leFilmes)leFilmes()"); ok() } else erro(it) }
                 u == "/api/upload" && post -> upload(session)
                 u == "/api/apps" -> json(apps().toString())
-                u == "/api/appicon" -> icone(session.parms["pkg"] ?: "")
+                u == "/api/appicon" -> if (session.parms["faixa"] == "1") faixa(session.parms["pkg"] ?: "") else icone(session.parms["pkg"] ?: "")
                 u == "/api/radio" -> Links.radio(session.parms["l"] ?: "").let { som ->
                     if (som.isEmpty()) nada() else newFixedLengthResponse(Response.Status.TEMPORARY_REDIRECT, "text/plain", "")
                         .apply { addHeader("Location", som); addHeader("Cache-Control", "no-store") } }
@@ -228,9 +229,33 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
         for (cat in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER))
             for (r in pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) {
                 val p = r.activityInfo.packageName
-                if (p != ctx.packageName && vistos.add(p)) out.add(JSONObject().put("pkg", p).put("name", r.loadLabel(pm).toString()))
+                if (p != ctx.packageName && vistos.add(p)) out.add(JSONObject().put("pkg", p).put("name", r.loadLabel(pm).toString()).put("faixa", temFaixa(r)))
             }
         return JSONArray(out.sortedBy { it.getString("name").lowercase() })
+    }
+
+    private fun temFaixa(r: android.content.pm.ResolveInfo) = r.activityInfo.banner != 0 || r.activityInfo.applicationInfo.banner != 0
+
+    private fun png(b: Bitmap): Response {
+        val o = ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.PNG, 100, o); val x = o.toByteArray()
+        return newFixedLengthResponse(Response.Status.OK, "image/png", x.inputStream(), x.size.toLong()).apply { addHeader("Cache-Control", "max-age=3600") }
+    }
+
+    /** Imagem deitada do app: a que ele traz para TVs ou, sem ela, o ícone sobre a cor dele. */
+    private fun faixa(pkg: String): Response {
+        val pm = ctx.packageManager; val w = 480; val a = 278
+        val bmp = Bitmap.createBitmap(w, a, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
+        val i = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg)
+        val b = try { i?.let { pm.getActivityBanner(it) } ?: pm.getApplicationBanner(pkg) } catch (e: Exception) { null }
+        if (b != null) { b.setBounds(0, 0, w, a); b.draw(c); return png(bmp) }
+        val d = try { pm.getApplicationIcon(pkg) } catch (e: Exception) { return nada() }
+        val m = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888); d.setBounds(0, 0, 24, 24); d.draw(Canvas(m))
+        var r = 0; var g = 0; var z = 0; var n = 1
+        for (y in 0 until 24) for (x in 0 until 24) { val p = m.getPixel(x, y); if (android.graphics.Color.alpha(p) > 200) { r += android.graphics.Color.red(p); g += android.graphics.Color.green(p); z += android.graphics.Color.blue(p); n++ } }
+        // Escurecida, para o ícone aparecer sobre a própria cor.
+        c.drawColor(android.graphics.Color.rgb(r / n * 45 / 100 + 14, g / n * 45 / 100 + 14, z / n * 45 / 100 + 14))
+        val t = 156; d.setBounds((w - t) / 2, (a - t) / 2, (w + t) / 2, (a + t) / 2); d.draw(c)
+        return png(bmp)
     }
 
     private fun icone(pkg: String): Response {

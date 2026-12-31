@@ -10,11 +10,11 @@ Tela inicial para Android TV, Google TV, TV Box e Fire TV (Android 6 ou mais nov
 3. Em **Identidade > Abrir junto com a TV**, defina o Mazzini TV como launcher padrão. Na Fire TV, veja [Fire TV](#fire-tv).
 
 ## Painel no celular
-- **Filmes e Séries:** o que está agora nos streamings do Brasil (TMDB), com escolha dos seus serviços.
+- **Filmes e Séries:** o que está agora nos streamings do Brasil (TMDB), com escolha dos seus serviços, e os 10 títulos em alta de cada um ao descer a tela inicial.
 - **Notícias:** RSS de cinema, séries e streaming, passando no rodapé da TV.
 - **Música:** som ambiente do TuneIn ou do Spotify. Para quando você abre um app e volta com a tela inicial. Também dá para escolher na TV, em Ajustes.
 - **Plano de Fundo:** filmes e séries do TMDB, fotos e vídeos do celular, um vídeo do YouTube ou só uma cor.
-- **Identidade:** nome, logotipo, cores, cidade do clima, até 12 apps favoritos, ícones abaixo dos apps (Home, HDMI, Arquivos, AirDrop pelo LocalSend, Configurações e Todos os apps), abrir junto com a TV e atualização.
+- **Identidade:** nome, logotipo, foto do topo, cores, ícones e ordem da tela Todos os apps, cidade do clima, até 12 apps favoritos, atalhos do menu Home, no canto superior direito (HDMI, Arquivos, AirDrop pelo LocalSend e Todos os Apps), abrir junto com a TV e atualização.
 
 O painel não tem senha: quem estiver no mesmo Wi-Fi pode mudar a tela inicial.
 

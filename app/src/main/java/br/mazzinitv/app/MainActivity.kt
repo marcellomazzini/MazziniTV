@@ -184,7 +184,8 @@ class MainActivity : Activity() {
         @JavascriptInterface fun videoDeNovo() = runOnUiThread { video.deNovo() }
         @JavascriptInterface fun casa() = runOnUiThread { Actions.casaDaTv(this@MainActivity) }
         @JavascriptInterface fun hdmis(): String = Actions.hdmis(this@MainActivity).toString()
-        @JavascriptInterface fun hdmi(id: String) = runOnUiThread { Actions.hdmi(this@MainActivity, id) }
+        @JavascriptInterface fun hdmi(id: String, modo: String) = runOnUiThread { Casa.regra.abriuApp(); Actions.hdmi(this@MainActivity, id, modo) }
+        @JavascriptInterface fun loja() = runOnUiThread { Casa.regra.abriuApp(); Actions.loja(this@MainActivity) }
         @JavascriptInterface fun wifi() = runOnUiThread { Actions.wifi(this@MainActivity) }
         @JavascriptInterface fun android() = runOnUiThread { Actions.android(this@MainActivity) }
         @JavascriptInterface fun padrao() = runOnUiThread { Actions.setDefault(this@MainActivity) }

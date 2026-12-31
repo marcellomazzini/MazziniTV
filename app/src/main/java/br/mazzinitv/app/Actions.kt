@@ -125,19 +125,48 @@ object Actions {
         toast(ctx, "Não achei outra tela inicial nesta TV")
     }
 
-    /** As entradas HDMI que a TV deixa abrir. TV Box e Fire TV Stick não têm nenhuma. */
+    /** As entradas HDMI da TV. TV Box e Fire TV Stick não têm nenhuma: eles é que ficam ligados em uma. */
     fun hdmis(ctx: Context): org.json.JSONArray {
         val o = org.json.JSONArray()
         try {
             val m = ctx.getSystemService(Context.TV_INPUT_SERVICE) as? android.media.tv.TvInputManager ?: return o
-            for (i in m.tvInputList) if (i.isPassthroughInput && i.type == android.media.tv.TvInputInfo.TYPE_HDMI && i.parentId == null)
-                o.put(org.json.JSONObject().put("id", i.id).put("nome", i.loadLabel(ctx).toString()).put("on", m.getInputState(i.id) == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED))
-        } catch (e: Exception) { }
+            // Nem toda marca declara o tipo certo: vale também o nome.
+            val l = m.tvInputList.filter { i -> i.isPassthroughInput && i.parentId == null &&
+                (i.type == android.media.tv.TvInputInfo.TYPE_HDMI || i.id.contains("hdmi", true) || (i.loadLabel(ctx)?.contains("hdmi", true) ?: false)) }
+            for (i in l) o.put(org.json.JSONObject().put("id", i.id).put("nome", nomeHdmi(ctx, i))
+                .put("on", try { m.getInputState(i.id) == android.media.tv.TvInputManager.INPUT_STATE_CONNECTED } catch (e: Exception) { false }))
+        } catch (e: Throwable) { }
         return o
     }
+    private fun nomeHdmi(ctx: Context, i: android.media.tv.TvInputInfo): String {
+        val n = i.loadLabel(ctx)?.toString() ?: ""; val c = try { i.loadCustomLabel(ctx)?.toString() ?: "" } catch (e: Throwable) { "" }
+        return (if (c.isNotBlank() && c != n) "$n, $c" else n).ifBlank { "HDMI" }
+    }
 
-    fun hdmi(ctx: Context, id: String) {
-        if (id.isEmpty() || !first(ctx, Intent(Intent.ACTION_VIEW, android.media.tv.TvContract.buildChannelUriForPassthroughInput(id))))
-            toast(ctx, "Este aparelho não deixa trocar a entrada por aqui. Use o botão de entrada do controle da TV")
+    /** Apps de TV que trocam de entrada quando chamados pelo nome. Sem o nome, algumas marcas ignoram o pedido. */
+    private val telasDeTv = listOf("org.droidtv.playtv" to "org.droidtv.playtv.PlayTvActivity",
+        "org.droidtv.zapster" to "org.droidtv.zapster.playtv.activity.PlayTvActivity",
+        "com.mediatek.wwtv.tvcenter" to "com.mediatek.wwtv.tvcenter.nav.TurnkeyUiMainActivity")
+
+    /** modo: "app" mostra a entrada dentro do Mazzini TV; o resto pede à TV e só usa o próprio app se ela não tiver como. */
+    fun hdmi(ctx: Context, id: String, modo: String) {
+        if (id.isEmpty()) { toast(ctx, "Este aparelho não tem entrada HDMI. Troque pela entrada no controle da TV"); return }
+        val aqui = Intent(ctx, HdmiActivity::class.java).putExtra("id", id)
+        if (modo == "app") { first(ctx, aqui); return }
+        val u = android.media.tv.TvContract.buildChannelUriForPassthroughInput(id)
+        fun ver() = Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (first(ctx, *telasDeTv.map { ver().setComponent(ComponentName(it.first, it.second)) }.toTypedArray())) return
+        if (first(ctx, ver())) return
+        first(ctx, aqui)
+    }
+
+    /** A loja de apps da TV: Amazon Appstore ou Play Store. */
+    fun loja(ctx: Context) {
+        val pm = ctx.packageManager
+        val l = (if (Musica.fire) listOf("com.amazon.venezia", "com.amazon.appstore") else listOf("com.android.vending"))
+            .mapNotNull { pm.getLeanbackLaunchIntentForPackage(it) ?: pm.getLaunchIntentForPackage(it) }
+        if (first(ctx, *l.toTypedArray())) return
+        if (!first(ctx, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(if (Musica.fire) "amzn://apps/android?s=tv" else "market://search?q=tv&c=apps"))))
+            toast(ctx, "Não achei a loja de apps. Escolha outra no painel, em Identidade, Atalhos da central")
     }
 }
