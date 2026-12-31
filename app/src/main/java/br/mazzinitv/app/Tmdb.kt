@@ -15,6 +15,7 @@ import java.util.Locale
  * A chave é colada no painel e fica só nesta TV. Ela nunca volta para o painel nem vai para o código.
  */
 class Tmdb(ctx: Context) {
+    private val oficial = Oficial(ctx)
     private val chaveArq = File(ctx.filesDir, "tmdb.txt")
     private val cacheArq = File(ctx.filesDir, "tmdb.json")
     private val topArq = File(ctx.filesDir, "tops.json")
@@ -39,6 +40,10 @@ class Tmdb(ctx: Context) {
             return JSONObject(h.inputStream.bufferedReader().use { it.readText() })
         } finally { h.disconnect() }
     }
+
+    /** A chave do Top 10 oficial. Trocar refaz as listas. */
+    fun salvaOficial(c: String): String? = oficial.salva(c).also { if (it == null) { esperaTop = 0; espera = 0 } }
+    fun comOficial(o: JSONObject): JSONObject = o.put("oficial", oficial.tem()).put("oficialErro", oficial.erro)
 
     private fun motivo(e: Throwable) = when {
         e is Falha && e.code == 401 -> "O TMDB recusou a chave. Copie de novo o Token de Leitura da API."
@@ -124,7 +129,7 @@ class Tmdb(ctx: Context) {
     }
 
     /**
-     * Os 10 títulos em alta hoje em cada streaming do Brasil: primeiro os atuais que estão no "em alta hoje" do TMDB, na ordem de lá,
+     * Os 10 de cada streaming do Brasil. Com a chave do Top 10 oficial, a lista do próprio serviço. Sem ela, ou onde ele não tem, os em alta hoje: primeiro os atuais que estão no "em alta hoje" do TMDB, na ordem de lá,
      * depois os lançamentos mais populares. Não é a lista oficial de cada serviço, que eles não oferecem para outros apps.
      */
     fun tops(f: JSONObject): JSONObject = synchronized(topArq) {
@@ -132,7 +137,7 @@ class Tmdb(ctx: Context) {
         if (!tem() || !f.optBoolean("on", true)) return vazio
         val tipos = listOf("filmes" to "movie", "series" to "tv").filter { f.optBoolean(it.first, true) }.map { it.second }
         val ids = escolhidos(f)
-        val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora)); val marca = "3|$tipos|$ids"
+        val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora)); val marca = "4|${oficial.tem()}|$tipos|$ids"
         val cache = try { JSONObject(topArq.readText()) } catch (e: Exception) { JSONObject() }
         val serve = cache.optString("marca") == marca
         if (serve && (agora < cache.optLong("ate") && cache.optString("dia") == hoje || agora < esperaTop)) return cache
@@ -141,15 +146,19 @@ class Tmdb(ctx: Context) {
             val filas = JSONArray(); val alta = tipos.associateWith { emAlta(it) }; val novo = dia.format(Date(agora - 3 * 365 * 86_400_000L))
             cada(quais.flatMap { q -> tipos.map { t -> JSONObject().put("s", q.s.id).put("t", t) } }) { x ->
                 val q = quais.first { it.s.id == x.getString("s") }; val t = x.getString("t")
+                // Primeiro o Top 10 do próprio serviço, na ordem dele. Sem ele, o que está em alta no TMDB.
+                val certos = oficial.top(q.s.id, t)
+                if (certos.isNotEmpty()) {
+                    val a = JSONArray()
+                    certos.forEach { id -> try { val y = pede("$id?language=pt-BR"); if (!y.isNull("poster_path")) a.put(cartaz(t, y)) } catch (e: Exception) { } }
+                    if (a.length() > 0) return@cada JSONObject().put("id", q.s.id).put("nome", q.s.nome).put("logo", q.logo).put("tipo", t).put("oficial", true).put("itens", a)
+                }
                 val pos = alta[t] ?: emptyMap()
                 fun ordem(l: List<JSONObject>) = l.sortedBy { y -> pos[y.getInt("id")] ?: if (t != "tv" || y.optString("first_air_date") >= novo) 1000 else 2000 }
                 var l = ordem(atuais(t, q.ids, if (t == "tv") 60 else 540, 3))
                 if (l.size < 10) l = l + ordem(atuais(t, q.ids, if (t == "tv") 365 else 1460, 1))
                 val itens = JSONArray()
-                l.distinctBy { it.getInt("id") }.take(10).forEach { y ->
-                    itens.put(JSONObject().put("id", y.getInt("id")).put("t", y.optString(if (t == "tv") "name" else "title"))
-                        .put("img", "https://image.tmdb.org/t/p/w342" + y.getString("poster_path")).put("l", "https://www.themoviedb.org/$t/${y.getInt("id")}?language=pt-BR"))
-                }
+                l.distinctBy { it.getInt("id") }.take(10).forEach { itens.put(cartaz(t, it)) }
                 if (itens.length() == 0) null else JSONObject().put("id", q.s.id).put("nome", q.s.nome).put("logo", q.logo).put("tipo", t).put("itens", itens)
             }.forEach { filas.put(it) }
             if (filas.length() == 0) throw Exception()
@@ -167,17 +176,19 @@ class Tmdb(ctx: Context) {
         val filmes = f.optBoolean("filmes", true); val series = f.optBoolean("series", true)
         val ids = escolhidos(f)
         val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora))
-        val marca = "3|$filmes|$series|$ids"
+        val marca = "4|${oficial.tem()}|$filmes|$series|$ids"
         val cache = try { JSONObject(cacheArq.readText()) } catch (e: Exception) { JSONObject() }
         val serve = cache.optString("marca") == marca
         if (serve && (agora < cache.optLong("ate") && cache.optString("dia") == hoje || agora < espera)) return cache
         try {
             val itens = ArrayList<List<JSONObject>>()
             val quais = daqui().filter { ids.isEmpty() || it.s.id in ids }
-            val onde = onde(quais.flatMap { it.ids })
-            val desde = dia.format(Date(agora - 540 * 86_400_000L))
-            if (filmes) itens.add(noStreaming("movie", "discover/movie?language=pt-BR&region=BR&include_adult=false&sort_by=popularity.desc&primary_release_date.gte=$desde$onde", quais))
-            if (series) itens.add(noStreaming("tv", "discover/tv?language=pt-BR&include_adult=false&sort_by=popularity.desc&air_date.gte=$desde$onde", quais))
+            for (t in listOf("movie", "tv")) if (if (t == "tv") series else filmes) {
+                val l = chegaram(t, quais) + noStreaming(t, novosTmdb(t, quais.filter { !oficial.cobre(it.s.id) }, 30), quais)
+                itens.add(l.distinctBy { it.getInt("id") }.sortedByDescending { it.optDouble("p", 0.0) }.take(20))
+            }
+            // Só se não houver nada em 30 dias, para a tela não ficar vazia.
+            if (itens.all { it.isEmpty() }) for (t in listOf("movie", "tv")) if (if (t == "tv") series else filmes) itens.add(noStreaming(t, novosTmdb(t, quais, 90), quais))
             // Um filme, uma série, e assim por diante.
             val out = JSONArray()
             for (i in 0 until (itens.maxOfOrNull { it.size } ?: 0)) for (l in itens) if (i < l.size) out.put(l[i])
@@ -190,9 +201,32 @@ class Tmdb(ctx: Context) {
         }
     }
 
-    private fun achados(caminho: String, n: Int): List<JSONObject> {
+    private fun achados(caminho: String): List<JSONObject> {
         val r = pede(caminho).getJSONArray("results")
-        return (0 until r.length()).map { r.getJSONObject(it) }.filter { !it.isNull("backdrop_path") && it.optString("backdrop_path").isNotEmpty() }.take(n)
+        return (0 until r.length()).map { r.getJSONObject(it) }.filter { !it.isNull("backdrop_path") && it.optString("backdrop_path").isNotEmpty() }
+    }
+
+    /** O que entrou de verdade em cada streaming nos últimos 30 dias, deixando de fora filme antigo que só trocou de serviço. */
+    private fun chegaram(t: String, quais: List<Achado>): List<JSONObject> {
+        val ano = dia.format(Date()).take(4).toInt()
+        val l = oficial.novos().filter { n -> n.id.startsWith("$t/") && n.ano >= ano - 1 && quais.any { it.s.id in n.onde } }.take(60)
+        return cada(l.map { JSONObject().put("k", it.id) }) { x ->
+            val n = l.first { it.id == x.getString("k") }; val y = pede("${n.id}?language=pt-BR")
+            if (y.isNull("backdrop_path") || y.optString("backdrop_path").isEmpty()) return@cada null
+            val o = JSONArray(); quais.filter { it.s.id in n.onde }.take(3).forEach { o.put(JSONObject().put("nome", it.s.nome).put("logo", it.logo)) }
+            item(t, y).put("onde", o)
+        }
+    }
+
+    /** O mesmo pelo TMDB, que não sabe a data em que o título entrou no streaming: vale o lançamento digital no Brasil, a estreia ou o episódio novo. */
+    private fun novosTmdb(t: String, quais: List<Achado>, dias: Int): List<JSONObject> {
+        if (quais.isEmpty()) return emptyList()
+        val agora = System.currentTimeMillis(); val de = dia.format(Date(agora - dias * 86_400_000L)); val ate = dia.format(Date(agora)); val onde = onde(quais.flatMap { it.ids })
+        val b = "language=pt-BR&include_adult=false&sort_by=popularity.desc$onde"
+        // Fora: telejornal, reality, novela e programa de entrevistas, que têm episódio todo dia.
+        val l = if (t == "tv") achados("discover/tv?$b&air_date.gte=$de&air_date.lte=$ate&without_genres=10763%7C10764%7C10766%7C10767")
+            else achados("discover/movie?$b&region=BR&with_release_type=4&release_date.gte=$de&release_date.lte=$ate") + achados("discover/movie?$b&primary_release_date.gte=$de&primary_release_date.lte=$ate")
+        return l.distinctBy { it.getInt("id") }.sortedByDescending { it.optDouble("popularity", 0.0) }.take(20)
     }
 
     /** Detalhe de cada título, de quatro em quatro, sem perder a ordem. Um que falhe só fica de fora. */
@@ -233,14 +267,17 @@ class Tmdb(ctx: Context) {
         } catch (e: Throwable) { return JSONObject().put("erro", motivo(e)) }
     }
 
-    private fun item(tipo: String, x: JSONObject) = JSONObject().put("id", x.getInt("id")).put("tipo", tipo)
+    private fun cartaz(t: String, y: JSONObject) = JSONObject().put("id", y.getInt("id")).put("t", y.optString(if (t == "tv") "name" else "title"))
+        .put("img", "https://image.tmdb.org/t/p/w342" + y.getString("poster_path")).put("l", "https://www.themoviedb.org/$t/${y.getInt("id")}?language=pt-BR")
+
+    private fun item(tipo: String, x: JSONObject) = JSONObject().put("id", x.getInt("id")).put("tipo", tipo).put("p", x.optDouble("popularity", 0.0))
         .put("t", x.optString(if (tipo == "tv") "name" else "title"))
         .put("img", "https://image.tmdb.org/t/p/w1280" + x.getString("backdrop_path"))
         .put("capa", if (x.isNull("poster_path")) "" else "https://image.tmdb.org/t/p/w342" + x.optString("poster_path"))
         .put("l", "https://www.themoviedb.org/$tipo/${x.getInt("id")}?language=pt-BR")
 
     /** Títulos que estão agora em streaming por assinatura no Brasil, com o nome de cada serviço. */
-    private fun noStreaming(tipo: String, caminho: String, quais: List<Achado>): List<JSONObject> = cada(achados(caminho, 20)) { x ->
+    private fun noStreaming(tipo: String, lista: List<JSONObject>, quais: List<Achado>): List<JSONObject> = cada(lista) { x ->
         val br = pede("$tipo/${x.getInt("id")}/watch/providers").getJSONObject("results").optJSONObject("BR") ?: return@cada null
         val aqui = planos.flatMap { p -> br.optJSONArray(p).let { a -> (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it).getInt("provider_id") } } }
         val nomes = JSONArray()

@@ -318,7 +318,7 @@ function ligaCartazes(f,l){filhos(f.lastChild).forEach(function(c,n){var nv=c.qu
   c.firstChild.onclick=function(){if(nv&&C.nuvio.capa==='nuvio')noNuvio(l[n]);else abreTitulo(l[n],appDo(l[n].nome,APPS))};c.children[1].onclick=function(){favorita(l[n])};if(nv)nv.onclick=function(){noNuvio(l[n])}})}
 function desenhaTops(){
   var F=TOPS.map(function(f){return f.itens.map(function(x){return {id:x.id,tipo:f.tipo,t:x.t,img:x.img,l:x.l,nome:f.nome}})});
-  poeH($('tt'),TOPS.map(function(f,i){return '<div class="tp"><h2><img alt="" src="'+esc(f.logo)+'" onerror="this.style.display=\'none\'">'+esc(f.nome)+'<i>'+(f.tipo==='tv'?'Séries':'Filmes')+' em alta hoje</i></h2><div class="pf">'+F[i].map(function(o,n){return cartaz(o,f.id+f.tipo+o.id,n+1)}).join('')+'</div></div>'}).join(''),
+  poeH($('tt'),TOPS.map(function(f,i){return '<div class="tp"><h2><img alt="" src="'+esc(f.logo)+'" onerror="this.style.display=\'none\'">'+esc(f.nome)+'<i>'+(f.oficial?'Top 10 de '+(f.tipo==='tv'?'séries':'filmes'):(f.tipo==='tv'?'Séries':'Filmes')+' em alta hoje')+'</i></h2><div class="pf">'+F[i].map(function(o,n){return cartaz(o,f.id+f.tipo+o.id,n+1)}).join('')+'</div></div>'}).join(''),
     function(){filhos($('tt')).forEach(function(f,i){ligaCartazes(f,F[i])})});
   desenhaFav();
 }

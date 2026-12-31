@@ -70,7 +70,7 @@ details summary{font-weight:600;padding:8px 0;cursor:pointer}ol{margin:0;padding
 <main>
 <section class="aba on" id="a1"><div class="hh">Apps</div><div id="sA"></div></section>
 <section class="aba" id="a3"><div class="hh">Música</div><div id="s3"></div></section>
-<section class="aba" id="a4"><div class="hh">Streamings</div><h2 class="sh">Favoritos</h2><div id="s6"></div><h2 class="sh">Plano de Fundo</h2><div id="s4"></div><div id="s1"></div><div id="s7"></div><div class="d" style="margin:0 4px 16px">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Disponibilidade nos streamings: JustWatch.</div></section>
+<section class="aba" id="a4"><div class="hh">Streamings</div><h2 class="sh">Favoritos</h2><div id="s6"></div><h2 class="sh">Plano de Fundo</h2><div id="s4"></div><div id="s1"></div><div id="s7"></div><div class="d" style="margin:0 4px 16px">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Disponibilidade nos streamings: JustWatch. Top 10 oficial e datas de chegada: <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>.</div></section>
 <section class="aba" id="a2"><div class="hh">Notícias</div><div id="s2"></div></section>
 <section class="aba" id="a5"><div class="hh">Ajustes</div><div id="s5"></div></section>
 </main>
@@ -118,8 +118,17 @@ const url=(u,t)=>'<a class="ext" href="'+u+'" target="_blank" rel="noopener">'+t
 const LK='inputmode="url" autocapitalize="off" autocorrect="off"';
 /* ---------- 1. filmes e séries ---------- */
 let FI=null,SV=null,trocaK=false,kE='';
-function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens),n=l.filter(x=>x.serie).length,f=l.length-n;return l.length?[f?f+(f===1?' filme':' filmes'):'',n?n+(n===1?' série':' séries'):''].filter(Boolean).join(' e ')+' no fundo':'Nada com estas escolhas'}
+function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens),n=l.filter(x=>x.serie).length,f=l.length-n;return l.length?[f?f+(f===1?' filme':' filmes'):'',n?n+(n===1?' série':' séries'):''].filter(Boolean).join(' e ')+' que chegaram nos últimos 30 dias':'Nada novo com estas escolhas'}
 const gradeSv=(l,a)=>'<div class="g g2">'+SV.map(x=>{const on=l.includes(x.id);return bt(esc(x.nome),a+':'+x.id,on?'on':'','aria-pressed="'+on+'"'+(x.tem?'':' disabled'))}).join('')+'</div>';
+/* O Top 10 de verdade vem de outro serviço, com uma chave grátis da pessoa. */
+let trocaO=false,oE='';
+function ofi(){
+  const on=FI.oficial;let h='<div class="c">'+tit('Top 10 oficial e novidades',on?'Ligado':'Falta a chave grátis');
+  if(on&&FI.oficialErro)h+='<div class="av">'+esc(FI.oficialErro)+' Enquanto isso, valem as últimas listas ou as do TMDB.</div>';
+  h+='<div class="d">'+(on?'Netflix, Amazon Prime Video, Disney+, HBO Max e Apple TV+ mostram o Top 10 do próprio serviço, atualizado uma vez por dia. Os outros mostram os em alta no TMDB.':'Hoje as listas são os títulos em alta no TMDB, por isso não batem com as dos apps. Com esta chave, Netflix, Amazon Prime Video, Disney+, HBO Max e Apple TV+ passam a mostrar o Top 10 do próprio serviço, e o fundo usa a data em que cada título entrou no streaming.')+'</div>';
+  if(!on||trocaO)h+='<label>Chave da Streaming Availability API<input class="f" id="ok" type="password" autocomplete="off" autocapitalize="off" placeholder="Cole aqui"></label><div class="er" role="alert">'+esc(oE)+'</div>'+bt('Salvar na TV','f.ofi','p')+'<div class="d">Crie a conta grátis em '+url('https://developers.movieofthenight.com','developers.movieofthenight.com')+' e copie a chave (API key). São 1.000 consultas por mês, o bastante para duas TVs com a mesma chave. Ela fica só nesta TV.</div>';
+  else h+=bt('Trocar a chave','f.trocaO');
+  return h+'</div>'}
 let NU=null;async function leNu(){if(!nuvioDe(APPS)||!C.nuvio.cont)return;try{NU=await pj('/api/nuvio')}catch(e){return}semDigitar(pag1)}
 function pag1(){
   const f=C.filmes,no=C.fundo.modo==='tmdb';let h='';
@@ -128,9 +137,9 @@ function pag1(){
   if(no&&FI&&FI.tem)h+=ck(f.filmes,'f.op:filmes','Filmes','')+ck(f.series,'f.op:series','Séries','');
   h+='</div>'}
   if(no&&FI&&FI.tem)h+='<div class="c">'+tit('Streamings do fundo','Sem marcar nenhum, valem todos')+(SV?gradeSv(f.servicos,'f.sv')+(SV.some(x=>!x.tem)?'<div class="d">'+SV.filter(x=>!x.tem).map(x=>esc(x.nome)).join(', ')+': o TMDB não tem o catálogo no Brasil agora.</div>':''):'<div class="d">Consultando…</div>')+(trocaK?'':bt('Trocar a chave do TMDB','f.troca'))+'</div>';
-  if(FI&&FI.tem){const t=C.top;h+='<div class="c">'+topo('Top 10 em alta hoje',t.on?'Aparece ao descer a tela inicial':'Desligado',t.on,'p.on')+(t.on?'<div class="g g2">'+bt('Filmes','p.op:filmes',t.filmes?'on':'','aria-pressed="'+t.filmes+'"')+bt('Séries','p.op:series',t.series?'on':'','aria-pressed="'+t.series+'"')+'</div>'+
+  if(FI&&FI.tem){const t=C.top;h+='<div class="c">'+topo('Top 10 de cada streaming',t.on?'Aparece ao descer a tela inicial':'Desligado',t.on,'p.on')+(t.on?'<div class="g g2">'+bt('Filmes','p.op:filmes',t.filmes?'on':'','aria-pressed="'+t.filmes+'"')+bt('Séries','p.op:series',t.series?'on':'','aria-pressed="'+t.series+'"')+'</div>'+
     (SV?'<div class="d">Streamings. Sem marcar nenhum, aparecem todos.</div>'+gradeSv(t.servicos,'p.sv'):'')+
-    '<div class="d">São os lançamentos em alta hoje no TMDB, separados por streaming. Não é o Top 10 oficial de cada app.</div>':'')+'</div>'}
+    '':'')+'</div>'+ofi()}
   $('#s1').innerHTML=h;pagNu();pagFv();
 }
 function pagNu(){
@@ -347,7 +356,7 @@ function ordemTodos(i,d){const l=listaTodos(C,APPS,true).map(a=>a.pkg);troca(l,i
 function escolheFoto(){const a=$('#arq');a.value='';aoEscolher=async file=>{const u=URL.createObjectURL(file);try{const i=await abreImg(u),l=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)*.35,l,l,0,0,256,256);C.foto=await sobe(await new Promise(f=>c.toBlob(f,'image/jpeg',.9)),'perfil','jpg','Enviando a foto')}finally{URL.revokeObjectURL(u)}};a.click()}
 const AC={
   'ir':k=>{aj=k;bib='';pag5();scrollTo(0,0);if(k==='clima')leCli();return NS},
-  'f.op':k=>{C.filmes[k]=!C.filmes[k];leFil(300);return pag1},'f.sv':i=>{const l=C.filmes.servicos,k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);leFil(1200);return pag1},'f.troca':()=>{trocaK=true;pag1();return NS},
+  'f.op':k=>{C.filmes[k]=!C.filmes[k];leFil(300);return pag1},'f.sv':i=>{const l=C.filmes.servicos,k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);leFil(1200);return pag1},'f.trocaO':()=>{trocaO=true;pag1();return NS},'f.ofi':()=>{const v=txt($('#ok').value);if(!v){oE='Cole a chave primeiro.';pag1();return NS}aviso('Conferindo a chave…');envia('/api/filmes/oficial',{chave:v}).then(()=>{oE='';trocaO=false;$('#msg').style.display='none';try{const w=$('#tv iframe').contentWindow;w.leFilmes();w.leTops()}catch(e){}leFil()}).catch(e=>{$('#msg').style.display='none';oE=e.message;pag1()});return NS},'f.troca':()=>{trocaK=true;pag1();return NS},
   'p.on':()=>{C.top.on=!C.top.on;return pag1},'p.op':k=>{const o=k==='filmes'?'series':'filmes';C.top[k]=!C.top[k];if(!C.top[k]&&!C.top[o])C.top[o]=true;return pag1},'p.sv':i=>{const l=C.top.servicos,k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);return pag1},
   'i.foto':()=>{escolheFoto();return NS},'i.foto0':()=>{C.foto='';return pag5},'t.hdmi':v=>{C.hdmi=v;return pag5},
   'd.bib':i=>{bib=bib==='d'+i?'':'d'+i;pagA();return NS},'d.off':p=>{const x=doApp(p);x.off=!x.off;return pagA},'d.ic':v=>{const k=v.lastIndexOf('.'),x=doApp(v.slice(0,k).replace(/~/g,'.'));x.ic=v.slice(k+1);return pagA},

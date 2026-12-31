@@ -21,6 +21,8 @@ O painel não tem senha: quem estiver no mesmo Wi-Fi pode mudar a tela inicial.
 ## Filmes e séries
 Cole no painel, em **Streamings**, o Token de Leitura da API do [TMDB](https://www.themoviedb.org/settings/api). Ele fica só na TV. **Nunca coloque o token no código deste repositório, que é público.**
 
+O Top 10 oficial (Netflix, Amazon Prime Video, Disney+, HBO Max e Apple TV+) e a data em que cada título entrou no streaming vêm da [Streaming Availability API by Movie of the Night](https://www.movieofthenight.com/about/api), com uma chave grátis que também é colada no painel e fica só na TV. Sem ela, as listas são os títulos em alta no TMDB.
+
 Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. A disponibilidade nos streamings é fornecida pelo JustWatch. Clima: MET Norway (CC BY 4.0). Cidades: OpenStreetMap.
 
 ## Fire TV
