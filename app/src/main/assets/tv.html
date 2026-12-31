@@ -30,6 +30,8 @@ button:focus{outline:0}
 .com #rod{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04)),rgba(20,20,24,.14)}
 .com #rod.cl{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05)),rgba(255,255,255,.42)}
 .com .lm.um{background:rgba(214,214,220,.42)}}
+.fila{background:rgba(48,48,52,.45)}
+.com .fila{background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08))}
 /* topo */
 #topo{position:absolute;left:64px;right:48px;top:44px;height:84px;display:flex;align-items:center;text-shadow:0 0 14px rgba(0,0,0,.45)}
 #marca{flex:none;max-width:420px;margin-right:76px;height:80px;display:flex;align-items:center;font-size:33px;letter-spacing:-.6px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -62,6 +64,7 @@ button:focus{outline:0}
 .tile span{max-width:256px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile img{width:70px;height:70px;object-fit:contain;margin-bottom:8px}
 .tile svg{width:64px;height:64px;margin-bottom:8px}
+.tile.vz{background:rgba(14,14,16,.3)}
 .tile.bn img{width:100%;height:100%;margin:0;object-fit:cover}
 .tile:focus{transform:scale(1.1);position:relative;z-index:2;box-shadow:0 0 0 5px #fff,0 26px 46px rgba(0,0,0,.55)}
 #pag{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:transform .35s ease-out}
@@ -235,8 +238,8 @@ function desenhaPill(){
 }
 function temFaixa(p){return (APPS||[]).some(function(a){return a.pkg===p&&a.faixa})}
 function imgDe(a){return a.ic==='enviado'?a.img:a.ic&&a.ic!=='original'?'/lib/apps/'+a.ic+'.png':''}
-function tileH(a,k){var u=imgDe(a)||(temFaixa(a.pkg)?'/api/appicon?faixa=1&pkg='+encodeURIComponent(a.pkg):'');
-  return '<button class="tile'+(u?' bn':'')+'" data-k="'+k+'" aria-label="'+esc(a.nome)+'">'+(!u&&ICF[a.pkg]?svg(ICF[a.pkg]):'<img alt="" src="'+esc(u||'/api/appicon?pkg='+encodeURIComponent(a.pkg))+'">')+(u?'':'<span>'+esc(a.nome)+'</span>')+'</button>'}
+function tileH(a,k){var vz=a.ic&&a.ic!=='enviado'&&a.ic!=='original',u=(vz?'/lib/dock/'+a.ic+'.png':imgDe(a))||(temFaixa(a.pkg)?'/api/appicon?faixa=1&pkg='+encodeURIComponent(a.pkg):'');
+  return '<button class="tile'+(u?' bn':'')+(vz?' vz':'')+'" data-k="'+k+'" aria-label="'+esc(a.nome)+'">'+(!u&&ICF[a.pkg]?svg(ICF[a.pkg]):'<img alt="" src="'+esc(u||'/api/appicon?pkg='+encodeURIComponent(a.pkg))+'">')+(u?'':'<span>'+esc(a.nome)+'</span>')+'</button>'}
 function appsJa(){return (C.apps||appsPadrao(APPS||[])).filter(function(a){return a.pkg&&!a.off}).slice(0,12)}
 /* Sem entrada HDMI (TV Box, Fire TV Stick), o ícone dela não aparece. */
 var HDM=null;function hdmis(){if(HDM===null&&A)try{HDM=JSON.parse(A.hdmis())}catch(e){HDM=[]}return HDM||[]}
