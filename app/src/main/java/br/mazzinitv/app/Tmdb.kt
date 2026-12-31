@@ -202,6 +202,37 @@ class Tmdb(ctx: Context) {
         return out.filterNotNull()
     }
 
+    /** O TMDB deixa alguns gêneros de série em inglês. */
+    private val generos = mapOf("Action & Adventure" to "Ação e aventura", "Sci-Fi & Fantasy" to "Ficção científica e fantasia", "War & Politics" to "Guerra e política",
+        "Kids" to "Infantil", "News" to "Notícias", "Reality" to "Reality show", "Soap" to "Novela", "Talk" to "Entrevistas")
+
+    /** Página de detalhes de um título, em português, com onde assistir no Brasil. */
+    fun detalhe(tipo: String, id: Int): JSONObject {
+        val t = if (tipo == "tv") "tv" else "movie"
+        if (!tem()) return JSONObject().put("erro", "Cadastre a chave do TMDB no painel do celular.")
+        try {
+            val x = pede("$t/$id?language=pt-BR&append_to_response=watch/providers,translations")
+            fun lista(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) }
+            var texto = if (x.isNull("overview")) "" else x.optString("overview").trim()
+            // Sem sinopse do Brasil, a de Portugal.
+            if (texto.isEmpty()) texto = lista(x.optJSONObject("translations")?.optJSONArray("translations")).filter { it.optString("iso_639_1") == "pt" }
+                .map { it.optJSONObject("data")?.optString("overview")?.trim() ?: "" }.firstOrNull { it.isNotEmpty() } ?: ""
+            val br = x.optJSONObject("watch/providers")?.optJSONObject("results")?.optJSONObject("BR")
+            fun onde(p: List<String>): JSONArray {
+                val o = JSONArray(); val vistos = HashSet<String>()
+                val l = p.flatMap { lista(br?.optJSONArray(it)) }
+                // Os do Mazzini TV primeiro, com o nome certo; o resto como o TMDB escreve. O mesmo catálogo vendido por outro app não repete.
+                val meus = l.mapNotNull { y -> val n = y.optString("provider_name").trim(); todos.firstOrNull { it.busca.containsMatchIn(n) }?.let { s -> Triple(todos.indexOf(s), s.nome, y) } }.sortedBy { it.first }
+                val outros = l.filter { y -> val n = y.optString("provider_name").trim(); !n.contains("Channel", true) && todos.none { it.busca.containsMatchIn(n) } }.map { Triple(99, it.optString("provider_name").trim(), it) }
+                (meus + outros).forEach { (_, n, y) -> if (vistos.add(n) && o.length() < 6) o.put(JSONObject().put("nome", n).put("logo", "https://image.tmdb.org/t/p/w92" + y.optString("logo_path"))) }
+                return o
+            }
+            return JSONObject().put("t", x.optString(if (t == "tv") "name" else "title")).put("ano", x.optString(if (t == "tv") "first_air_date" else "release_date").take(4))
+                .put("generos", JSONArray(lista(x.optJSONArray("genres")).map { g -> g.optString("name").let { generos[it] ?: it } }.take(4)))
+                .put("texto", texto.lines().first().trim()).put("capa", if (x.isNull("poster_path")) "" else "https://image.tmdb.org/t/p/w500" + x.optString("poster_path")).put("onde", onde(planos)).put("compra", onde(listOf("rent", "buy")))
+        } catch (e: Throwable) { return JSONObject().put("erro", motivo(e)) }
+    }
+
     private fun item(tipo: String, x: JSONObject) = JSONObject().put("id", x.getInt("id")).put("tipo", tipo)
         .put("t", x.optString(if (tipo == "tv") "name" else "title"))
         .put("img", "https://image.tmdb.org/t/p/w1280" + x.getString("backdrop_path"))

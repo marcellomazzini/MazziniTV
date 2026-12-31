@@ -138,7 +138,22 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private var ultimaSeta = 0L
+    /** O WebView não diz à página que uma tecla está repetindo por estar presa. O OK preso chega lá uma vez só, e as setas presas em um ritmo que a TV acompanha. */
+    private fun repetida(e: KeyEvent): Boolean {
+        if (e.action != KeyEvent.ACTION_DOWN || e.repeatCount == 0) return false
+        when (e.keyCode) {
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A -> return true
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                if (e.eventTime - ultimaSeta < 130) return true
+                ultimaSeta = e.eventTime
+            }
+        }
+        return false
+    }
+
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        if (repetida(e)) return true
         val c = when (e.keyCode) {
             KeyEvent.KEYCODE_MENU -> "menu"
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> "alterna"

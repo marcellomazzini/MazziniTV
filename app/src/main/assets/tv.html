@@ -78,23 +78,25 @@ button:focus{outline:0}
 .tp{min-height:500px;overflow:hidden;padding:0 0 40px 96px}
 .tp h2{display:flex;align-items:center;height:56px;margin:0;font-size:34px;font-weight:700}.tp h2 img{width:46px;height:46px;border-radius:12px;margin-right:16px}.tp h2 i{font-style:normal;font-weight:500;opacity:.72;margin-left:14px}
 .pf{display:flex;align-items:flex-start;padding-top:20px;transition:transform .3s ease-out;width:3700px}
+/* Na segunda página: fileiras prontas para deslizar, e nada de desfoque no que ficou para cima. */
+.p2,.p2 .pf{will-change:transform}.com .p2 .pl,.com .p2 .fila,.com .p2 .lr{-webkit-backdrop-filter:none;backdrop-filter:none}
 .pi{position:relative;flex:none;width:306px;margin-right:40px}.ps{position:relative;display:block;width:306px;padding-left:96px;text-align:left;color:#fff}
 /* Favoritar, por cima da capa. */
 .fv{position:absolute;left:236px;top:12px;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}.fv svg{width:34px;height:34px}.fv:focus{background:#fff;color:#111113;box-shadow:0 0 0 5px #00d4ff;transform:scale(1.12)}
 .nv{position:absolute;left:168px;top:12px;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:3}.nv:focus{background:#fff;box-shadow:0 0 0 5px #00d4ff;transform:scale(1.12)}
-.nv img,.lr img{width:38px;height:38px;border-radius:9px;object-fit:contain}.lr img{margin-right:12px}
+.nv img{width:38px;height:38px;border-radius:9px;object-fit:contain}
 /* Continuar assistindo: cena deitada, com a barra de quanto já viu. */
 .pi.cw{width:372px;margin-right:34px}.cw .ps{width:372px;padding-left:0}.cw .ps>i{width:372px;height:209px}.cw u{position:absolute;left:18px;right:18px;bottom:16px;height:7px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;z-index:2}.cw u s{display:block;height:100%;background:#00d4ff}
 .ps small{display:block;font-size:19px;font-weight:500;opacity:.75;margin-top:4px}
 /* A posição, grande, ao lado do cartaz. */
 .ps>b{position:absolute;right:236px;top:226px;white-space:nowrap;font-family:Bricolage,Inter,sans-serif;font-size:92px;line-height:92px;letter-spacing:-6px;font-weight:800;color:#00d4ff}
-.ps>i{display:block;position:relative;width:210px;height:315px;border-radius:26px;box-shadow:0 14px 30px rgba(0,0,0,.4);overflow:hidden;background:#2c2c2e;transition:transform .15s}.ps img{width:100%;height:100%;object-fit:cover;display:block}
+.ps>i{display:block;position:relative;width:210px;height:315px;border-radius:26px;overflow:hidden;background:#2c2c2e}.ps img{width:100%;height:100%;object-fit:cover;display:block}
 /* O nome inteiro, em quantas linhas precisar: a fileira cresce junto. */
 .ps span{display:block;overflow-wrap:break-word;word-wrap:break-word;margin-top:22px;font-size:22px;line-height:28px;font-weight:600;opacity:.85}.ps em{font-style:normal}
-.ps>i:after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:26px;background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 78%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 2px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.22)}
+.ps>i:after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:26px;background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 78%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 2px rgba(255,255,255,.24)}
 /* Segurando OK: a capa encolhe devagar até favoritar. */
 .ps:focus>i{transform:scale(1.06);box-shadow:0 0 0 5px #fff}.ps:focus span{opacity:1}
-.ps.seg>i,.ps.seg:focus>i{transform:scale(.94);transition:transform .9s linear}
+.ps.seg>i,.ps.seg:focus>i{transform:scale(.94);transition:transform .8s linear}
 /* ícones do rodapé, entre os apps e as notícias */
 #rodi{align-self:center;margin-top:14px;display:none}#rodi img{width:44px;height:44px;object-fit:contain}#rodi img.c{border-radius:50%;object-fit:cover}#rodi span{display:none;max-width:420px}#rodi button:focus span{display:block}
 /* notícias: barra de vidro no meio, 20% mais estreita que o dock, com a etiqueta branca na ponta */
@@ -134,6 +136,9 @@ button:focus{outline:0}
 .par h1{margin:0;font-size:104px;line-height:1.02;letter-spacing:-3px}
 .par p{margin:36px 0;font-size:38px;font-weight:500;line-height:1.4;color:#d2d2d7}
 #lt{font-size:72px;letter-spacing:-.02em}
+#qrn{padding:0 96px}#lc{flex:none;width:380px;height:570px;margin-right:64px;border-radius:32px;overflow:hidden;background:#2c2c2e}#lc:empty{display:none}#lc img{width:100%;height:100%;object-fit:cover;display:block}#qrn .l{margin-right:64px}#lq{flex:none;width:320px;text-align:center}#lq .qr{width:320px;padding:26px;border-radius:32px;box-sizing:border-box}#lq p{margin:24px 0 0;font-size:26px;line-height:1.35}
+#lg{margin-top:20px;font-size:30px;font-weight:600;color:#d2d2d7;min-height:40px}#ls{margin-top:26px;font-size:30px;line-height:1.45;color:#f2f2f4;max-height:174px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+#lo{margin:32px 0 40px}#lo h3{margin:0 0 16px;font-size:26px;font-weight:600;color:#a1a1a6}#lo h3 i{font-style:normal;font-weight:500}#lo div{display:flex;flex-wrap:wrap}#lo span{display:flex;align-items:center;height:60px;margin:0 32px 14px 0;font-size:28px;font-weight:600}#lo img{width:60px;height:60px;border-radius:14px;margin-right:14px}
 #url{display:inline-block;padding:20px 40px;border-radius:24px;background:#d6d6da;color:#111113;font-size:54px;font-weight:700;letter-spacing:-1px}
 .qr{flex:none;width:600px;padding:48px;border-radius:48px;background:#fff}.qr svg{display:block;width:100%;height:auto}
 .bt{height:88px;padding:0 48px;border:3px solid #fff;border-radius:24px;font-size:32px;font-weight:600}.bt:focus{background:#fff;color:#000}
@@ -149,7 +154,7 @@ button:focus{outline:0}
   </div>
   <div id="todos" class="cheio tela"><h1 class="t">Todos os apps</h1><div id="tl"></div></div>
   <div id="menu" class="cheio tela"><div><div id="cct"><b id="ch"></b><div id="cpl" class="pl"></div></div><h1 class="t" id="mt"></h1><div id="ml"></div></div></div>
-  <div id="qrn" class="cheio tela par"><div class="l"><h1 class="t" id="lt"></h1><p>Aponte a câmera do celular para ver os detalhes no TMDB.</p><button class="bt" id="qf">Voltar</button></div><div class="qr" id="qq"></div></div>
+  <div id="qrn" class="cheio tela par"><div id="lc"></div><div class="l"><h1 class="t" id="lt"></h1><div id="lg"></div><div id="ls"></div><div id="lo"></div><button class="bt" id="qf">Voltar</button></div><div id="lq"><div class="qr" id="qq"></div><p>Aponte a câmera do celular para o QR code e veja mais no TMDB</p></div></div>
   <div id="con" class="cheio tela par"><div class="l"><h1 class="t">Conecte seu celular</h1><p>Com o celular no mesmo Wi-Fi da TV, aponte a câmera para o QR code ou abra este endereço no navegador:</p><div id="url"></div><p style="font-size:30px">Esta tela fecha sozinha quando o celular conectar.</p><button class="bt" id="cf">Fechar</button></div><div class="qr" id="cq"></div></div>
 </div></div>
 <script src="/qrcode.js"></script><script src="/comum.js"></script>
@@ -183,18 +188,24 @@ setTimeout(medeVidro,10000);
 function filhos(e){return e?[].slice.call(e.children):[]}
 function todosDe(q){return [].slice.call(document.querySelectorAll(q))}
 /* O navegador tenta rolar a tela até o botão com foco: quem rola é a página, em rolaPag. */
-function foca(e){if(!e||PREVIA)return;if(tela==='home')todosDe('.tp').forEach(function(x){x.style.visibility=''});e.focus({preventScroll:true});['janela','palco','home','pag'].forEach(function(i){$(i).scrollTop=$(i).scrollLeft=0});if(tela==='home')rolaPag()}
+/* Fileira escondida não recebe foco: mostra só a dela, sem redesenhar as outras. */
+function vis(e,v){if(e.style.visibility!==v)e.style.visibility=v}
+function foca(e){if(!e||PREVIA)return;if(tela==='home'&&$('tops').contains(e)){var t=e;while(t.className!=='tp')t=t.parentNode;vis(t,'')}e.focus({preventScroll:true});['janela','palco','home','pag'].forEach(function(i){$(i).scrollTop=$(i).scrollLeft=0});if(tela==='home')rolaPag()}
 var ultimo='';
-function mostra(t){['cl','pill'].forEach(function(i){$(i).style.visibility=t==='menu'?'hidden':''});$('baixo').style.visibility=$('meio').style.visibility=t==='menu'?'hidden':'';$('pag').style.visibility=$('rod').style.visibility=t==='todos'?'hidden':'';if(tela==='home')ultimo=chaveDe(document.activeElement);tela=t;['menu','todos','qrn','con'].forEach(function(i){$(i).style.display=i===t?'flex':'none'})}
+function mostra(t){['cl','pill'].forEach(function(i){$(i).style.visibility=t==='menu'?'hidden':''});$('baixo').style.visibility=$('meio').style.visibility=t==='menu'?'hidden':'';$('pag').style.visibility=t==='todos'?'hidden':'';if(tela==='home')ultimo=chaveDe(document.activeElement);tela=t;['menu','todos','qrn','con'].forEach(function(i){$(i).style.display=i===t?'flex':'none'});verRod()}
+/* As notícias só na primeira página. Escondidas, param de rolar, para não pesar. */
+function semRod(){return tela==='todos'||tela==='qrn'||tela==='con'||!!$('pag')._y}
+function verRod(){var s=semRod();vis($('rod'),s?'hidden':'');if(s)paraFaixa();else if(!corre)montaNot()}
 /* Cada botão da tela inicial tem um nome fixo: o foco volta para ele mesmo depois de redesenhar. */
 function chaveDe(e){return e&&e.getAttribute&&(e.getAttribute('data-k')||e.id)||''}
 function volta(k){var e=k&&(document.querySelector('#home [data-k="'+k+'"]')||$(k));foca(e&&e.offsetParent?e:document.querySelector('#dock .tile')||filhos($('pill'))[0])}
 function rolaPag(){
   var a=document.activeElement,c=a&&a.parentNode&&/^pi/.test(a.parentNode.className)?a.parentNode:null,y=0;
-  if(c){var p=c.parentNode,f=p.parentNode,fs=todosDe('.tp'),vi=fs.indexOf(f),u=p.lastChild;p._k=filhos(p).indexOf(c);
-    y=1080+Math.min(f.offsetTop-70,Math.max(-70,$('tops').offsetHeight-1050));carregaPosters(f);if(fs[vi+1])carregaPosters(fs[vi+1]);fs.forEach(function(e,n){e.style.visibility=n>vi+1||n<vi&&y===1010+f.offsetTop?'hidden':''});
-    p.style.transform='translateX(-'+Math.max(0,Math.min(c.offsetLeft-p.offsetLeft-692,u.offsetLeft-p.offsetLeft+u.offsetWidth-1728))+'px)'}
-  if($('pag')._y===y)return;$('pag')._y=y;if(y&&$('fot')._fx)$('fot')._fx();$('pag').style.transform=y?'translateY(-'+y+'px)':'none';$('veu2').style.opacity=y?1:0;$('rod').style.opacity=y?0:'';
+  if(c){var p=c.parentNode,f=p.parentNode,fs=todosDe('.tp'),vi=fs.indexOf(f),x0=p.firstChild.offsetLeft,u=p.lastChild,x=Math.max(0,Math.min(c.offsetLeft-x0-692,u.offsetLeft-x0+u.offsetWidth-1728));p._k=filhos(p).indexOf(c);
+    y=1080+Math.min(f.offsetTop-70,Math.max(-70,$('tops').offsetHeight-1050));[vi,vi+1,vi-1].forEach(function(n){if(fs[n])carregaPosters(fs[n])});var topo=1010+f.offsetTop;fs.forEach(function(e,n){vis(e,n>vi+1||n<vi&&y===topo?'hidden':'')});
+    if(p._x!==x){p._x=x;p.style.transform='translateX(-'+x+'px)'}}
+  else if($('pag')._y)todosDe('.tp').slice(0,2).forEach(function(e){vis(e,'')});
+  if($('pag')._y===y)return;$('pag')._y=y;if(y&&$('fot')._fx)$('fot')._fx();$('pag').style.transform=y?'translateY(-'+y+'px)':'none';$('pag').className=y?'p2':'';$('veu2').style.opacity=y?1:0;verRod();
 }
 function irInicio(){PILHA=[];mostra('home');volta('')}
 function voltar(){if(tela==='menu'&&PILHA.length>1){PILHA.pop();desenhaMenu();return}if(tela!=='home'){var k=ultimo;PILHA=[];mostra('home');volta(k)}else if($('pag')._y)volta('')}
@@ -299,7 +310,7 @@ var TOPS=[];
 function leTops(){if(!C.top.on){TOPS=[];desenhaTops();return}pega('/api/tops',function(j){TOPS=j.filas||[];desenhaTops()})}
 window.leTops=leTops;
 /* Um cartaz: a capa abre, e o coração por cima guarda nos favoritos. n: a posição, ou 0. */
-function cartaz(o,k,n){return '<div class="pi"><button class="ps" data-k="s'+k+'" aria-label="'+(n?n+'. ':'')+esc(o.t)+'">'+(n?'<b>'+n+'</b>':'')+'<i><img alt="" data-u="'+esc(o.img)+'"></i><span><em>'+esc(o.t)+'</em>'+(n||!o.nome?'':'<small>'+esc(o.nome)+'</small>')+'</span></button><button class="fv" data-k="v'+k+'" data-f="'+o.tipo+o.id+'">'+svg('coracao')+'</button>'+(nuvioDe(APPS)?'<button class="nv" data-k="n'+k+'" aria-label="Abrir no Nuvio">'+icNuvio()+'</button>':'')+'</div>'}
+function cartaz(o,k,n){return '<div class="pi"><button class="ps" data-k="s'+k+'" aria-label="'+(n?n+'. ':'')+esc(o.t)+'">'+(n?'<b>'+n+'</b>':'')+'<i><img alt="" decoding="async" data-u="'+esc(o.img)+'"></i><span><em>'+esc(o.t)+'</em>'+(n||!o.nome?'':'<small>'+esc(o.nome)+'</small>')+'</span></button><button class="fv" data-k="v'+k+'" data-f="'+o.tipo+o.id+'">'+svg('coracao')+'</button>'+(nuvioDe(APPS)?'<button class="nv" data-k="n'+k+'" aria-label="Abrir no Nuvio">'+icNuvio()+'</button>':'')+'</div>'}
 function icNuvio(){var n=nuvioDe(APPS);return n?'<img alt="" src="/api/appicon?pkg='+encodeURIComponent(n.pkg)+'">':''}
 function noNuvio(o){if(!PREVIA&&A&&A.nuvio)A.nuvio(o.tipo,o.id)}
 function ligaCartazes(f,l){filhos(f.lastChild).forEach(function(c,n){var nv=c.querySelector('.nv');
@@ -317,7 +328,7 @@ window.leNuvio=function(){if(PREVIA||!C.nuvio.cont||!nuvioDe(APPS)){if(CONT.leng
 function desenhaCont(){
   poeH($('tc'),CONT.length?'<div class="tp"><h2>Continuar assistindo<i>Nuvio</i></h2><div class="pf">'+CONT.map(function(x){
     var s=[x.ep?(x.temp?'T'+x.temp+' E'+x.ep:'Episódio '+x.ep):'',x.falta?'Faltam '+x.falta+' min':x.pct?x.pct+'% visto':x.ep?'Próximo episódio':''].filter(Boolean).join(', ');
-    return '<div class="pi cw"><button class="ps" data-k="c'+esc(x.k)+'" aria-label="Continuar '+esc(x.t)+'"><i>'+(x.img?'<img alt="" data-u="'+esc(x.img)+'" onerror="this.style.display=\'none\'">':'')+(x.pct?'<u><s style="width:'+x.pct+'%"></s></u>':'')+'</i><span><em>'+esc(x.t)+'</em>'+(s?'<small>'+esc(s)+'</small>':'')+'</span></button></div>'}).join('')+'</div></div>':'',
+    return '<div class="pi cw"><button class="ps" data-k="c'+esc(x.k)+'" aria-label="Continuar '+esc(x.t)+'"><i>'+(x.img?'<img alt="" decoding="async" data-u="'+esc(x.img)+'" onerror="this.style.display=\'none\'">':'')+(x.pct?'<u><s style="width:'+x.pct+'%"></s></u>':'')+'</i><span><em>'+esc(x.t)+'</em>'+(s?'<small>'+esc(s)+'</small>':'')+'</span></button></div>'}).join('')+'</div></div>':'',
     function(){if(CONT.length)filhos($('tc').firstChild.lastChild).forEach(function(c,n){c.firstChild.onclick=function(){if(A&&A.nuvioContinua)A.nuvioContinua(CONT[n].link)}})});
   temMais();
 }
@@ -333,12 +344,13 @@ function desenhaFav(){
 /* O filme do fundo, no formato dos favoritos. */
 function doFundo(x){var a=appDe(x),o=x.onde.filter(function(z){return a&&appDo(z.nome,APPS)===a})[0]||x.onde[0];return {id:x.n,tipo:x.serie?'tv':'movie',t:x.t,img:x.capa||x.img,l:x.l,nome:o?o.nome:''}}
 function botaoFav(){if(!atual||!atual.filme)return;var on=ehFav(doFundo(atual));$('fav').className='lr'+(on?' on':'');var h=svg('coracao')+(on?'Nos favoritos':'Favoritos');if($('fav')._h!==h){$('fav')._h=h;$('fav').innerHTML=h}
-  var n=nuvioDe(APPS)?icNuvio()+'Nuvio':'';$('nuv').style.display=n?'':'none';if($('nuv')._h!==n){$('nuv')._h=n;$('nuv').innerHTML=n}
+  var n=nuvioDe(APPS)?'Nuvio':'';$('nuv').style.display=n?'':'none';if($('nuv')._h!==n){$('nuv')._h=n;$('nuv').innerHTML=n}
   /* Com o Nuvio, a ordem é Nuvio, o streaming do filme (só o nome) e Favoritos. */
   var ap=appDe(atual);$('ler').textContent=ap?(n?'':'Abrir ')+ap.name:'Ver detalhes'}
-var segN=null,segT=0;
+/* okT: quando o OK desceu. Enquanto ele não sobe, o que chegar é repetição da tecla presa, mesmo que o aparelho não avise. */
+var segN=null,segT=0,okT=0;
 function solta(){clearTimeout(segT);if(segN)segN.classList.remove('seg');segN=null}
-function segura(a){solta();segN=a;a.classList.add('seg');segT=setTimeout(function(){var ok=segN===a&&a===document.activeElement;solta();if(ok)a.nextSibling.click()},900)}
+function segura(a){solta();segN=a;a.classList.add('seg');segT=setTimeout(function(){var ok=segN===a&&a===document.activeElement;solta();if(ok)a.nextSibling.click()},800)}
 function favorita(o){
   if(PREVIA)return;var tira=ehFav(o),f=document.activeElement,nosFav=$('tf').contains(f),k=nosFav?filhos(f.parentNode.parentNode).indexOf(f.parentNode):0;
   var faz=function(c){c.favoritos=c.favoritos.filter(function(x){return x.tipo!==o.tipo||x.id!==o.id});if(!tira)c.favoritos.unshift(o);c.favoritos=c.favoritos.slice(0,60)};
@@ -351,8 +363,23 @@ $('nuv').onclick=function(){if(atual&&atual.filme)noNuvio(doFundo(atual))};
 $('fav').onclick=function(){if(atual&&atual.filme)favorita(doFundo(atual))};
 /* Os pôsteres só carregam quando a fileira chega perto, para pesar pouco. */
 function carregaPosters(f){if(f._ok)return;f._ok=1;[].slice.call(f.querySelectorAll('img[data-u]')).forEach(function(i){i.src=i.getAttribute('data-u')})}
-/* Abre o app do streaming ou, sem ele, o QR code com os detalhes. */
-function abreTitulo(x,ap){if(ap){abreApp(ap.pkg);return}$('lt').textContent=x.t;$('qq').innerHTML=qrSvg(x.l);mostra('qrn');foca($('qf'))}
+/* Abre o app do streaming ou, sem ele, a página de detalhes. */
+var DET={},detK='';
+function abreTitulo(x,ap){if(ap){abreApp(ap.pkg);return}
+  var tp=x.tipo||(x.serie?'tv':'movie'),id=x.n||x.id,k=detK=tp+id;
+  $('lt').textContent=x.t;$('lt').style.fontSize='';$('qq').innerHTML=qrSvg(x.l);$('lg').textContent=$('lo').innerHTML='';capaDet(x.capa||(x.filme?'':x.img));$('ls').textContent='Carregando…';mostra('qrn');foca($('qf'));tamDet();
+  if(DET[k]){poeDet(DET[k]);return}
+  var ruim=function(m){if(detK===k)$('ls').textContent=m||'Não foi possível carregar os detalhes agora. Use o QR code ao lado.'};
+  pega('/api/titulo?tipo='+tp+'&id='+id,function(j){if(j.erro){ruim(j.erro);return}DET[k]=j;if(detK===k)poeDet(j)},function(){ruim()})}
+function capaDet(u){var c=$('lc');if(c._u===u)return;c._u=u;c.innerHTML=u?'<img alt="" src="'+esc(u)+'" onerror="this.parentNode.innerHTML=\'\'">':''}
+function poeDet(j){
+  if(!$('lc').firstChild&&j.capa)capaDet(j.capa);
+  var on=j.onde.length?j.onde:j.compra,li=on.map(function(o){return '<span><img alt="" src="'+esc(o.logo)+'" onerror="this.style.display=\'none\'">'+esc(o.nome)+'</span>'}).join('');
+  if(j.t)$('lt').textContent=j.t;$('lg').textContent=[j.ano,j.generos.join(', ')].filter(Boolean).join('  •  ');
+  $('ls').textContent=j.texto||'Este título ainda não tem sinopse em português.';
+  $('lo').innerHTML='<h3>'+(j.onde.length?'Onde assistir':on.length?'Só para alugar ou comprar':'Fora dos streamings do Brasil no momento')+'<i> (dados do JustWatch)</i></h3><div>'+li+'</div>';tamDet()}
+/* Nome comprido diminui até caber em duas linhas. */
+function tamDet(){var e=$('lt'),s;for(s=72;s>40;s-=4){e.style.fontSize=s+'px';if(e.offsetHeight<=s*1.02*2+4)break}}
 
 /* ---------- plano de fundo ---------- */
 var FIL=[],L=[],RUIM={},pos=-1,cam=0,tN=0,vezN=0,atual=null,TEMK=true,YTP=null,ytV='',VN=0;
@@ -501,7 +528,7 @@ function montaNot(){
 }
 function paraFaixa(){corre=false;tR.forEach(clearTimeout);tR=[];$('rb').innerHTML=''}
 function faixa(){
-  if(!NOTL.length||fora){corre=false;return}corre=true;
+  if(!NOTL.length||fora||semRod()){corre=false;return}corre=true;
   var e=document.createElement('div'),h='',i,v=[0,75,120,180][C.noticias.vel],n=Math.min(6,NOTL.length);
   for(i=0;i<n;i++){var x=NOTL[np++%NOTL.length];h+=esc(x.t)+'<b>'+esc(x.f)+'</b><i>•</i>'}
   var L0=$('rb').clientWidth||1500;e.className='fx';e.style.transform='translateX('+L0+'px)';e.innerHTML=h;$('rb').appendChild(e);var w=e.offsetWidth,t=(w+L0)/v;
@@ -705,12 +732,12 @@ if(PREVIA){
   addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.cfg)aplica(JSON.stringify(e.data.cfg))});
   pega('/api/apps',function(l){APPS=l;desenhaApps()});pega('/api/status',function(j){HDM=j.hdmi||[];desenhaApps()});parent.postMessage({pronto:1},location.origin);
 }else{
-  addEventListener('keyup',function(e){if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){var a=segN;solta();if(a&&a===document.activeElement)a.click()}});
-  addEventListener('blur',solta);
+  addEventListener('keyup',function(e){if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){var a=segN;okT=0;solta();if(a&&a===document.activeElement)a.click()}});
+  addEventListener('blur',function(){okT=0;solta()});
   addEventListener('keydown',function(e){
     var k={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
     if(k){e.preventDefault();anda(k);return}
-    if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){e.preventDefault();var a=document.activeElement;if(e.repeat||!a||a.tagName!=='BUTTON'||a.offsetParent===null)return;
+    if(e.key==='Enter'||e.keyCode===13||e.keyCode===23){e.preventDefault();var a=document.activeElement,ag=Date.now(),pr=ag-okT<1200;okT=ag;if(pr||e.repeat||!a||a.tagName!=='BUTTON'||a.offsetParent===null)return;
       /* Na capa, OK rápido abre (ao soltar) e OK segurado põe ou tira dos favoritos. */
       if(a.className==='ps'&&a.nextSibling){segura(a);return}a.click();return}
     if(e.key==='Escape'||e.key==='GoBack'||e.key==='BrowserBack'){e.preventDefault();voltar()}

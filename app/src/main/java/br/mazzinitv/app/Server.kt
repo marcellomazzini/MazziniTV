@@ -88,6 +88,7 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/espaco" -> json(JSONObject().put("livre", media.usableSpace).toString())
                 u == "/api/filmes" -> json(tmdb.lista(cfg().optJSONObject("filmes") ?: JSONObject()).toString())
                 u == "/api/tops" -> json(tmdb.tops(cfg().optJSONObject("top") ?: JSONObject()).toString())
+                u == "/api/titulo" -> json(tmdb.detalhe(session.parms["tipo"] ?: "", session.parms["id"]?.toIntOrNull() ?: 0).toString())
                 u == "/api/filmes/servicos" -> json((if (tmdb.tem()) tmdb.servicos() else JSONArray()).toString())
                 u == "/api/filmes/chave" && post -> tmdb.salva(body(session).optString("chave")).let { if (it == null) { MainActivity.inst?.js("if(window.leFilmes)leFilmes()"); ok() } else erro(it) }
                 u == "/api/upload" && post -> upload(session)
