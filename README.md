@@ -26,14 +26,24 @@ O Top 10 oficial (Netflix, Amazon Prime Video, Disney+, HBO Max e Apple TV+) e a
 Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. A disponibilidade nos streamings é fornecida pelo JustWatch. Clima: MET Norway (CC BY 4.0). Cidades: OpenStreetMap.
 
 ## Fire TV
-A Fire TV não deixa trocar o launcher padrão. Para o botão Home abrir o Mazzini TV, libere uma vez pelo computador:
+A Fire TV não deixa trocar o launcher padrão. Para o botão Home abrir o Mazzini TV, use o [Home Redirect](https://github.com/Home-Redirect/firetv-home-redirect), grátis e de código aberto ([baixar o APK](https://github.com/Home-Redirect/firetv-home-redirect/releases/latest/download/home-redirect.apk)):
+
+1. Ligue a Depuração ADB: Configurações, Minha Fire TV, Opções do desenvolvedor.
+2. No app Downloader, digite o código `7857609` e instale o Home Redirect.
+3. Abra o Home Redirect, escolha **Set up on this TV** e aceite as duas perguntas.
+4. Escolha o Mazzini TV como destino e reinicie a TV.
+
+Pelo computador, no lugar do passo 3:
 
 ```
 adb connect IP-DA-TV:5555
-adb shell pm grant br.mazzinitv.app android.permission.WRITE_SECURE_SETTINGS
+adb shell "content read --uri content://app.homeredirect.tv/setup | sh"
+adb reboot
 ```
 
-Com isso, o app liga o próprio serviço de acessibilidade, que percebe quando a tela da Amazon aparece e abre o Mazzini TV por cima. Ele recebe só o nome da tela que abriu, nunca o conteúdo. Desligue quando quiser em **Ajustes > Botão Home e ligar a TV**. Desinstalar o app desfaz tudo. A ideia e a espera para não bloquear as Configurações vêm do [fire-tv-toolkit](https://github.com/jeremykenedy/fire-tv-toolkit), de Jeremy Kenedy; o código daqui é próprio.
+O [**Instant Home**](https://github.com/Home-Redirect/firetv-home-redirect#instant-home), que faz parte do Home Redirect, tira a tela preta ou o logo que aparece na troca.
+
+O Mazzini TV também tem um serviço próprio para o botão Home, de quando ele foi liberado por `WRITE_SECURE_SETTINGS`. Com o Home Redirect instalado, esse serviço se desliga sozinho, para os dois não disputarem o botão.
 
 Para trocar de playlist sem o Spotify aparecer, há outra permissão, opcional:
 

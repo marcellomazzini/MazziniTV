@@ -14,15 +14,27 @@ import android.view.accessibility.AccessibilityEvent
 /**
  * Botão Home na Fire TV. Ela não aceita outro launcher como padrão, então um serviço de acessibilidade percebe
  * quando a tela inicial da Amazon aparece e põe o Mazzini TV por cima.
+ *
+ * O caminho principal é o app Home Redirect (github.com/Home-Redirect/firetv-home-redirect, licença MIT), que pega o botão
+ * antes da Fire TV. Com ele instalado, o serviço daqui se desliga, para os dois não disputarem o botão.
  */
 object Casa {
     private const val PERMISSAO = "android.permission.WRITE_SECURE_SETTINGS"
     val regra = Regra()
+    /** O serviço está rodando de verdade. Há Fire TV que só o inicia depois de reiniciar, mesmo já estando na lista. */
+    @Volatile var rodando = false
 
     private fun nome(c: Context) = ComponentName(c, CasaServico::class.java)
     private fun lista(c: Context): List<String> =
         (Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "").split(':').filter { it.isNotBlank() }
     private fun ehNosso(c: Context, s: String) = ComponentName.unflattenFromString(s) == nome(c)
+
+    const val REDIRECT = "app.homeredirect.tv"
+    /** 0: o Home Redirect não está instalado. 1: instalado, mas desligado. 2: ligado. */
+    fun redirect(c: Context): Int = try {
+        c.packageManager.getPackageInfo(REDIRECT, 0)
+        if (lista(c).any { it.startsWith("$REDIRECT/") }) 2 else 1
+    } catch (e: Exception) { 0 }
 
     fun pode(c: Context) = c.checkSelfPermission(PERMISSAO) == PackageManager.PERMISSION_GRANTED
     fun ligado(c: Context): Boolean = try { lista(c).any { ehNosso(c, it) } } catch (e: Exception) { false }
@@ -31,7 +43,7 @@ object Casa {
     @Synchronized fun acerta(c: Context) {
         if (!Musica.fire || !pode(c)) return
         try {
-            val quer = Ligou.opcao(c, "casa"); val l = lista(c)
+            val quer = Ligou.opcao(c, "casa") && redirect(c) == 0; val l = lista(c)
             if (quer == l.any { ehNosso(c, it) }) return
             val nova = l.filter { !ehNosso(c, it) } + (if (quer) listOf(nome(c).flattenToString()) else emptyList())
             Settings.Secure.putString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, nova.joinToString(":"))
@@ -84,6 +96,7 @@ class CasaServico : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
+        Casa.rodando = true
         serviceInfo = serviceInfo.apply { packageNames = arrayOf(launcher, "com.amazon.tv.settings", "com.amazon.tv.settings.v2", "com.android.tv.settings") }
     }
 
@@ -92,12 +105,13 @@ class CasaServico : AccessibilityService() {
         val p = e.packageName?.toString() ?: return; val tela = e.className?.toString() ?: ""
         // O nome completo muda entre versões da Fire OS (HomeActivity, HomeActivity_vNext...).
         if (p != launcher || !tela.startsWith("$launcher.ui.HomeActivity")) { desiste(); Casa.regra.outraTela(); return }
-        if (esperando || !Ligou.opcao(this, "casa")) return
+        if (esperando || !Ligou.opcao(this, "casa") || Casa.redirect(this) != 0) return
         val t = Casa.regra.casa(SystemClock.elapsedRealtime())
         if (t >= 0) { esperando = true; h.postDelayed(abre, t) }
     }
 
     private fun desiste() { esperando = false; h.removeCallbacks(abre) }
     override fun onInterrupt() { desiste() }
-    override fun onDestroy() { desiste(); super.onDestroy() }
+    override fun onUnbind(i: Intent?): Boolean { Casa.rodando = false; return super.onUnbind(i) }
+    override fun onDestroy() { Casa.rodando = false; desiste(); super.onDestroy() }
 }

@@ -80,7 +80,7 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/config" -> salva(session)
                 u == "/api/status" -> { Casa.acerta(ctx); json(JSONObject().put("visto", visto).put("rev", synchronized(this) { rev() }).put("fire", Musica.fire)
                     .put("sdk", android.os.Build.VERSION.SDK_INT).put("cobre", Musica.podeCobrir(ctx)).put("v", Atualiza.versao(ctx))
-                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).put("hdmi", Actions.hdmis(ctx)).toString()) }
+                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).put("casaRoda", Casa.rodando).put("redir", if (Musica.fire) Casa.redirect(ctx) else 0).put("hdmi", Actions.hdmis(ctx)).toString()) }
                 u == "/api/noticias" -> { if (session.parms["denovo"] == "1") rss.denovo(); json(noticias().toString()) }
                 u == "/api/noticias/teste" -> json(testa().toString())
                 u == "/api/clima" -> json(clima.clima(cfg().optString("cidade")).toString())
@@ -112,6 +112,8 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                         "bluetooth" -> Actions.bluetooth(c)
                         "cobrir" -> Musica.permite(c)
                         "nuvio" -> MainActivity.inst?.pedeNuvio()
+                        "redirect" -> c.packageManager.let { it.getLeanbackLaunchIntentForPackage(Casa.REDIRECT) ?: it.getLaunchIntentForPackage(Casa.REDIRECT) }
+                            ?.let { c.startActivity(it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
                     ok()
                 }
