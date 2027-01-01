@@ -1,6 +1,9 @@
 /* Regras usadas pela TV e pelo painel. Sintaxe simples de propósito: muitas TVs têm WebView antigo. */
 var REPO='marcellomazzini/MazziniTV';
-var LIB=[['Disney+','disney-plus'],['Downloader','downloader'],['Globoplay','globo-play'],['LocalSend','local-send'],['Netflix','netflix'],['Nuvio','nuvio'],['Pluto TV','pluto-tv'],['Prime Video','primevideo'],['RetroArch','retro-arch'],['SaimoTV','saimotv'],['SmartTube','smart-tube'],['Spotify','spotify'],['TuneIn','tune-in'],['TV ao Vivo','tv-ao-vivo'],['UniTV','unitv'],['YouTube','youtube'],['Arquivos','arquivos'],['Google Drive','google-drive']];
+var LIB=[['Disney+','disney-plus'],['Downloader','downloader'],['Globoplay','globo-play'],['LocalSend','local-send'],['Netflix','netflix'],['Nuvio','nuvio'],['Pluto TV','pluto-tv'],['Prime Video','primevideo'],['RetroArch','retro-arch'],['SaimoTV','saimotv'],['SmartTube','smart-tube'],['Spotify','spotify'],['TuneIn','tune-in'],['TV ao Vivo','tv-ao-vivo'],['UniTV','unitv'],['YouTube','youtube'],['Arquivos','arquivos'],['Google Drive','google-drive'],['Apple TV','apple-tv',/^appletv/],['HBO Max','hbo-max',/^(hbo)?max$/],['Paramount+','paramount',/^paramount/],['Telecine','telecine',/^telecine/],['Claro tv+','claro-tv',/^claro(tv|now)/],['Looke','looke',/^looke/],['NetMovies','netmovies',/^netmovies/],['Google Play Store','google-play',/^(google)?play(store|loja)?$/],['Aptoide TV','aptoide-tv',/^aptoide/]];
+LIB.sort(function(a,b){return simples(a[0])<simples(b[0])?-1:1});
+/* O ícone da biblioteca para um app, pelo nome que ele tem na TV. */
+function libDe(nome){var n=simples(nome);return LIB.filter(function(z){return z[2]?z[2].test(n):simples(z[0])===n})[0]||null}
 /* Como achar cada app na TV. "@" é uma função da TV: o app muda conforme a marca. */
 var SEIS=[
   ['TV ao Vivo','tv-ao-vivo','@tv',['com.google.android.tv','com.android.tv','com.mediatek.wwtv.tvcenter','org.droidtv.playtv','com.tcl.tv','com.sony.dtv.tvx'],/^(tv|livetv|tvaovivo|aovivo|canais|canaisaovivo|livechannels)$/],
@@ -28,7 +31,7 @@ function appsPadrao(apps){
 function iconeDe(c,a){
   var x=c.todos.ic[a.pkg],f,l;if(x&&x.ic)return {ic:x.ic,img:x.img};
   f=(c.apps||[]).filter(function(z){return z.pkg===a.pkg&&z.ic!=='original'})[0];if(f)return {ic:f.ic,img:f.img};
-  l=LIB.filter(function(z){return simples(z[0])===simples(a.name)})[0];return {ic:l?l[1]:'original'};
+  l=libDe(a.name);return {ic:l?l[1]:'original'};
 }
 function listaTodos(c,apps,tudo){
   var o=c.todos.ordem,p=function(a){return o.indexOf(a.pkg)};

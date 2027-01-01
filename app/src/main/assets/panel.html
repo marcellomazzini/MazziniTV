@@ -466,7 +466,7 @@ addEventListener('change',e=>{
   if(d.n){const p=d.n.split('.');C[p[0]][p[1]]=+t.value;mudou()}
   const esco=(a,at)=>{const x=APPS.find(z=>z.pkg===t.value),f=FUNCOES.find(z=>z[0]===t.value);a.pkg=t.value;if(x||f)a.nome=f?f[1]:x.name;
     if(at)a.ic=x?'original':ICF[t.value]||'estrela';
-    else if(f)a.ic=f[0]==='@tv'?'tv-ao-vivo':f[0]==='@arquivos'?'arquivos':'original';else if(x){const l=LIB.find(z=>simples(z[0])===simples(x.name));a.ic=l?l[1]:'original'}t.blur();pagA();pag5();mudou()};
+    else if(f)a.ic=f[0]==='@tv'?'tv-ao-vivo':f[0]==='@arquivos'?'arquivos':'original';else if(x){const l=libDe(x.name);a.ic=l?l[1]:'original'}t.blur();pagA();pag5();mudou()};
   if(d.nav){C.navegador=t.value;mudou()}
   if(d.ap!==undefined)esco(C.apps[+d.ap]);if(d.at!==undefined)esco(C.atalhos[+d.at],1);if(d.ar!==undefined)esco(C.rodape[+d.ar],1);
   if(d.c)pag5();
