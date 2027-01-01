@@ -10,9 +10,11 @@ Tela inicial para Android TV, Google TV, TV Box e Fire TV (Android 6 ou mais nov
 3. Em **Ajustes > Abrir junto com a TV**, defina o Mazzini TV como launcher padrão. Na Fire TV, veja [Fire TV](#fire-tv).
 
 ## Painel no celular
-- **Apps:** até 12 favoritos na tela inicial (de fábrica: TV ao Vivo, YouTube, Netflix, Spotify e UniTV) e a tela Todos os apps, com ícones e ordem.
+- **Apps:** até 12 favoritos na tela inicial (de fábrica: TV ao Vivo, Nuvio, YouTube, Netflix, Spotify e RetroArch) e a tela Todos os apps, com ícones e ordem.
 - **Música:** som ambiente do TuneIn ou do Spotify. Para quando você abre um app e volta com a tela inicial. Também dá para escolher na TV, em Ajustes.
 - **Streamings:** os favoritos, o Nuvio (se estiver instalado) e o plano de fundo: filmes e séries dos streamings do Brasil (TMDB), fotos e vídeos do celular, um vídeo do YouTube ou só uma cor. Aqui também ficam os 10 títulos em alta de cada streaming, que aparecem ao descer a tela inicial.
+- **Mais informações:** todo título tem sinopse, nota do IMDb, onde assistir, botões do Nuvio e do app de streaming (se estiverem na TV) e o trailer, ao apertar OK na capa.
+- **Direto na TV:** segure o OK em um app da tela inicial para mudar a ordem, trocar ou remover.
 - **Seu gosto:** o fundo mistura lançamentos dos últimos 30 dias com títulos para você: gêneros de que gosta (e os que nunca quer ver), parecidos com os favoritos e o que parou no Nuvio. “Não tenho interesse”, na TV, tira um título. Tudo fica só na TV.
 - **Notícias:** RSS de cinema, séries e streaming, com velocidade e cor da barra.
 - **Ajustes:** foto de perfil, nome, logotipo, cores, clima, ícones do topo e do rodapé, abrir junto com a TV e atualização.
@@ -21,6 +23,8 @@ O painel não tem senha: quem estiver no mesmo Wi-Fi pode mudar a tela inicial.
 
 ## Filmes e séries
 Cole no painel, em **Streamings**, o Token de Leitura da API do [TMDB](https://www.themoviedb.org/settings/api). Ele fica só na TV. **Nunca coloque o token no código deste repositório, que é público.**
+
+O Top 10 de cada streaming pode vir do [TOP Streaming](https://top-streaming.stream), um addon grátis de listas: escolha o Brasil e os streamings no site, copie o link e cole no painel, em Streamings. Outros addons de catálogo do mesmo formato também servem. O link fica só na TV.
 
 O Top 10 oficial (Netflix, Amazon Prime Video, Disney+, HBO Max e Apple TV+) e a data em que cada título entrou no streaming vêm da [Streaming Availability API by Movie of the Night](https://www.movieofthenight.com/about/api), com uma chave grátis que também é colada no painel e fica só na TV. Sem ela, as listas são os títulos em alta no TMDB.
 
@@ -54,3 +58,5 @@ adb shell appops set br.mazzinitv.app SYSTEM_ALERT_WINDOW allow
 
 ## Gerar o APK
 Cada envio ao GitHub gera o APK em **Actions** e atualiza a página **Releases**. Com o segredo `CHAVE_MAZZINITV` (`senha.keystore-pkcs12-em-base64`, alias `mazzinitv`), as versões novas instalam por cima das antigas.
+
+Notas: informações cedidas por IMDb (https://www.imdb.com), para uso pessoal e não comercial. A TV baixa o arquivo público de notas uma vez por semana.

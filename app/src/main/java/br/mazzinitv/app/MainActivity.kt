@@ -183,6 +183,13 @@ class MainActivity : Activity() {
 
         /** Página do título no Nuvio, e o ponto onde a pessoa parou. */
         @JavascriptInterface fun nuvio(tipo: String, id: Int) = vai(Nuvio.titulo(this@MainActivity, tipo, id))
+        @JavascriptInterface fun nuvioPede() = pedeNuvio()
+        /** O trailer no app do YouTube, quando ele não pode tocar aqui dentro. */
+        @JavascriptInterface fun youtube(id: String) = runOnUiThread {
+            if (Regex("[\\w-]{11}").matches(id)) { Casa.regra.abriuApp()
+                try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                catch (e: Exception) { Actions.toast(this@MainActivity, "Instale o YouTube para ver este trailer") } }
+        }
         @JavascriptInterface fun nuvioContinua(link: String) = vai(Nuvio.continua(this@MainActivity, link))
 
         @JavascriptInterface fun ip(): String = try {

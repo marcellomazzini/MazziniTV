@@ -70,7 +70,7 @@ details summary{font-weight:600;padding:8px 0;cursor:pointer}ol{margin:0;padding
 <main>
 <section class="aba on" id="a1"><div class="hh">Apps</div><div id="sA"></div></section>
 <section class="aba" id="a3"><div class="hh">Música</div><div id="s3"></div></section>
-<section class="aba" id="a4"><div class="hh">Streamings</div><h2 class="sh">Favoritos</h2><div id="s6"></div><h2 class="sh">Plano de Fundo</h2><div id="s4"></div><div id="s1"></div><div id="s7"></div><div class="d" style="margin:0 4px 16px">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Disponibilidade nos streamings: JustWatch. Top 10 oficial e datas de chegada: <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>.</div></section>
+<section class="aba" id="a4"><div class="hh">Streamings</div><h2 class="sh">Favoritos</h2><div id="s6"></div><h2 class="sh">Plano de Fundo</h2><div id="s4"></div><div id="s1"></div><div id="s7"></div><div class="d" style="margin:0 4px 16px">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Disponibilidade nos streamings: JustWatch. Notas: IMDb (www.imdb.com), para uso pessoal. Top 10 pelo addon: <a href="https://top-streaming.stream" target="_blank" rel="noopener">TOP Streaming</a>. Top 10 oficial e datas de chegada: <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>.</div></section>
 <section class="aba" id="a2"><div class="hh">Notícias</div><div id="s2"></div></section>
 <section class="aba" id="a5"><div class="hh">Ajustes</div><div id="s5"></div></section>
 </main>
@@ -130,7 +130,7 @@ function gostoH(){
     (g.nao.includes('terror')?'<div class="d">O TMDB não marca terror em séries. Nelas, use “Não tenho interesse” na TV.</div>':'');
   if(nuvioDe(APPS)&&g.mix!=='novos')h+=ck(g.nuvio,'g.nuvio','Usar o que parei no Nuvio','Vira fundo e serve de base para sugestões')+
     (g.nuvio&&NU&&!NU.pode?'<div class="av">Falta permitir na TV. A pergunta fala em ler as listas de TV: é por elas que o Nuvio mostra onde você parou.</div>'+bt('Permitir na TV','nu.pede','p'):'');
-  h+='<div class="d"><b>Sem interesse.</b> '+(g.fora.length?'Não aparecem mais no fundo, e os parecidos aparecem menos.':'Na TV, use o ícone do olho riscado, ao lado de Favoritos, para tirar um título do fundo.')+'</div>'+
+  h+='<div class="d"><b>Sem interesse.</b> '+(g.fora.length?'Não aparecem mais no fundo, e os parecidos aparecem menos.':'Na TV, use o ícone do olho riscado, ao lado do coração, para tirar um título do fundo.')+'</div>'+
     fo.map((x,i)=>'<div class="e"><div class="li"><b style="flex:1;min-width:0">'+esc(x.t)+'</b>'+bt('Mostrar','g.volta:'+i,'',' style="width:auto;flex:none;padding:0 16px" aria-label="Voltar a mostrar '+esc(x.t)+'"')+'</div></div>').join('')+(g.fora.length>5?bt(foT?'Mostrar menos':'Mostrar todos ('+g.fora.length+')','g.todos'):'');
   return h+'</div>'}
 const gradeSv=(l,a)=>'<div class="g g2">'+SV.filter(x=>x.tem).map(x=>{const on=l.includes(x.id);return bt(esc(x.nome),a+':'+x.id,on?'on':'','aria-pressed="'+on+'"')}).join('')+'</div>';
@@ -143,6 +143,14 @@ function ofi(){
   if(!on||trocaO)h+='<label>Chave da Streaming Availability API<input class="f" id="ok" type="password" autocomplete="off" autocapitalize="off" placeholder="Cole aqui"></label><div class="er" role="alert">'+esc(oE)+'</div>'+bt('Salvar na TV','f.ofi','p')+'<div class="d">Crie a conta grátis em '+url('https://developers.movieofthenight.com','developers.movieofthenight.com')+' e copie a chave (API key). São 1.000 consultas por mês, o bastante para duas TVs com a mesma chave. Ela fica só nesta TV.</div>';
   else h+=bt('Trocar a chave','f.trocaO');
   return h+'</div>'}
+/* O Top 10 pelo TOP Streaming, ou outro addon de listas do mesmo formato. */
+let trocaAd=false,adE='';
+function addonH(){
+  const on=FI.addon,e=FI.addonEst||{};let h='<div class="c">'+tit('Top 10 pelo TOP Streaming',on?(e.nome?esc(e.nome)+', ':'')+e.listas+(e.listas===1?' lista':' listas'):'Grátis e sem conta');
+  if(on&&e.erro)h+='<div class="av">'+esc(e.erro)+' As últimas listas valem por 3 dias; depois, entram as outras fontes.</div>';
+  if(!on||trocaAd)h+='<ol class="d" style="padding-left:20px"><li>Abra '+url('https://top-streaming.stream/configure?lang=pt','top-streaming.stream')+'.</li><li>Escolha o Brasil e os streamings que você quer.</li><li>Toque em copiar o link (URL) do addon e cole aqui.</li></ol><label>Link do addon<input class="f" id="adl" type="url" autocomplete="off" autocapitalize="off" placeholder="https://…/manifest.json"></label><div class="er" role="alert">'+esc(adE)+'</div>'+bt('Salvar na TV','f.addon','p')+'<div class="d">O link fica só nesta TV. Outros addons de listas do Nuvio, como o AIOMetadata, também servem: as listas que não são de um streaming aparecem no fim, com o nome delas.</div>';
+  else h+='<div class="d">As listas são renovadas sozinhas. Streaming que não estiver no addon usa o Top 10 oficial, se houver chave, ou os em alta no TMDB.</div><div class="g g2">'+bt('Trocar o link','f.trocaAd')+bt('Parar de usar','f.addon0')+'</div>';
+  return h+'</div>'}
 let NU=null;async function leNu(){if(!nuvioDe(APPS)||!C.nuvio.cont&&!(C.gosto.nuvio&&C.gosto.mix!=='novos'))return;try{NU=await pj('/api/nuvio')}catch(e){return}semDigitar(pag1)}
 function pag1(){
   const f=C.filmes,no=C.fundo.modo==='tmdb';let h='';
@@ -154,7 +162,7 @@ function pag1(){
   if(no&&FI&&FI.tem)h+='<div class="c">'+tit('Streamings do fundo','Sem marcar nenhum, valem todos')+(SV?gradeSv(f.servicos,'f.sv'):'<div class="d">Consultando…</div>')+(trocaK?'':bt('Trocar a chave do TMDB','f.troca'))+'</div>';
   if(FI&&FI.tem){const t=C.top;h+='<div class="c">'+topo('Top 10 de cada streaming',t.on?'Aparece ao descer a tela inicial':'Desligado',t.on,'p.on')+(t.on?'<div class="g g2">'+bt('Filmes','p.op:filmes',t.filmes?'on':'','aria-pressed="'+t.filmes+'"')+bt('Séries','p.op:series',t.series?'on':'','aria-pressed="'+t.series+'"')+'</div>'+
     (SV?'<div class="d">Streamings. Sem marcar nenhum, aparecem todos.</div>'+gradeSv(t.servicos,'p.sv'):'')+
-    '':'')+'</div>'+ofi()}
+    '':'')+'</div>'+addonH()+ofi()}
   $('#s1').innerHTML=h;pagNu();pagFv();
 }
 function pagNu(){
@@ -167,7 +175,7 @@ function pagNu(){
 let fvT=false;
 function pagFv(){
   const l=C.favoritos,q=fvT?l:l.slice(0,5);
-  $('#s6').innerHTML='<div class="c"><div class="d">'+(l.length?'Guardados na TV, para assistir depois':'Nenhum favorito ainda. Na TV, segure o OK em cima de uma capa ou use o botão Favoritos.')+'</div>'+
+  $('#s6').innerHTML='<div class="c"><div class="d">'+(l.length?'Guardados na TV, para assistir depois':'Nenhum favorito ainda. Na TV, segure o OK em cima de uma capa ou use o coração.')+'</div>'+
     q.map((x,i)=>'<div class="e"><div class="li"><b style="flex:1;min-width:0">'+esc(x.t)+(x.nome?' <span class="d">'+esc(x.nome)+'</span>':'')+'</b>'+bi(X,'v.tira:'+i,'Remover dos favoritos')+'</div></div>').join('')+
     (l.length>5?bt(fvT?'Mostrar menos':'Mostrar todos ('+l.length+')','v.todos'):'')+'</div>';
 }
@@ -261,7 +269,7 @@ async function galeriaEnvia(l){
 }
 /* ---------- apps ---------- */
 let apT='apps',icT='topo';
-function pagA(){$('#sA').innerHTML='<div style="margin-bottom:16px">'+seg(2,[['apps','Favoritos'],['todos','Todos os apps']],apT,'ap')+'</div>'+PG[apT]()}
+function pagA(){$('#sA').innerHTML='<div style="margin-bottom:16px">'+seg(3,[['apps','Favoritos'],['topoH','Ícones do topo'],['todos','Todos']],apT,'ap')+'</div>'+PG[apT]()}
 /* ---------- ajustes ---------- */
 const AJL=()=>[['perfil','Foto de perfil',()=>C.foto?'Aparece no canto do topo da TV':'Adicione a sua foto'],['marca','Nome, logotipo e cores',()=>txt(C.nome)||(C.logo?'Com logotipo':'Mazzini TV')],['clima','Clima',()=>txt(C.cidade)||'Escreva a sua cidade'],['icones','Ícones',()=>'Topo e rodapé'],['ligar',ST.fire?'Botão Home e ligar a TV':'Abrir junto com a TV',()=>ST.fire?(ST.redir===2||C.casa&&ST.casa&&!ST.redir?'Home abre o Mazzini TV':ST.redir?'Falta ligar o Home Redirect':'Falta o app Home Redirect'):'Launcher padrão'],['versao','Atualização',()=>UP&&UP.nova?'Versão '+UP.nova+' disponível':'Versão '+(ST.v||'')]];
 function pag5(){
@@ -278,18 +286,19 @@ const PG={
     (C.logo?seg(2,[['orig','Original'],['sem','Sem fundo']],C.logoM||'orig','i.fundo'):'')+(avLogo?'<div class="av">'+avLogo+'</div>':'')+'</div>'+
     '<div class="c">'+tit('Cores')+[['destaque','Destaque (botão)'],['texto','Textos'],['fundo','Fundo']].map(z=>'<label class="cr"><input type="color" data-c="'+z[0]+'" value="'+k[z[0]]+'">'+z[1]+'</label>').join('')+'<div class="av" id="ctr" style="'+(ruimCor()?'':'display:none')+'">O texto está difícil de ler sobre este fundo. Escolha cores mais diferentes.</div>'+(igual?'':bt('Voltar às cores padrão','i.cores'))+'</div>'},
   clima(){return '<div class="c">'+tit('Clima no topo','Mostra a temperatura e o nome da cidade')+cx('Cidade',C.cidade,'cidade','Ex.: Guarujá, SP')+'<div class="d" id="cli" role="status">'+cliTx()+'</div><div class="d">Clima: MET Norway. Cidades: OpenStreetMap.</div></div>'},
-  apps(){const l=C.apps||[];return '<div class="c">'+tit('Apps favoritos','Até 12: 6 na fileira de cima e 6 na de baixo')+l.map((a,i)=>{const lib=LIB.some(z=>z[1]===a.ic),u=lib?'/lib/apps/'+a.ic+'.png':a.ic==='enviado'?a.img:'';
+  apps(){const l=C.apps||[];return '<div class="c">'+tit('Apps favoritos','Até 12. Na TV, segure o OK em um app para mover, trocar ou remover')+l.map((a,i)=>{const lib=LIB.some(z=>z[1]===a.ic),u=lib?'/lib/apps/'+a.ic+'.png':a.ic==='enviado'?a.img:'';
     return '<div class="e"'+(a.off?' style="opacity:.55"':'')+'><div class="li"><div class="ic">'+(u?'<img class="t" alt="" src="'+esc(u)+'">':ICF[a.pkg]?svg(ICF[a.pkg]):a.pkg?'<img class="o" alt="" src="/api/appicon?pkg='+encodeURIComponent(a.pkg)+'">':'')+'</div><select class="f" data-ap="'+i+'" aria-label="App">'+opApp(a.pkg,a.nome)+'</select></div>'+linhaBt('a',a,i,l.length)+
       (bib==='a'+a.id?cx('Nome na tela',a.nome,'apps.'+i+'.nome','')+'<div class="g g3">'+LIB.map(z=>'<button type="button" class="bi'+(a.ic===z[1]?' on':'')+'" data-a="a.ic:'+i+'.'+z[1]+'" aria-label="'+z[0]+'"><img alt="" src="/lib/apps/'+z[1]+'.png"></button>').join('')+'</div><div class="g g2">'+bt('Original do app','a.ic:'+i+'.original',a.ic==='original'?'on':'')+bt('Enviar imagem','a.env:'+i,a.ic==='enviado'?'on':'')+'</div><div class="d">Imagem na horizontal, 800 x 480. O nome só aparece com o ícone original.</div>':'')+'</div>'}).join('')+
     (l.length<12?bt('+ App','a.add','p'):'')+bt('Voltar aos apps padrão','a.seis')+'</div>'},
   todos(){const l=listaTodos(C,APPS,true),n=l.length;return '<div class="c">'+tit('Tela Todos os apps','Troque o ícone, a ordem ou esconda o que não usa')+l.map((a,i)=>{const u=a.ic==='enviado'?a.img:a.ic!=='original'?'/lib/apps/'+a.ic+'.png':'/api/appicon?faixa=1&pkg='+encodeURIComponent(a.pkg),ab=bib==='d'+a.pkg,k=a.pkg.replace(/\./g,'~');
     return '<div class="e"'+(a.off?' style="opacity:.55"':'')+'><div class="li"><div class="ic"><img class="t" alt="" src="'+esc(u)+'"></div><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc(a.nome)+'</b></div><div class="li">'+bt(ab?'Fechar':'Ícone','d.bib:'+a.pkg,'','aria-expanded="'+ab+'" style="flex:1;min-height:44px"')+bt(a.off?'Mostrar':'Ocultar','d.off:'+a.pkg,'','style="flex:1;min-height:44px"')+mover('d',i,n)+'</div>'+
       (ab?'<div class="g g3">'+LIB.map(z=>'<button type="button" class="bi'+(a.ic===z[1]?' on':'')+'" data-a="d.ic:'+k+'.'+z[1]+'" aria-label="'+z[0]+'"><img alt="" src="/lib/apps/'+z[1]+'.png"></button>').join('')+'</div><div class="g g2">'+bt('Original do app','d.ic:'+k+'.original',a.ic==='original'?'on':'')+bt('Enviar imagem','d.env:'+a.pkg,a.ic==='enviado'?'on':'')+'</div>'+(i?bt('Levar para o começo','d.topo:'+i):'')+'<div class="d">Imagem na horizontal, 800 x 480.</div>':'')+'</div>'}).join('')+bt('Voltar ao padrão','d.zera')+'<div class="d">Apps favoritos usam aqui o mesmo ícone, se você não escolher outro.</div></div>'},
+  topoH(){const hd=ST.hdmi||[];return '<div class="c">'+tit('Ícones do topo','Aparecem ao abrir o Home, no alto da TV. Escolha o app de cada um')+(C.barra.home?'':'<div class="av">O Home está escondido na barra do topo. Ligue em Ajustes, Ícones.</div>')+PG.lista('t','atalhos')+(C.atalhos.length<16?bt('+ Ícone','t.add','p'):'')+bt('Voltar aos ícones padrão','t.seis')+'<div class="d">AirDrop abre o LocalSend. Também dá para pôr a Home original da TV.</div></div>'+(hd.length?'<div class="c">'+tit('Entradas HDMI',esc(hd.map(x=>x.nome).join(', ')))+seg(2,[['tv','Pela TV'],['app','No Mazzini TV']],C.hdmi,'t.hdmi')+'<div class="d">“Pela TV” usa o app de TV da marca. Se a entrada não abrir, troque para “No Mazzini TV”.</div></div>':'<div class="av" style="margin-bottom:16px">Este aparelho não tem entrada HDMI para abrir, então o ícone HDMI não aparece na TV. TV Box e Fire TV Stick são ligados em uma HDMI: para trocar, use o controle da televisão.</div>')},
   icones(){return '<div style="margin-bottom:16px">'+seg(2,[['topo','Topo'],['rodape','Rodapé']],icT,'ict')+'</div>'+(icT==='topo'?PG.icTopo():PG.icRodape())},
-  icTopo(){const b=C.barra,hd=ST.hdmi||[],ic=(k,pad)=>'<div class="g g4">'+[''].concat(ICS).map(z=>'<button type="button" class="gi'+(b[k]===z?' on':'')+'" data-a="b.ic:'+k+'.'+z+'" aria-label="'+(z?'Ícone '+z:'Ícone de fábrica')+'">'+(z?svg(z):pad)+'</button>').join('')+'</div>';
+  icTopo(){const b=C.barra,ic=(k,pad)=>'<div class="g g4">'+[''].concat(ICS).map(z=>'<button type="button" class="gi'+(b[k]===z?' on':'')+'" data-a="b.ic:'+k+'.'+z+'" aria-label="'+(z?'Ícone '+z:'Ícone de fábrica')+'">'+(z?svg(z):pad)+'</button>').join('')+'</div>';
     return '<div class="c">'+tit('Barra do topo','Marque o que aparece. Ajustes fica sempre')+ck(b.som,'b.on:som','Som','O que está tocando')+ck(b.home,'b.on:home','Home','')+ck(b.perfil,'b.on:perfil','Foto de perfil','')+
       '<details><summary>Trocar o ícone do Home</summary>'+ic('icHome','<img alt="" src="/lib/home.png" style="width:28px">')+'</details><details><summary>Trocar o ícone dos Ajustes</summary>'+ic('icAj',svg('cfg'))+'</details></div>'+
-      (b.home?'<div class="c">'+tit('Dentro do Home','Troque o app, o ícone e a ordem')+PG.lista('t','atalhos')+(C.atalhos.length<16?bt('+ Ícone','t.add','p'):'')+bt('Voltar aos ícones padrão','t.seis')+'<div class="d">AirDrop abre o LocalSend. Também dá para pôr a Home original da TV.</div></div>'+(hd.length?'<div class="c">'+tit('Entradas HDMI',esc(hd.map(x=>x.nome).join(', ')))+seg(2,[['tv','Pela TV'],['app','No Mazzini TV']],C.hdmi,'t.hdmi')+'<div class="d">“Pela TV” usa o app de TV da marca. Se a entrada não abrir, troque para “No Mazzini TV”.</div></div>':'<div class="av" style="margin-bottom:16px">Este aparelho não tem entrada HDMI para abrir, então o ícone HDMI não aparece na TV. TV Box e Fire TV Stick são ligados em uma HDMI: para trocar, use o controle da televisão.</div>'):'')},
+      '<div class="d" style="margin:0 4px 16px">Os ícones de dentro do Home, como Arquivos, AirDrop, Downloader e Loja de Apps, mudam em Apps, na parte Ícones do topo.</div>'},
   icRodape(){const l=C.rodape;return '<div class="c">'+tit('Ícones do rodapé','Ficam entre os apps e as notícias')+(l.length?'':'<div class="d">Nenhum ícone. Adicione só se quiser uma fileira a mais na tela inicial.</div>')+PG.lista('r','rodape')+(l.length<8?bt('+ Ícone','r.add','p'):'')+'</div>'},
   lista(p,k){const l=C[k];return l.map((a,i)=>'<div class="e"'+(a.off?' style="opacity:.55"':'')+'><div class="li"><div class="rd">'+(a.ic==='enviado'?'<img class="t" alt="" src="'+esc(a.img)+'">':a.ic==='original'?'<img alt="" src="/api/appicon?pkg='+encodeURIComponent(a.pkg)+'">':svg(a.ic))+'</div><div style="flex:1;min-width:0"><b>'+esc(a.nome||'Sem nome')+'</b><select class="f" data-'+(p==='t'?'at':'ar')+'="'+i+'" aria-label="O que abre" style="width:100%;margin-top:4px">'+opApp(a.pkg,a.nome)+'</select></div></div>'+linhaBt(p,a,i,l.length)+
       (bib===p+a.id?cx('Nome na tela',a.nome,k+'.'+i+'.nome','')+'<div class="g g4">'+ICS.map(z=>'<button type="button" class="gi'+(a.ic===z?' on':'')+'" data-a="t.ic:'+i+'.'+z+'" aria-label="Ícone '+z+'">'+svg(z)+'</button>').join('')+'</div><div class="g g2">'+bt('Original do app',p+'.ic:'+i+'.original',a.ic==='original'?'on':'',a.pkg&&a.pkg[0]!=='@'?'':'disabled')+bt('Enviar imagem',p+'.env:'+i,a.ic==='enviado'?'on':'')+'</div>':'')+'</div>').join('')},
@@ -376,9 +385,11 @@ function ordemTodos(i,d){const l=listaTodos(C,APPS,true).map(a=>a.pkg);troca(l,i
 function escolheFoto(){const a=$('#arq');a.value='';aoEscolher=async file=>{const u=URL.createObjectURL(file);try{const i=await abreImg(u),l=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)*.35,l,l,0,0,256,256);C.foto=await sobe(await new Promise(f=>c.toBlob(f,'image/jpeg',.9)),'perfil','jpg','Enviando a foto')}finally{URL.revokeObjectURL(u)}};a.click()}
 const AC={
   'ir':k=>{aj=k;bib='';pag5();scrollTo(0,0);if(k==='clima')leCli();return NS},
-  'f.op':k=>{C.filmes[k]=!C.filmes[k];leFil(300);return pag1},'f.sv':i=>{const l=C.filmes.servicos,k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);leFil(1200);return pag1},'f.trocaO':()=>{trocaO=true;pag1();return NS},'f.ofi':()=>{const v=txt($('#ok').value);if(!v){oE='Cole a chave primeiro.';pag1();return NS}aviso('Conferindo a chave…');envia('/api/filmes/oficial',{chave:v}).then(()=>{oE='';trocaO=false;SV=null;$('#msg').style.display='none';try{const w=$('#tv iframe').contentWindow;w.leFilmes();w.leTops()}catch(e){}leFil()}).catch(e=>{$('#msg').style.display='none';oE=e.message;pag1()});return NS},'f.troca':()=>{trocaK=true;pag1();return NS},
+  'f.op':k=>{C.filmes[k]=!C.filmes[k];leFil(300);return pag1},'f.sv':i=>{const l=C.filmes.servicos,k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);leFil(1200);return pag1},'f.trocaAd':()=>{trocaAd=true;pag1();return NS},'f.addon0':()=>{confirma('Parar de usar o addon?','O Top 10 volta para as outras fontes.','Parar',()=>envia('/api/filmes/addon',{link:''}).then(()=>leFil()).catch(e=>aviso(e.message)));return NS},
+  'f.addon':()=>{const v=txt($('#adl').value);if(!v){adE='Cole o link primeiro.';pag1();return NS}aviso('Lendo as listas…');envia('/api/filmes/addon',{link:v}).then(()=>{adE='';trocaAd=false;$('#msg').style.display='none';try{$('#tv iframe').contentWindow.leTops()}catch(e){}leFil()}).catch(e=>{$('#msg').style.display='none';adE=e.message;pag1();const i=$('#adl');if(i)i.value=v});return NS},
+  'f.trocaO':()=>{trocaO=true;pag1();return NS},'f.ofi':()=>{const v=txt($('#ok').value);if(!v){oE='Cole a chave primeiro.';pag1();return NS}aviso('Conferindo a chave…');envia('/api/filmes/oficial',{chave:v}).then(()=>{oE='';trocaO=false;SV=null;$('#msg').style.display='none';try{const w=$('#tv iframe').contentWindow;w.leFilmes();w.leTops()}catch(e){}leFil()}).catch(e=>{$('#msg').style.display='none';oE=e.message;pag1()});return NS},'f.troca':()=>{trocaK=true;pag1();return NS},
   'p.on':()=>{C.top.on=!C.top.on;return pag1},'p.op':k=>{const o=k==='filmes'?'series':'filmes';C.top[k]=!C.top[k];if(!C.top[k]&&!C.top[o])C.top[o]=true;return pag1},'p.sv':i=>{const l=C.top.servicos,k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);return pag1},
-  'i.foto':()=>{escolheFoto();return NS},'i.foto0':()=>{C.foto='';return pag5},'t.hdmi':v=>{C.hdmi=v;return pag5},
+  'i.foto':()=>{escolheFoto();return NS},'i.foto0':()=>{C.foto='';return pag5},'t.hdmi':v=>{C.hdmi=v;return pagA},
   'd.bib':i=>{bib=bib==='d'+i?'':'d'+i;pagA();return NS},'d.off':p=>{const x=doApp(p);x.off=!x.off;return pagA},'d.ic':v=>{const k=v.lastIndexOf('.'),x=doApp(v.slice(0,k).replace(/~/g,'.'));x.ic=v.slice(k+1);return pagA},
   'd.env':p=>{imagem(800,'image/png','app',u=>{const x=doApp(p);x.img=u;x.ic='enviado'});return NS},'d.zera':()=>{C.todos={ic:{},ordem:[]};bib='';return pagA},
   'd.sobe':i=>{ordemTodos(+i,-1);return pagA},'d.desce':i=>{ordemTodos(+i,1);return pagA},'d.topo':i=>{const l=listaTodos(C,APPS,true).map(a=>a.pkg);l.unshift(l.splice(+i,1)[0]);C.todos.ordem=l;return pagA},
@@ -403,7 +414,7 @@ const AC={
   'nu.pede':()=>{envia('/api/tv',{faz:'nuvio'}).catch(()=>{});aviso('Responda na TV com o controle.');[4000,9000,16000].forEach(t=>setTimeout(leNu,t));return NS},
   'b.trans':v=>{C.fundo.trans=v;return pag4},'v.tira':i=>{C.favoritos.splice(+i,1);return pagFv},'v.todos':()=>{fvT=!fvT;pagFv();return NS},
   'ap':v=>{apT=v;bib='';pagA();return NS},'ict':v=>{icT=v;bib='';pag5();return NS},'b.on':k=>{C.barra[k]=!C.barra[k];return pag5},'b.ic':v=>{const k=v.indexOf('.');C.barra[v.slice(0,k)]=v.slice(k+1);return pag5},
-  't.seis':()=>{C.atalhos=atalhosPadrao().map(a=>Object.assign(a,{id:novoId()}));bib='';return pag5},
+  't.seis':()=>{C.atalhos=atalhosPadrao().map(a=>Object.assign(a,{id:novoId()}));bib='';return pagA},
   'casa':()=>{C.casa=!C.casa;return pag5},'ligar':()=>{C.ligar=!C.ligar;return pag5},'tv':f=>{envia('/api/tv',{faz:f}).then(()=>aviso('Olhe para a TV e confirme com o controle remoto.')).catch(e=>aviso(e.message));return NS},
   'i.logo':()=>{imagem(1000,'image/png','logo',async u=>{C.logo=C.logoO=u;await fundo('sem')});return NS},'i.logo0':()=>{C.logo=C.logoO=C.logoM=avLogo='';return pag5},
   'i.fundo':v=>{fundo(v).then(()=>{pag5();mudou()}).catch(e=>aviso(e.message)).then(()=>barra(''));return NS},
@@ -412,10 +423,10 @@ const AC={
   'u.vai':async()=>{try{await envia('/api/atualiza')}catch(e){}UP=Object.assign({},UP,{fase:'baixando',pct:0,msg:''});upPoe();setTimeout(upSegue,800)}
 };
 /* Os ícones de dentro do Home (t) e os do rodapé (r) são editados do mesmo jeito. */
-[['t','atalhos'],['r','rodape']].forEach(([p,k])=>Object.assign(AC,{
-  [p+'.bib']:i=>{bib=bib===p+i?'':p+i;pag5();return NS},[p+'.off']:i=>{C[k][i].off=!C[k][i].off;return pag5},[p+'.sobe']:i=>{troca(C[k],+i,-1);return pag5},[p+'.desce']:i=>{troca(C[k],+i,1);return pag5},[p+'.tira']:i=>{C[k].splice(+i,1);return pag5},
-  [p+'.ic']:v=>{const n=v.indexOf('.');C[k][+v.slice(0,n)].ic=v.slice(n+1);return pag5},[p+'.env']:i=>{const a=C[k][i];imagem(256,'image/png','atalho',u=>{a.img=u;a.ic='enviado'});return NS},
-  [p+'.add']:()=>{C[k].push({id:novoId(),pkg:'',nome:'',ic:'estrela'});return pag5}}));
+[['t','atalhos'],['r','rodape']].forEach(([p,k])=>{const pgL=p==='t'?pagA:pag5;Object.assign(AC,{
+  [p+'.bib']:i=>{bib=bib===p+i?'':p+i;pgL();return NS},[p+'.off']:i=>{C[k][i].off=!C[k][i].off;return pgL},[p+'.sobe']:i=>{troca(C[k],+i,-1);return pgL},[p+'.desce']:i=>{troca(C[k],+i,1);return pgL},[p+'.tira']:i=>{C[k].splice(+i,1);return pgL},
+  [p+'.ic']:v=>{const n=v.indexOf('.');C[k][+v.slice(0,n)].ic=v.slice(n+1);return pgL},[p+'.env']:i=>{const a=C[k][i];imagem(256,'image/png','atalho',u=>{a.img=u;a.ic='enviado'});return NS},
+  [p+'.add']:()=>{C[k].push({id:novoId(),pkg:'',nome:'',ic:'estrela'});return pgL}})});
 /* Nada é excluído sem confirmar. */
 let cfF=null;
 function confirma(t,p,s,f){$('#cfT').textContent=t;$('#cfP').textContent=p;$('#cfS').textContent=s;cfF=f;$('#cf').style.display='flex';$('#cfN').focus()}

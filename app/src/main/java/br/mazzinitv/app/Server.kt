@@ -94,11 +94,12 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/tops" -> json(tmdb.tops(cfg().optJSONObject("top") ?: JSONObject()).toString())
                 u == "/api/titulo" -> json(tmdb.detalhe(session.parms["tipo"] ?: "", session.parms["id"]?.toIntOrNull() ?: 0).toString())
                 u == "/api/filmes/servicos" -> json((if (tmdb.tem()) tmdb.servicos() else JSONArray()).toString())
+                u == "/api/filmes/addon" && post -> tmdb.salvaAddon(body(session).optString("link")).let { if (it == null) { MainActivity.inst?.js("if(window.leTops)leTops()"); ok() } else erro(it) }
                 u == "/api/filmes/oficial" && post -> tmdb.salvaOficial(body(session).optString("chave")).let { if (it == null) { MainActivity.inst?.js("if(window.leFilmes){leFilmes();leTops()}"); ok() } else erro(it) }
                 u == "/api/filmes/chave" && post -> tmdb.salva(body(session).optString("chave")).let { if (it == null) { MainActivity.inst?.js("if(window.leFilmes)leFilmes()"); ok() } else erro(it) }
                 u == "/api/upload" && post -> upload(session)
                 u == "/api/apps" -> json(apps().toString())
-                u == "/api/appicon" -> if (session.parms["faixa"] == "1") faixa(session.parms["pkg"] ?: "") else icone(session.parms["pkg"] ?: "")
+                u == "/api/appicon" -> if (session.parms["branco"] != null) branco(session.parms["pkg"] ?: "", session.parms["branco"] == "faixa") else if (session.parms["faixa"] == "1") faixa(session.parms["pkg"] ?: "") else icone(session.parms["pkg"] ?: "")
                 u == "/api/radio" -> Links.radio(session.parms["l"] ?: "").let { som ->
                     if (som.isEmpty()) nada() else newFixedLengthResponse(Response.Status.TEMPORARY_REDIRECT, "text/plain", "")
                         .apply { addHeader("Location", som); addHeader("Cache-Control", "no-store") } }
@@ -239,7 +240,8 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
         for (cat in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER))
             for (r in pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) {
                 val p = r.activityInfo.packageName
-                if (p != ctx.packageName && vistos.add(p)) out.add(JSONObject().put("pkg", p).put("name", r.loadLabel(pm).toString()).put("faixa", temFaixa(r)))
+                if (p != ctx.packageName && vistos.add(p)) out.add(JSONObject().put("pkg", p).put("name", r.loadLabel(pm).toString()).put("faixa", temFaixa(r))
+                    .put("ins", try { pm.getPackageInfo(p, 0).firstInstallTime } catch (e: Exception) { 0L }))
             }
         return JSONArray(out.sortedBy { it.getString("name").lowercase() })
     }
@@ -266,6 +268,31 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
         c.drawColor(android.graphics.Color.rgb(r / n * 45 / 100 + 14, g / n * 45 / 100 + 14, z / n * 45 / 100 + 14))
         val t = 156; d.setBounds((w - t) / 2, (a - t) / 2, (w + t) / 2, (a + t) / 2); d.draw(c)
         return png(bmp)
+    }
+
+    /** O desenho do app em branco, sem fundo: o da imagem para TVs ou o do ícone. */
+    private fun branco(pkg: String, faixa: Boolean): Response {
+        val pm = ctx.packageManager
+        if (faixa) {
+            val i = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg)
+            val b = try { i?.let { pm.getActivityBanner(it) } ?: pm.getApplicationBanner(pkg) } catch (e: Exception) { null } ?: return nada()
+            val w = 480; val a = 270; val m = Bitmap.createBitmap(w, a, Bitmap.Config.ARGB_8888); b.setBounds(0, 0, w, a); b.draw(Canvas(m))
+            val px = IntArray(w * a); m.getPixels(px, 0, w, 0, 0, w, a)
+            val o = Branco.extrai(px, w, a) ?: return nada(); m.setPixels(o, 0, w, 0, 0, w, a); return png(m)
+        }
+        val d = try { pm.getApplicationIcon(pkg) } catch (e: Exception) { return nada() }
+        val t = 216; val m = Bitmap.createBitmap(t, t, Bitmap.Config.ARGB_8888); val c = Canvas(m)
+        // Ícone em camadas: sem o recorte redondo, o fundo fica inteiro e fácil de tirar. A borda de 1/6 é sobra do formato.
+        if (android.os.Build.VERSION.SDK_INT >= 26 && d is android.graphics.drawable.AdaptiveIconDrawable) { val s = t / 4; for (x in listOf(d.background, d.foreground)) { x?.setBounds(-s, -s, t + s, t + s); x?.draw(c) } }
+        else { d.setBounds(0, 0, t, t); d.draw(c) }
+        val px = IntArray(t * t); m.getPixels(px, 0, t, 0, 0, t, t)
+        val o = Branco.extrai(px, t, t)
+        if (o == null) { // Não deu para separar: o ícone inteiro, em tons de cinza.
+            for (i in px.indices) { val p = px[i]; val l = ((p shr 16 and 255) * 30 + (p shr 8 and 255) * 59 + (p and 255) * 11) / 100; px[i] = (p and (255 shl 24)) or (l shl 16) or (l shl 8) or l }
+            m.setPixels(px, 0, t, 0, 0, t, t); return png(m)
+        }
+        m.setPixels(o, 0, t, 0, 0, t, t); val q = Branco.caixa(o, t)
+        return png(Bitmap.createBitmap(m, q[0], q[1], q[2] - q[0], q[3] - q[1]))
     }
 
     private fun icone(pkg: String): Response {

@@ -16,6 +16,8 @@ import java.util.Locale
  */
 class Tmdb(ctx: Context) {
     private val oficial = Oficial(ctx)
+    private val imdb = Imdb(ctx)
+    private val addon = Addon(ctx)
     private val chaveArq = File(ctx.filesDir, "tmdb.txt")
     private val cacheArq = File(ctx.filesDir, "tmdb.json")
     private val topArq = File(ctx.filesDir, "tops.json")
@@ -43,7 +45,7 @@ class Tmdb(ctx: Context) {
 
     /** A chave do Top 10 oficial. Trocar refaz as listas. */
     fun salvaOficial(c: String): String? = oficial.salva(c).also { if (it == null) { esperaTop = 0; espera = 0; achadosEm = 0 } }
-    fun comOficial(o: JSONObject): JSONObject = o.put("oficial", oficial.tem()).put("oficialErro", oficial.erro)
+    fun comOficial(o: JSONObject): JSONObject = o.put("oficial", oficial.tem()).put("oficialErro", oficial.erro).put("addon", addon.tem()).put("addonEst", addon.estado())
 
     private fun motivo(e: Throwable) = when {
         e is Falha && e.code == 401 -> "O TMDB recusou a chave. Copie de novo o Token de Leitura da API."
@@ -146,14 +148,16 @@ class Tmdb(ctx: Context) {
         if (!tem() || !f.optBoolean("on", true)) return vazio
         val tipos = listOf("filmes" to "movie", "series" to "tv").filter { f.optBoolean(it.first, true) }.map { it.second }
         val ids = escolhidos(f)
-        val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora)); val marca = "4|${oficial.tem()}|$tipos|$ids"
+        val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora)); val marca = "5|${oficial.tem()}|${addon.marca}|$tipos|$ids"
         val cache = try { JSONObject(topArq.readText()) } catch (e: Exception) { JSONObject() }
         val serve = cache.optString("marca") == marca
         if (serve && (agora < cache.optLong("ate") && cache.optString("dia") == hoje || agora < esperaTop)) return cache
         try {
             val quais = quais(ids)
             val filas = JSONArray(); val alta = tipos.associateWith { emAlta(it) }; val novo = dia.format(Date(agora - 3 * 365 * 86_400_000L))
-            cada(quais.flatMap { q -> tipos.map { t -> JSONObject().put("s", q.s.id).put("t", t) } }) { x ->
+            // O addon vem antes de tudo: o que ele traz não é pedido às outras fontes.
+            val (dele, soltas) = doAddon(tipos, ids)
+            val outras = cada(quais.flatMap { q -> tipos.map { t -> JSONObject().put("s", q.s.id).put("t", t) } }.filter { y -> dele.none { it.getString("s") == y.getString("s") && (it.getString("tipo") == y.getString("t") || it.getString("tipo").isEmpty()) } }) { x ->
                 val q = quais.first { it.s.id == x.getString("s") }; val t = x.getString("t")
                 // Primeiro o Top 10 do próprio serviço, na ordem dele. Sem ele, o que está em alta no TMDB.
                 val certos = oficial.top(q.s.id, t)
@@ -170,7 +174,10 @@ class Tmdb(ctx: Context) {
                 val itens = JSONArray()
                 l.distinctBy { it.getInt("id") }.take(10).forEach { itens.put(cartaz(t, it)) }
                 if (itens.length() == 0) null else JSONObject().put("id", q.s.id).put("nome", q.s.nome).put("logo", q.logo).put("tipo", t).put("itens", itens)
-            }.forEach { filas.put(it) }
+            }
+            // Cada streaming no seu lugar; as listas que não são de um streaming vão no fim, na ordem do addon.
+            for (z in todos) { dele.filter { it.getString("s") == z.id }.forEach { filas.put(it) }; outras.filter { it.getString("id") == z.id }.forEach { filas.put(it) } }
+            soltas.forEach { filas.put(it) }
             if (filas.length() == 0) throw Exception()
             val o = JSONObject().put("tem", true).put("marca", marca).put("dia", hoje).put("ate", agora + 3 * 3600_000L).put("filas", filas)
             topArq.writeText(o.toString())
@@ -182,6 +189,46 @@ class Tmdb(ctx: Context) {
     }
 
     /** O plano de fundo: lançamentos dos últimos 30 dias e títulos do gosto da pessoa, na mistura escolhida no painel. */
+    /** De qual streaming é a lista, pelo nome: "Netflix Brasil", "TOP 10 HBO Max (BR)". */
+    private val porNome = listOf("netflix" to "netflix", "prime" to "prime ?video|amazon", "disney" to "disney", "apple" to "apple ?tv", "hbo" to "hbo|\\bmax\\b", "paramount" to "paramount", "globoplay" to "globo ?play",
+        "telecine" to "telecine", "pluto" to "pluto", "netmovies" to "net ?movies", "looke" to "looke", "claro" to "claro").map { it.first to Regex(it.second, RegexOption.IGNORE_CASE) }
+    private val doImdb = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
+
+    /** O título do addon no TMDB, em português. Os addons usam o número do IMDb, o do TMDB ou um próprio; neste caso, vale o nome. */
+    private fun noTmdb(x: Addon.Titulo): JSONObject? {
+        val k = "${x.tipo}|${x.id}"; doImdb[k]?.let { return it }
+        val tt = Regex("tt\\d{5,}").find(x.id)?.value; val n = Regex("tmdb:(?:movie:|tv:|series:)?(\\d+)").find(x.id)?.groupValues?.get(1)
+        var t = x.tipo; var y: JSONObject? = null
+        if (tt != null) { val f = pede("find/$tt?external_source=imdb_id&language=pt-BR")
+            for (q in if (t == "tv") listOf("tv", "movie") else listOf("movie", "tv")) if (y == null) f.optJSONArray("${q}_results")?.optJSONObject(0)?.let { y = it; t = q } }
+        else if (n != null && t.isNotEmpty()) y = pede("$t/$n?language=pt-BR")
+        else if (x.nome.isNotEmpty()) { if (t.isEmpty()) t = "movie"; val a = "search/$t?language=pt-BR&query=" + java.net.URLEncoder.encode(x.nome, "UTF-8") + (if (x.ano.isEmpty()) "" else "&${if (t == "tv") "first_air_date_year" else "year"}=${x.ano}")
+            y = pede(a).optJSONArray("results")?.optJSONObject(0) }
+        val z = y ?: return null
+        if (z.isNull("poster_path") || z.optString("poster_path").isEmpty()) return null
+        if (doImdb.size > 1500) doImdb.clear()
+        return cartaz(t, z).put("tipo", t).also { doImdb[k] = it }
+    }
+
+    /** As fileiras do addon: as de um streaming conhecido e as outras. */
+    private fun doAddon(tipos: List<String>, ids: List<String>): Pair<List<JSONObject>, List<JSONObject>> {
+        val l = addon.listas().filter { it.tipo.isEmpty() || it.tipo in tipos }; if (l.isEmpty()) return emptyList<JSONObject>() to emptyList()
+        val logos = daqui().associate { it.s.id to it.logo }; val dele = ArrayList<JSONObject>(); val soltas = ArrayList<JSONObject>()
+        l.forEachIndexed { n, x ->
+            val s = porNome.firstOrNull { it.second.containsMatchIn(x.nome) }?.let { p -> todos.first { it.id == p.first } }
+            if (s != null && ids.isNotEmpty() && s.id !in ids) return@forEachIndexed
+            // Só é Top 10 a lista de um streaming, ou a que diz isso no nome.
+            val top = x.top && s != null || Regex("\\btop ?10\\b", RegexOption.IGNORE_CASE).containsMatchIn(x.nome)
+            val itens = cada(x.itens.take(if (top) 10 else 20).map { JSONObject().put("i", x.itens.indexOf(it)) }) { o -> noTmdb(x.itens[o.getInt("i")])?.let { JSONObject(it.toString()).put("n", o.getInt("i") + 1) } }.filter { it.getString("tipo") in tipos }.distinctBy { it.getString("tipo") + it.getInt("id") }
+            if (itens.isEmpty()) return@forEachIndexed
+            val f = JSONObject().put("id", "ad$n").put("s", s?.id ?: "").put("nome", s?.nome ?: x.nome).put("logo", s?.let { logos[it.id] } ?: "").put("tipo", x.tipo).put("oficial", top).put("addon", true).put("itens", JSONArray(itens))
+            (if (s != null) dele else soltas).add(f)
+        }
+        return dele to soltas
+    }
+
+    fun salvaAddon(c: String): String? = addon.salva(c).also { if (it == null) esperaTop = 0 }
+
     @Synchronized fun lista(f: JSONObject, gosto: Gosto = Gosto(JSONObject(), JSONArray(), emptyList())): JSONObject {
         if (!tem()) return JSONObject().put("tem", false).put("itens", JSONArray())
         val tipos = listOf("filmes" to "movie", "series" to "tv").filter { f.optBoolean(it.first, true) }.map { it.second }
@@ -324,7 +371,7 @@ class Tmdb(ctx: Context) {
         val t = if (tipo == "tv") "tv" else "movie"
         if (!tem()) return JSONObject().put("erro", "Cadastre a chave do TMDB no painel do celular.")
         try {
-            val x = pede("$t/$id?language=pt-BR&append_to_response=watch/providers,translations")
+            val x = pede("$t/$id?language=pt-BR&append_to_response=watch/providers,translations,videos,external_ids&include_video_language=pt,en,null")
             fun lista(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) }
             var texto = if (x.isNull("overview")) "" else x.optString("overview").trim()
             // Sem sinopse do Brasil, a de Portugal.
@@ -340,7 +387,14 @@ class Tmdb(ctx: Context) {
                 (meus + outros).forEach { (_, n, y) -> if (vistos.add(n) && o.length() < 6) o.put(JSONObject().put("nome", n).put("logo", "https://image.tmdb.org/t/p/w92" + y.optString("logo_path"))) }
                 return o
             }
-            return JSONObject().put("t", x.optString(if (t == "tv") "name" else "title")).put("ano", x.optString(if (t == "tv") "first_air_date" else "release_date").take(4))
+            // A nota do IMDb; enquanto ela não chega, a do TMDB, com o nome certo.
+            val tt = x.optJSONObject("external_ids")?.optString("imdb_id") ?: ""; val im = if (tt.startsWith("tt")) imdb.nota(tt) else null
+            val nota = im ?: if (x.optInt("vote_count") >= 20) x.optDouble("vote_average", 0.0) else 0.0
+            // Trailers do YouTube: em português antes, trailer antes de teaser, oficial antes dos outros.
+            val tr = lista(x.optJSONObject("videos")?.optJSONArray("results")).filter { it.optString("site") == "YouTube" && it.optString("type") in listOf("Trailer", "Teaser") && Regex("[\\w-]{11}").matches(it.optString("key")) }
+                .sortedBy { (if (it.optString("iso_639_1") == "pt") 0 else 4) + (if (it.optString("type") == "Trailer") 0 else 2) + (if (it.optBoolean("official")) 0 else 1) }.take(4)
+            return JSONObject().put("nota", Math.round(nota * 10) / 10.0).put("notaDe", if (im != null) "IMDb" else "TMDB").put("trailers", JSONArray(tr.map { JSONObject().put("v", it.optString("key")).put("pt", it.optString("iso_639_1") == "pt") }))
+                .put("t", x.optString(if (t == "tv") "name" else "title")).put("ano", x.optString(if (t == "tv") "first_air_date" else "release_date").take(4))
                 .put("generos", JSONArray(lista(x.optJSONArray("genres")).map { g -> g.optString("name").let { generos[it] ?: it } }.take(4)))
                 .put("texto", texto.lines().first().trim()).put("capa", if (x.isNull("poster_path")) "" else "https://image.tmdb.org/t/p/w500" + x.optString("poster_path")).put("onde", onde(planos)).put("compra", onde(listOf("rent", "buy")))
         } catch (e: Throwable) { return JSONObject().put("erro", motivo(e)) }
