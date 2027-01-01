@@ -366,12 +366,21 @@ class Tmdb(ctx: Context) {
     private val generos = mapOf("Action & Adventure" to "Ação e aventura", "Sci-Fi & Fantasy" to "Ficção científica e fantasia", "War & Politics" to "Guerra e política",
         "Kids" to "Infantil", "News" to "Notícias", "Reality" to "Reality show", "Soap" to "Novela", "Talk" to "Entrevistas")
 
+    // Séries e filmes de outros países muitas vezes só têm trailer na língua deles.
+    private val LINGUAS = "pt,en,null,es,ko,ja,fr,de,it,hi,tr,zh,pl,sv,da,no,nl,th"
+    /** Trailers do YouTube: em português antes, depois em inglês; trailer antes de teaser, oficial antes dos outros. */
+    private fun trailers(x: JSONObject?): List<JSONObject> {
+        val a = x?.optJSONArray("results") ?: return emptyList()
+        return (0 until a.length()).map { a.getJSONObject(it) }.filter { it.optString("site") == "YouTube" && it.optString("type") in listOf("Trailer", "Teaser") && Regex("[\\w-]{11}").matches(it.optString("key")) }
+            .sortedBy { (when (it.optString("iso_639_1")) { "pt" -> 0; "en" -> 4; else -> 8 }) + (if (it.optString("type") == "Trailer") 0 else 2) + (if (it.optBoolean("official")) 0 else 1) }.take(4)
+    }
+
     /** Página de detalhes de um título, em português, com onde assistir no Brasil. */
     fun detalhe(tipo: String, id: Int): JSONObject {
         val t = if (tipo == "tv") "tv" else "movie"
         if (!tem()) return JSONObject().put("erro", "Cadastre a chave do TMDB no painel do celular.")
         try {
-            val x = pede("$t/$id?language=pt-BR&append_to_response=watch/providers,translations,videos,external_ids&include_video_language=pt,en,null")
+            val x = pede("$t/$id?language=pt-BR&append_to_response=watch/providers,translations,videos,external_ids&include_video_language=$LINGUAS")
             fun lista(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) }
             var texto = if (x.isNull("overview")) "" else x.optString("overview").trim()
             // Sem sinopse do Brasil, a de Portugal.
@@ -390,9 +399,12 @@ class Tmdb(ctx: Context) {
             // A nota do IMDb; enquanto ela não chega, a do TMDB, com o nome certo.
             val tt = x.optJSONObject("external_ids")?.optString("imdb_id") ?: ""; val im = if (tt.startsWith("tt")) imdb.nota(tt) else null
             val nota = im ?: if (x.optInt("vote_count") >= 20) x.optDouble("vote_average", 0.0) else 0.0
-            // Trailers do YouTube: em português antes, trailer antes de teaser, oficial antes dos outros.
-            val tr = lista(x.optJSONObject("videos")?.optJSONArray("results")).filter { it.optString("site") == "YouTube" && it.optString("type") in listOf("Trailer", "Teaser") && Regex("[\\w-]{11}").matches(it.optString("key")) }
-                .sortedBy { (if (it.optString("iso_639_1") == "pt") 0 else 4) + (if (it.optString("type") == "Trailer") 0 else 2) + (if (it.optBoolean("official")) 0 else 1) }.take(4)
+            var tr = trailers(x.optJSONObject("videos"))
+            // Nas séries, o TMDB costuma guardar o trailer na temporada: a mais nova, e depois a primeira.
+            if (tr.isEmpty() && t == "tv") for (n in listOf(x.optInt("number_of_seasons"), 1).filter { it > 0 }.distinct()) {
+                tr = try { trailers(pede("tv/$id/season/$n/videos?language=pt-BR&include_video_language=$LINGUAS")) } catch (e: Exception) { emptyList() }
+                if (tr.isNotEmpty()) break
+            }
             return JSONObject().put("nota", Math.round(nota * 10) / 10.0).put("notaDe", if (im != null) "IMDb" else "TMDB").put("trailers", JSONArray(tr.map { JSONObject().put("v", it.optString("key")).put("pt", it.optString("iso_639_1") == "pt") }))
                 .put("t", x.optString(if (t == "tv") "name" else "title")).put("ano", x.optString(if (t == "tv") "first_air_date" else "release_date").take(4))
                 .put("generos", JSONArray(lista(x.optJSONArray("genres")).map { g -> g.optString("name").let { generos[it] ?: it } }.take(4)))

@@ -167,6 +167,34 @@ object Actions {
             .mapNotNull { pm.getLeanbackLaunchIntentForPackage(it) ?: pm.getLaunchIntentForPackage(it) }
         if (first(ctx, *l.toTypedArray())) return
         if (!first(ctx, Intent(Intent.ACTION_VIEW, android.net.Uri.parse(if (Musica.fire) "amzn://apps/android?s=tv" else "market://search?q=tv&c=apps"))))
-            toast(ctx, "Não achei a loja de apps. Escolha outra no painel, em Identidade, Atalhos da central")
+            toast(ctx, "Não achei a loja de apps. Escolha outra no painel, em Apps, Topo")
+    }
+
+    /** As funções da TV que podem não existir neste aparelho: TV ao vivo e Arquivos. */
+    fun tem(ctx: Context): org.json.JSONObject {
+        fun abre(i: Intent) = try { ctx.packageManager.queryIntentActivities(i, 0).isNotEmpty() } catch (e: Exception) { false }
+        return org.json.JSONObject().put("@tv", abre(Intent(Intent.ACTION_VIEW, android.media.tv.TvContract.Channels.CONTENT_URI)))
+            .put("@arquivos", abre(Intent(Intent.ACTION_VIEW).setDataAndType(android.net.Uri.parse("content://com.android.externalstorage.documents/root/primary"), "vnd.android.document/root")))
+    }
+
+    /** Navegadores desta TV: os que abrem qualquer site e os feitos para TV. "padrao" é o escolhido no Android. */
+    fun navegadores(ctx: Context): org.json.JSONArray {
+        val pm = ctx.packageManager; val o = org.json.JSONArray()
+        val site = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.example.com")).addCategory(Intent.CATEGORY_BROWSABLE)
+        val padrao = try { pm.resolveActivity(site, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName } catch (e: Exception) { null }
+        val l = try { pm.queryIntentActivities(site, android.content.pm.PackageManager.MATCH_ALL).map { it.activityInfo.packageName } } catch (e: Exception) { emptyList<String>() }
+        (l + listOf("com.amazon.cloud9", "com.phlox.tvwebbrowser")).distinct().filter { it != ctx.packageName && it != "android" && abreNav(ctx, it) != null }.forEach {
+            o.put(org.json.JSONObject().put("pkg", it).put("nome", try { pm.getApplicationLabel(pm.getApplicationInfo(it, 0)).toString() } catch (e: Exception) { it }).put("padrao", it == padrao)) }
+        return o
+    }
+    private fun abreNav(ctx: Context, p: String): Intent? = ctx.packageManager.let { it.getLeanbackLaunchIntentForPackage(p) ?: it.getLaunchIntentForPackage(p) }
+
+    /** Abre o navegador escolhido; sem escolha, o padrão do Android e depois o primeiro que houver. */
+    fun navegador(ctx: Context, pkg: String) {
+        val a = navegadores(ctx); val l = (0 until a.length()).map { a.getJSONObject(it) }.sortedByDescending { (if (it.getString("pkg") == pkg) 2 else 0) + (if (it.getBoolean("padrao")) 1 else 0) }
+        if (first(ctx, *l.mapNotNull { abreNav(ctx, it.getString("pkg")) }.toTypedArray())) return
+        fun ver(u: String) = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))
+        val ok = if (Musica.fire) first(ctx, ver("amzn://apps/android?p=com.amazon.cloud9")) else first(ctx, ver("market://details?id=com.phlox.tvwebbrowser"))
+        toast(ctx, if (ok) "Esta TV não tem navegador. Instale este pela loja" else "Esta TV não tem navegador. Instale um, como o TV Bro")
     }
 }

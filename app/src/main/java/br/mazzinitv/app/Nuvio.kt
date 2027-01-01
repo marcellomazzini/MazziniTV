@@ -40,10 +40,12 @@ object Nuvio {
     fun estado(c: Context): JSONObject {
         val p = pacote(c)
         val o = JSONObject().put("tem", p != null).put("pode", pode(c)).put("itens", JSONArray())
+            // O Nuvio só publica a lista em aparelhos que se apresentam como Android TV; algumas TV Box não fazem isso.
+            .put("tv", c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK))
         if (p == null || !pode(c)) return o
         // Primeiro o canal do app; se ele não existir, a fileira "Assistir a seguir" do Android.
         for (t in listOf("preview_program", "watch_next_program")) {
-            val l = try { le(c, t, p) } catch (e: Exception) { o.put("erro", e.javaClass.simpleName); emptyList<JSONObject>() }
+            val l = try { le(c, t, p) } catch (e: Exception) { android.util.Log.w("MazziniTV", "Nuvio: $t", e); o.put("erro", e.javaClass.simpleName); emptyList<JSONObject>() }
             if (l.isNotEmpty()) { o.remove("erro"); return o.put("itens", JSONArray(l)) }
         }
         return o

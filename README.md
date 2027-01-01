@@ -10,14 +10,14 @@ Tela inicial para Android TV, Google TV, TV Box e Fire TV (Android 6 ou mais nov
 3. Em **Ajustes > Abrir junto com a TV**, defina o Mazzini TV como launcher padrão. Na Fire TV, veja [Fire TV](#fire-tv).
 
 ## Painel no celular
-- **Apps:** até 12 favoritos na tela inicial (de fábrica: TV ao Vivo, Nuvio, YouTube, Netflix, Spotify e RetroArch) e a tela Todos os apps, com ícones e ordem.
+- **Apps:** até 12 favoritos na tela inicial, só os instalados na TV, com um + em cada vaga até seis (de fábrica: TV ao Vivo, Nuvio, YouTube, Netflix, Spotify e RetroArch) os ícones do topo (com um Navegador à escolha) e do rodapé, e a tela Todos os apps, com ícones e ordem.
 - **Música:** som ambiente do TuneIn ou do Spotify. Para quando você abre um app e volta com a tela inicial. Também dá para escolher na TV, em Ajustes.
 - **Streamings:** os favoritos, o Nuvio (se estiver instalado) e o plano de fundo: filmes e séries dos streamings do Brasil (TMDB), fotos e vídeos do celular, um vídeo do YouTube ou só uma cor. Aqui também ficam os 10 títulos em alta de cada streaming, que aparecem ao descer a tela inicial.
 - **Mais informações:** todo título tem sinopse, nota do IMDb, onde assistir, botões do Nuvio e do app de streaming (se estiverem na TV) e o trailer, ao apertar OK na capa.
 - **Direto na TV:** segure o OK em um app da tela inicial para mudar a ordem, trocar ou remover.
 - **Seu gosto:** o fundo mistura lançamentos dos últimos 30 dias com títulos para você: gêneros de que gosta (e os que nunca quer ver), parecidos com os favoritos e o que parou no Nuvio. “Não tenho interesse”, na TV, tira um título. Tudo fica só na TV.
-- **Notícias:** RSS de cinema, séries e streaming, com velocidade e cor da barra.
-- **Ajustes:** foto de perfil, nome, logotipo, cores, clima, ícones do topo e do rodapé, abrir junto com a TV e atualização.
+- **Notícias:** RSS de cinema, séries e streaming no topo, entre a data e o clima. Vêm desligadas; ligue nos Ajustes da TV ou no painel.
+- **Ajustes:** foto de perfil, nome, logotipo, cores, clima, abrir junto com a TV e atualização.
 
 O painel não tem senha: quem estiver no mesmo Wi-Fi pode mudar a tela inicial.
 

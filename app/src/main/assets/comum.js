@@ -12,6 +12,12 @@ var SEIS=[
   ['UniTV','unitv','@unitv',[],/^unitv/],
   ['Arquivos','arquivos','@arquivos',['com.google.android.documentsui','com.android.documentsui','com.droidlogic.FileBrower','com.softwinner.TvdFileManager','com.lonelycatgames.Xplore','com.alphainventor.filemanager','com.cxinventor.file.explorer'],/arquivos|^files$|filemanager|fileexplorer|filebrowser|explorador/],
   ['Google Drive','google-drive','com.google.android.apps.docs',['com.google.android.apps.docs'],/^(google)?drive$/]];
+/* O app de um favorito nesta TV: o próprio, o equivalente da marca ou nada. tem: as funções da TV que existem aqui. */
+function appAqui(p,apps,tem){
+  if(apps.some(function(a){return a.pkg===p}))return p;
+  var s=SEIS.filter(function(x){return x[2]===p||x[3].indexOf(p)>=0})[0],q=s?achaApp(s,apps):'';
+  if(p.charAt(0)!=='@')return q;
+  return q||['@tv','@arquivos'].indexOf(p)>=0&&(!tem||tem[p]!==false)||['@tv','@arquivos','@unitv'].indexOf(p)<0?p:''}
 function simples(s){s=String(s||'').toLowerCase();if(s.normalize)s=s.normalize('NFD');return s.replace(/[^a-z0-9]/g,'')}
 function achaApp(p,apps){var i,j;for(i=0;i<p[3].length;i++)for(j=0;j<apps.length;j++)if(apps[j].pkg===p[3][i])return p[3][i];for(j=0;j<apps.length;j++)if(p[4].test(simples(apps[j].name)))return apps[j].pkg;return ''}
 /* De fábrica são estes seis, em uma fileira. A segunda só aparece com mais de 6 apps ligados. */
@@ -30,18 +36,18 @@ function listaTodos(c,apps,tudo){
 }
 /* ---------- atalhos do menu Home ---------- */
 /* Funções da TV que um ícone pode abrir, além dos apps instalados. */
-var FUNCOES=[['@home','Home original da TV'],['@hdmi','Entradas HDMI'],['@tv','TV ao vivo'],['@arquivos','Arquivos'],['@loja','Loja de apps'],['@config','Configurações do Android'],['@todos','Todos os apps'],['@ajustes','Ajustes do Mazzini TV']];
-var IC={info:'<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M4.500 3h15A2.500 2.500 0 0122 5.500v13a2.500 2.500 0 01-2.500 2.500h-15A2.500 2.500 0 012 18.500v-13A2.500 2.500 0 014.500 3zM4 5v2h2V5zM4 9v2h2V9zM4 13v2h2v-2zM4 17v2h2v-2zM18 5v2h2V5zM18 9v2h2V9zM18 13v2h2v-2zM18 17v2h2v-2zM8 5v14h8V5z"/><path fill="currentColor" stroke="none" d="M12 7a1.200 1.200 0 110 2.400A1.200 1.200 0 0112 7zM11 10.800h2V17h-2z"/>',desf:'<path d="M8 5L4 9l4 4M4 9h10.500a5.500 5.500 0 010 11H9"/>',lixo:'<path d="M4.500 7h15M9 7V4.500h6V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/>',play:'<path fill="currentColor" stroke="none" d="M7 4.500v15l12.500-7.500z"/>',volta0:'<path d="M4 11l8-7 8 7M6.500 9.500V20h11V9.500M9.500 15h5M12.500 12.500L15 15l-2.500 2.500"/>',olho:'<path d="M3 12s3.300-6 9-6 9 6 9 6-3.300 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M4.500 4.500l15 15"/>',casa:'<path d="M4 11l8-7 8 7v8.500a1 1 0 01-1 1h-4.500v-6h-5v6H5a1 1 0 01-1-1z"/>',hdmi:'<path d="M3 8h18v5l-2.500 3h-13L3 13z"/><path d="M7 11.500h10"/>',pasta:'<path d="M3 6.500a1.500 1.500 0 011.500-1.500H9l2 2.500h8.500A1.500 1.500 0 0121 9v9a1.500 1.500 0 01-1.500 1.500h-15A1.500 1.500 0 013 18z"/>',
+var FUNCOES=[['@home','Home original da TV'],['@hdmi','Entradas HDMI'],['@tv','TV ao vivo'],['@arquivos','Arquivos'],['@web','Navegador'],['@loja','Loja de apps'],['@config','Configurações do Android'],['@todos','Todos os apps'],['@ajustes','Ajustes do Mazzini TV']];
+var IC={info:'<circle cx="12" cy="12" r="9.200" stroke-width="2"/><path stroke-width="2.600" d="M12 11.300v5.200M12 7.500h.01"/>',mais1:'<path d="M12 5v14M5 12h14"/>',jornal:'<path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M7.500 8.500h6M7.500 12h6M7.500 15.500h6"/>',desf:'<path d="M8 5L4 9l4 4M4 9h10.500a5.500 5.500 0 010 11H9"/>',lixo:'<path d="M4.500 7h15M9 7V4.500h6V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/>',play:'<path fill="currentColor" stroke="none" d="M7 4.500v15l12.500-7.500z"/>',volta0:'<path d="M4 11l8-7 8 7M6.500 9.500V20h11V9.500M9.500 15h5M12.500 12.500L15 15l-2.500 2.500"/>',olho:'<path d="M3 12s3.300-6 9-6 9 6 9 6-3.300 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/><path d="M4.500 4.500l15 15"/>',casa:'<path d="M4 11l8-7 8 7v8.500a1 1 0 01-1 1h-4.500v-6h-5v6H5a1 1 0 01-1-1z"/>',hdmi:'<path d="M3 8h18v5l-2.500 3h-13L3 13z"/><path d="M7 11.500h10"/>',pasta:'<path d="M3 6.500a1.500 1.500 0 011.500-1.500H9l2 2.500h8.500A1.500 1.500 0 0121 9v9a1.500 1.500 0 01-1.500 1.500h-15A1.500 1.500 0 013 18z"/>',
   enviar:'<path d="M12 21v-9M8.500 15L12 11.500l3.500 3.500M7 17a7 7 0 1110 0M4.500 19.500a10.500 10.500 0 1115 0"/>',engrenagem:'<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.800"/>',grade:'<rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><rect x="14" y="14" width="6" height="6" rx="1.500"/>',
   tv:'<rect x="2.500" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/>',som:'<path d="M11 5L6 9H3v6h3l5 4zM15 9a4.500 4.500 0 010 6M18 6a9 9 0 010 12"/>',mudo:'<path d="M11 5L6 9H3v6h3l5 4zM16 9.500l5 5M21 9.500l-5 5"/>',nota:'<path d="M9 18V5.500l10-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
   jogo:'<path d="M7 7h10a5 5 0 014.800 6.400l-.8 2.700a2.700 2.700 0 01-4.800.6L15 15H9l-1.200 1.700a2.700 2.700 0 01-4.800-.6l-.8-2.700A5 5 0 017 7zM7.500 9.500v3M6 11h3M15.500 11h.01M17.500 11h.01"/>',baixar:'<path d="M12 3.500v11M7.500 10.500L12 15l4.500-4.500M4.500 17v2a1.500 1.500 0 001.500 1.500h12a1.500 1.500 0 001.500-1.500v-2"/>',loja:'<path d="M5 8h14l1 12H4zM8.500 8a3.500 3.500 0 017 0"/>',nuvem:'<path d="M7 18.500a4.500 4.500 0 01-.4-9A6 6 0 0118 10.500a4 4 0 01-.5 8z"/>',globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',coracao:'<path d="M12 20C6.500 16 3.500 12.800 3.500 9.200A4.400 4.400 0 0112 7.600a4.400 4.400 0 018.500 1.600C20.500 12.800 17.500 16 12 20z"/>',troca:'<path d="M4 8h13M13.500 4.500L17 8l-3.500 3.500M20 16H7M10.500 12.500L7 16l3.500 3.500"/>',estrela:'<path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.9z"/>',
   cel:'<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',cfg:'<rect x="3" y="3.800" width="18" height="7.400" rx="3.700"/><circle cx="6.900" cy="7.500" r="1.700" fill="currentColor" stroke="none"/><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M6.600 12.700h10.800a4 4 0 010 8H6.600a4 4 0 010-8zM17.300 14.300a2.400 2.400 0 100 4.800 2.400 2.400 0 000-4.800z"/>',pessoa:'<circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0115 0"/>',wifi:'<path d="M2.500 9a14 14 0 0119 0M5.800 12.700a9 9 0 0112.400 0M9 16.300a4.500 4.500 0 016 0M12 19.800h.01"/>',cabo:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
   bt:'<path d="M7 7.500L16.500 16.500L12 21V3L16.500 7.500L7 16.500"/>',nova:'<path d="M20 12a8 8 0 11-2.300-5.700M20 3.500v4h-4"/>',volta:'<path d="M20 12H5M11 6l-6 6 6 6"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>'};
-var ICF={'@home':'casa','@hdmi':'hdmi','@tv':'tv','@arquivos':'pasta','@loja':'loja','@config':'engrenagem','@todos':'grade','@ajustes':'cfg'};
+var ICF={'@home':'casa','@hdmi':'hdmi','@tv':'tv','@arquivos':'pasta','@web':'globo','@loja':'loja','@config':'engrenagem','@todos':'grade','@ajustes':'cfg'};
 /* Os que podem ser escolhidos no painel. */
 var ICS=['casa','hdmi','pasta','enviar','baixar','engrenagem','grade','tv','nota','jogo','loja','nuvem','globo','estrela','cel','wifi','bt'];
 function svg(n,x){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||IC.estrela)+(x||'')+'</svg>'}
-function atalhosPadrao(){return [['@hdmi','HDMI','hdmi'],['@arquivos','Arquivos','pasta'],['org.localsend.localsend_app','AirDrop','enviar'],['com.esaba.downloader','Downloader','baixar'],['@loja','Loja de Apps','loja'],['@todos','Todos os Apps','grade']].map(function(a,i){return {id:i+1,pkg:a[0],nome:a[1],ic:a[2]}})}
+function atalhosPadrao(){return [['@hdmi','HDMI','hdmi'],['@arquivos','Arquivos','pasta'],['org.localsend.localsend_app','AirDrop','enviar'],['com.esaba.downloader','Downloader','baixar'],['@loja','Loja de Apps','loja'],['@web','Navegador','globo'],['@todos','Todos os Apps','grade']].map(function(a,i){return {id:i+1,pkg:a[0],nome:a[1],ic:a[2]}})}
 
 /* Rádios favoritas, com o link de compartilhar do TuneIn. */
 var RADIOS=[['Classic Pan','seUu3'],['Antena 1','seAGM'],['Alpha','seldb'],['Scalla','seIod'],['Nova Brasil','selgc'],['Rock 89','seFet'],['Kiss','sekHv'],['Jovem Pan','seO42'],['Metropolitana','sekUX'],['Mix','seFER'],['Disney','sfy8p'],['Energia 97','sepNn'],['Gazeta','sekVI'],['Nativa','seO65'],['Band','sez7X'],['Transcontinental','selXA'],['Tomorrowland','sfA9L']];
@@ -106,11 +112,13 @@ function galeria(c){return c.fundo.itens.filter(function(x){return !x.off&&x.url
 var CORES={destaque:'#d6d6da',texto:'#ffffff',fundo:'#000000'};
 function padrao(c){
   c=c||{};
-  ['nome','logo','logoO','logoM','cidade','foto'].forEach(function(k){if(typeof c[k]!=='string')c[k]=''});
+  ['nome','logo','logoO','logoM','cidade','foto','navegador'].forEach(function(k){if(typeof c[k]!=='string')c[k]=''});
   c.cores=Object.assign({},CORES,c.cores||{});for(var k in CORES)if(!corOk(c.cores[k]))c.cores[k]=CORES[k];
   if(c.ligar===undefined)c.ligar=true;if(c.casa===undefined)c.casa=true; /* Fire TV: abrir sozinho ao ligar */
-  var n=c.noticias=Object.assign({on:true,vel:1,cor:'escura',tema:true,pesadas:false,nao:'',fontes:[]},c.noticias||{});
-  if([1,2,3].indexOf(n.vel)<0)n.vel=1;if(n.cor!=='clara')n.cor='escura';
+  var n=c.noticias=Object.assign({on:false,vel:1,tema:true,pesadas:false,nao:'',fontes:[]},c.noticias||{});
+  /* Na 1.17, as notícias passaram a vir desligadas. Quem ligar depois continua com elas. */
+  if(!n.v){n.on=false;n.v=2}
+  if([1,2,3].indexOf(n.vel)<0)n.vel=1;delete n.cor;
   /* As prontas estão sempre na lista, ligadas ou não, com número fixo. */
   var suas=n.fontes.filter(function(f){return f.r==='outro'||f.r==='busca'});
   n.fontes=PRONTAS.map(function(p,i){var v=n.fontes.filter(function(f){return f.r===p[0]})[0];return {id:i+1,r:p[0],on:v?v.on!==false:LIGADAS.indexOf(p[0])>=0}}).concat(suas);
@@ -122,11 +130,19 @@ function padrao(c){
   /* Na 1.2 o menu Home mudou de lugar: os que vinham prontos na 1.1 saem uma vez. Dá para pôr de volta no painel. */
   if(!Array.isArray(c.atalhos))c.atalhos=atalhosPadrao();
   else if(!c.homeOk)c.atalhos=c.atalhos.filter(function(a){return ['@home','@loja','@config','@ajustes'].indexOf(a.pkg)<0});
+  /* Na 1.17 entrou o Navegador, antes de Todos os apps. Quem tirar depois continua sem ele. */
+  if(!c.webV){c.webV=1;if(c.atalhos.length<16&&!c.atalhos.some(function(a){return a.pkg==='@web'})){
+    var iw=c.atalhos.map(function(a){return a.pkg}).indexOf('@todos'),mi=Math.max.apply(null,c.atalhos.map(function(a){return +a.id||0}).concat(Date.now()));c.atalhos.splice(iw<0?c.atalhos.length:iw,0,{id:mi+1,pkg:'@web',nome:'Navegador',ic:'globo'})}}
   c.homeOk=true;c.nuvio=Object.assign({capa:'app',cont:true},c.nuvio||{});
   /* Na 1.16, o Continuar assistindo passou a vir ligado. Quem desligar depois continua desligado. */
   if(!c.nuvio.v){c.nuvio.cont=true;c.nuvio.v=2}
+  /* Quem ficou com 7 na soma dos apps de fábrica antigos com os novos volta aos seis. Com algum app escolhido pela pessoa, só sai o UniTV. */
+  if((c.appsV||0)<3){if(c.appsV&&Array.isArray(c.apps)&&c.apps.length===7){
+    var fab=['tv-ao-vivo','nuvio','youtube','netflix','spotify','retro-arch','unitv'];
+    if(c.apps.every(function(a){return fab.indexOf(a.ic)>=0}))delete c.apps;else if(c.apps.some(function(a){return a.ic==='unitv'}))c.apps=c.apps.filter(function(a){return a.ic!=='unitv'})}
+    if(c.appsV)c.appsV=3}
   /* Quem ainda tinha os cinco apps de fábrica antigos recebe os novos. */
-  if(!c.appsV){c.appsV=2;if(Array.isArray(c.apps)&&c.apps.map(function(a){return a.ic}).join()==='tv-ao-vivo,youtube,netflix,spotify,unitv')delete c.apps}if(c.nuvio.capa!=='nuvio')c.nuvio.capa='app';if(!Array.isArray(c.rodape))c.rodape=[];
+  if(!c.appsV){c.appsV=3;if(Array.isArray(c.apps)&&c.apps.map(function(a){return a.ic}).join()==='tv-ao-vivo,youtube,netflix,spotify,unitv')delete c.apps}if(c.nuvio.capa!=='nuvio')c.nuvio.capa='app';if(!Array.isArray(c.rodape))c.rodape=[];
   /* Barra do topo: o que aparece e os ícones de Home e Ajustes (vazio = o de fábrica). */
   c.barra=Object.assign({som:true,home:true,perfil:true,icHome:'',icAj:''},c.barra||{});
   if(c.hdmi!=='app')c.hdmi='tv';

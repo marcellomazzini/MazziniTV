@@ -80,10 +80,11 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/config" -> salva(session)
                 u == "/api/status" -> { Casa.acerta(ctx); json(JSONObject().put("visto", visto).put("rev", synchronized(this) { rev() }).put("fire", Musica.fire)
                     .put("sdk", android.os.Build.VERSION.SDK_INT).put("cobre", Musica.podeCobrir(ctx)).put("v", Atualiza.versao(ctx))
-                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).put("casaRoda", Casa.rodando).put("redir", if (Musica.fire) Casa.redirect(ctx) else 0).put("hdmi", Actions.hdmis(ctx)).toString()) }
+                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).put("casaRoda", Casa.rodando).put("redir", if (Musica.fire) Casa.redirect(ctx) else 0).put("hdmi", Actions.hdmis(ctx)).put("tem", Actions.tem(ctx)).toString()) }
                 u == "/api/noticias" -> { if (session.parms["denovo"] == "1") rss.denovo(); json(noticias().toString()) }
                 u == "/api/noticias/teste" -> json(testa().toString())
                 u == "/api/clima" -> json(clima.clima(cfg().optString("cidade")).toString())
+                u == "/api/navegadores" -> json(Actions.navegadores(ctx).toString())
                 u == "/api/nuvio" -> json(Nuvio.estado(ctx).toString())
                 u == "/api/espaco" -> json(JSONObject().put("livre", media.usableSpace).toString())
                 u == "/api/filmes" -> {

@@ -83,10 +83,17 @@ class MainActivity : Activity() {
     }
 
     /** Pergunta na TV se pode ler a lista "Continuar assistindo" do Nuvio. */
-    fun pedeNuvio() = runOnUiThread { if (!Nuvio.pode(this)) try { requestPermissions(arrayOf(Nuvio.PERMISSAO), 78) } catch (e: Exception) { } }
+    private var pediuEm = 0L
+    fun pedeNuvio() = runOnUiThread { if (!Nuvio.pode(this)) try { pediuEm = android.os.SystemClock.elapsedRealtime(); requestPermissions(arrayOf(Nuvio.PERMISSAO), 78) } catch (e: Exception) { } }
     override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(c, p, r)
-        if (c == 78) js("if(window.leNuvio)leNuvio()")
+        if (c != 78) return
+        js("if(window.leNuvio)leNuvio()")
+        // Recusada na hora, sem a pergunta aparecer: o Android não pergunta mais, e só dá para liberar nas permissões do app.
+        if (r.isNotEmpty() && r[0] != android.content.pm.PackageManager.PERMISSION_GRANTED && android.os.SystemClock.elapsedRealtime() - pediuEm < 700) {
+            Actions.toast(this, "Abra Permissões e libere as listas de TV para o Mazzini TV")
+            try { startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName"))) } catch (e: Exception) { }
+        }
     }
     private fun vai(i: android.content.Intent?) = runOnUiThread {
         if (i == null) Actions.toast(this, "O Nuvio não está instalado nesta TV")
@@ -190,6 +197,15 @@ class MainActivity : Activity() {
                 try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 catch (e: Exception) { Actions.toast(this@MainActivity, "Instale o YouTube para ver este trailer") } }
         }
+        /** Sem trailer no TMDB: a busca por ele no YouTube. Primeiro o app da TV, depois o que houver. */
+        @JavascriptInterface fun youtubeBusca(q: String) = runOnUiThread {
+            val u = android.net.Uri.parse("https://www.youtube.com/results?search_query=" + android.net.Uri.encode(q.take(150)))
+            val apps = listOf("com.google.android.youtube.tv", "com.amazon.firetv.youtube", "com.google.android.youtube")
+            val l = apps.map { android.content.Intent(android.content.Intent.ACTION_VIEW, u).setPackage(it) } +
+                apps.map { android.content.Intent(android.content.Intent.ACTION_SEARCH).setPackage(it).putExtra("query", q.take(150)) } + android.content.Intent(android.content.Intent.ACTION_VIEW, u)
+            val foi = l.any { try { startActivity(it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e: Exception) { false } }
+            if (foi) Casa.regra.abriuApp() else Actions.toast(this@MainActivity, "Instale o YouTube para ver o trailer")
+        }
         @JavascriptInterface fun nuvioContinua(link: String) = vai(Nuvio.continua(this@MainActivity, link))
 
         @JavascriptInterface fun ip(): String = try {
@@ -229,6 +245,9 @@ class MainActivity : Activity() {
         @JavascriptInterface fun casa() = runOnUiThread { Actions.casaDaTv(this@MainActivity) }
         @JavascriptInterface fun hdmis(): String = Actions.hdmis(this@MainActivity).toString()
         @JavascriptInterface fun hdmi(id: String, modo: String) = runOnUiThread { Casa.regra.abriuApp(); Actions.hdmi(this@MainActivity, id, modo) }
+        @JavascriptInterface fun tem(): String = Actions.tem(this@MainActivity).toString()
+        @JavascriptInterface fun navegadores(): String = Actions.navegadores(this@MainActivity).toString()
+        @JavascriptInterface fun navegador(pkg: String) = runOnUiThread { Casa.regra.abriuApp(); Actions.navegador(this@MainActivity, pkg) }
         @JavascriptInterface fun loja() = runOnUiThread { Casa.regra.abriuApp(); Actions.loja(this@MainActivity) }
         @JavascriptInterface fun wifi() = runOnUiThread { Actions.wifi(this@MainActivity) }
         @JavascriptInterface fun android() = runOnUiThread { Actions.android(this@MainActivity) }
