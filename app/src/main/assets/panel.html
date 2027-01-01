@@ -47,7 +47,7 @@ input[type=color]{width:56px;height:44px;flex:none;padding:4px;border:1px solid 
 #cab{position:sticky;top:0;z-index:5;color:#fff;padding:12px 16px}
 #tv{position:relative;overflow:hidden;border:3px solid #6e6e73;border-radius:8px;background:#000;width:300px;height:169px;margin:10px auto 0}
 #tv iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
-.sh{font-family:Bricolage,Inter,sans-serif;font-weight:800;font-size:21px;line-height:1.2;margin:24px 4px 12px}.aba{display:none}.aba.on{display:block}.aba>.hh{font-size:28px;line-height:1.15;margin:2px 4px 14px}
+.sh{font-family:Bricolage,Inter,sans-serif;font-weight:800;font-size:21px;line-height:1.2;margin:24px 4px 12px}.gn{display:flex;align-items:center;justify-content:center;gap:8px}.gn svg{width:20px;height:20px;flex:none}.gn.sim{background:#111113;color:#fff;border-color:#111113}.gn.sim svg{fill:#ff375f;stroke:#ff375f}.gn.nao{color:#b3261e;border-color:#b3261e;background:#fdecea}.gn.nao span{text-decoration:line-through}.aba{display:none}.aba.on{display:block}.aba>.hh{font-size:28px;line-height:1.15;margin:2px 4px 14px}
 .top{display:flex;align-items:center;justify-content:space-between}.top h2{flex:1;min-width:0;padding-right:12px}.top .b{width:110px;flex:none}
 h2 .d{display:block;font-weight:500;margin-top:2px}
 .pl svg{width:26px;height:26px;display:block;margin:0 auto}.er{font-size:14px;color:#b3261e;font-weight:600}.er:empty{display:none}
@@ -118,7 +118,21 @@ const url=(u,t)=>'<a class="ext" href="'+u+'" target="_blank" rel="noopener">'+t
 const LK='inputmode="url" autocapitalize="off" autocorrect="off"';
 /* ---------- 1. filmes e séries ---------- */
 let FI=null,SV=null,trocaK=false,kE='';
-function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens),n=l.filter(x=>x.serie).length,f=l.length-n;return l.length?[f?f+(f===1?' filme':' filmes'):'',n?n+(n===1?' série':' séries'):''].filter(Boolean).join(' e ')+' que chegaram nos últimos 30 dias':'Nada novo com estas escolhas'}
+function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens).filter(x=>!ehFora(C,x)),n=l.filter(x=>/^Lançamento/.test(x.m)).length,v=l.length-n;return l.length?[n?n+(n===1?' lançamento':' lançamentos')+' dos últimos 30 dias':'',v?v+' para você':''].filter(Boolean).join(' e '):'Nada com estas escolhas'}
+/* ---------- seu gosto ---------- */
+let foT=false;
+function gostoH(){
+  const g=C.gosto,fo=foT?g.fora:g.fora.slice(0,5);
+  let h='<div class="c">'+tit('Seu gosto','Lançamentos, títulos para você ou metade de cada')+seg(3,[['novos','Novos'],['meio','Metade'],['voce','Para você']],g.mix,'g.mix')+
+    (g.mix!=='novos'&&!g.sim.length&&!C.favoritos.length?'<div class="d">Para aparecer a parte “para você”, marque gêneros abaixo ou favorite alguns títulos na TV.</div>':'')+
+    '<div class="d"><b>Gêneros.</b> Toque uma vez para “gosto”, duas para “nunca mostrar” e três para tirar.</div><div class="g g2">'+
+    GENS.map(x=>{const s=g.sim.includes(x[0]),n=g.nao.includes(x[0]);return bt((s?svg('coracao'):n?X:'')+'<span>'+x[1]+'</span>','g.gen:'+x[0],'gn'+(s?' sim':n?' nao':''),'aria-label="'+x[1]+(s?', gosto':n?', nunca mostrar':', tanto faz')+'"')}).join('')+'</div>'+
+    (g.nao.includes('terror')?'<div class="d">O TMDB não marca terror em séries. Nelas, use “Não tenho interesse” na TV.</div>':'');
+  if(nuvioDe(APPS)&&g.mix!=='novos')h+=ck(g.nuvio,'g.nuvio','Usar o que parei no Nuvio','Vira fundo e serve de base para sugestões')+
+    (g.nuvio&&NU&&!NU.pode?'<div class="av">Falta permitir na TV. A pergunta fala em ler as listas de TV: é por elas que o Nuvio mostra onde você parou.</div>'+bt('Permitir na TV','nu.pede','p'):'');
+  h+='<div class="d"><b>Sem interesse.</b> '+(g.fora.length?'Não aparecem mais no fundo, e os parecidos aparecem menos.':'Na TV, use o ícone do olho riscado, ao lado de Favoritos, para tirar um título do fundo.')+'</div>'+
+    fo.map((x,i)=>'<div class="e"><div class="li"><b style="flex:1;min-width:0">'+esc(x.t)+'</b>'+bt('Mostrar','g.volta:'+i,'',' style="width:auto;flex:none;padding:0 16px" aria-label="Voltar a mostrar '+esc(x.t)+'"')+'</div></div>').join('')+(g.fora.length>5?bt(foT?'Mostrar menos':'Mostrar todos ('+g.fora.length+')','g.todos'):'');
+  return h+'</div>'}
 const gradeSv=(l,a)=>'<div class="g g2">'+SV.filter(x=>x.tem).map(x=>{const on=l.includes(x.id);return bt(esc(x.nome),a+':'+x.id,on?'on':'','aria-pressed="'+on+'"')}).join('')+'</div>';
 /* O Top 10 de verdade vem de outro serviço, com uma chave grátis da pessoa. */
 let trocaO=false,oE='';
@@ -129,13 +143,14 @@ function ofi(){
   if(!on||trocaO)h+='<label>Chave da Streaming Availability API<input class="f" id="ok" type="password" autocomplete="off" autocapitalize="off" placeholder="Cole aqui"></label><div class="er" role="alert">'+esc(oE)+'</div>'+bt('Salvar na TV','f.ofi','p')+'<div class="d">Crie a conta grátis em '+url('https://developers.movieofthenight.com','developers.movieofthenight.com')+' e copie a chave (API key). São 1.000 consultas por mês, o bastante para duas TVs com a mesma chave. Ela fica só nesta TV.</div>';
   else h+=bt('Trocar a chave','f.trocaO');
   return h+'</div>'}
-let NU=null;async function leNu(){if(!nuvioDe(APPS)||!C.nuvio.cont)return;try{NU=await pj('/api/nuvio')}catch(e){return}semDigitar(pag1)}
+let NU=null;async function leNu(){if(!nuvioDe(APPS)||!C.nuvio.cont&&!(C.gosto.nuvio&&C.gosto.mix!=='novos'))return;try{NU=await pj('/api/nuvio')}catch(e){return}semDigitar(pag1)}
 function pag1(){
   const f=C.filmes,no=C.fundo.modo==='tmdb';let h='';
   if(no||FI&&(!FI.tem||trocaK)){h+='<div class="c">'+(no?tit('Filmes e séries','<span id="fq">'+esc(fiTx())+'</span>'):tit('Chave do TMDB','Para o Top 10 e os filmes do fundo'));
   if(FI&&(!FI.tem||trocaK))h+='<label>Token de Leitura da API do TMDB<input class="f" id="tk" type="password" autocomplete="off" autocapitalize="off" placeholder="Cole aqui"></label><div class="er" role="alert">'+esc(kE)+'</div>'+bt('Salvar na TV','f.chave','p')+'<div class="d">Fica só nesta TV. Você encontra em '+url('https://www.themoviedb.org/settings/api','themoviedb.org, Configurações, API')+'.</div>';
   if(no&&FI&&FI.tem)h+=ck(f.filmes,'f.op:filmes','Filmes','')+ck(f.series,'f.op:series','Séries','');
   h+='</div>'}
+  if(no&&FI&&FI.tem)h+=gostoH();
   if(no&&FI&&FI.tem)h+='<div class="c">'+tit('Streamings do fundo','Sem marcar nenhum, valem todos')+(SV?gradeSv(f.servicos,'f.sv'):'<div class="d">Consultando…</div>')+(trocaK?'':bt('Trocar a chave do TMDB','f.troca'))+'</div>';
   if(FI&&FI.tem){const t=C.top;h+='<div class="c">'+topo('Top 10 de cada streaming',t.on?'Aparece ao descer a tela inicial':'Desligado',t.on,'p.on')+(t.on?'<div class="g g2">'+bt('Filmes','p.op:filmes',t.filmes?'on':'','aria-pressed="'+t.filmes+'"')+bt('Séries','p.op:series',t.series?'on':'','aria-pressed="'+t.series+'"')+'</div>'+
     (SV?'<div class="d">Streamings. Sem marcar nenhum, aparecem todos.</div>'+gradeSv(t.servicos,'p.sv'):'')+
@@ -381,6 +396,9 @@ const AC={
   'a.bib':i=>{bib=bib==='a'+i?'':'a'+i;pagA();return NS},'a.off':i=>{C.apps[i].off=!C.apps[i].off;return pagA},'a.sobe':i=>{troca(C.apps,+i,-1);return pagA},'a.desce':i=>{troca(C.apps,+i,1);return pagA},'a.tira':i=>{C.apps.splice(+i,1);return pagA},
   'a.ic':v=>{const k=v.indexOf('.');C.apps[+v.slice(0,k)].ic=v.slice(k+1);return pagA},'a.env':i=>{const a=C.apps[i];imagem(800,'image/png','app',u=>{a.img=u;a.ic='enviado'});return NS},
   'a.add':()=>{C.apps.push({id:novoId(),pkg:'',nome:'',ic:'original'});return pagA},'a.seis':()=>{C.apps=appsPadrao(APPS).map(a=>Object.assign(a,{id:novoId()}));bib='';return pagA},
+  'g.mix':v=>{C.gosto.mix=v;leFil(800);leNu();return pag1},
+  'g.gen':k=>{const g=C.gosto,s=g.sim.indexOf(k),n=g.nao.indexOf(k);if(s>=0){g.sim.splice(s,1);g.nao.push(k)}else if(n>=0)g.nao.splice(n,1);else g.sim.push(k);leFil(2500);return pag1},
+  'g.nuvio':()=>{C.gosto.nuvio=!C.gosto.nuvio;leFil(800);leNu();return pag1},'g.volta':i=>{C.gosto.fora.splice(+i,1);leFil(800);return pag1},'g.todos':()=>{foT=!foT;pag1();return NS},
   'nu.capa':v=>{C.nuvio.capa=v;return pag1},'nu.cont':()=>{C.nuvio.cont=!C.nuvio.cont;NU=null;setTimeout(async()=>{await leNu();if(C.nuvio.cont&&NU&&!NU.pode)AC['nu.pede']()},600);return pag1},
   'nu.pede':()=>{envia('/api/tv',{faz:'nuvio'}).catch(()=>{});aviso('Responda na TV com o controle.');[4000,9000,16000].forEach(t=>setTimeout(leNu,t));return NS},
   'b.trans':v=>{C.fundo.trans=v;return pag4},'v.tira':i=>{C.favoritos.splice(+i,1);return pagFv},'v.todos':()=>{fvT=!fvT;pagFv();return NS},

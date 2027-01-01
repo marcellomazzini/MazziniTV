@@ -51,7 +51,7 @@ button:focus{outline:0}
 #meio.tr{opacity:0}
 #nt{margin:0;max-width:1150px;line-height:1.05;letter-spacing:-.022em;overflow-wrap:break-word;text-shadow:0 2px 16px rgba(0,0,0,.35)}
 #nl{display:flex;align-items:center;margin-top:22px;font-size:30px;font-weight:600;min-height:60px}
-#nb{display:none;margin-top:22px}.lr svg{width:36px;height:36px;margin-right:12px}.fv.on svg,.lr.on svg{fill:#ff375f;stroke:#ff375f}
+#nb{display:none;margin-top:22px}#nao{padding:0 20px}#nao svg{margin:0}#nao span{display:none;margin-left:12px}#nao:focus span,#nao.des span{display:inline}#nf .mt{margin-left:20px;padding-left:20px;border-left:2px solid rgba(255,255,255,.4);font-weight:500;color:#e2e2e6;max-width:900px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lr svg{width:36px;height:36px;margin-right:12px}.fv.on svg,.lr.on svg{fill:#ff375f;stroke:#ff375f}
 #nl img{height:60px;width:60px;border-radius:14px;margin-right:14px;display:block}#nf{display:flex;align-items:center;margin-right:32px}
 .lr{display:flex;align-items:center;margin-right:18px;height:76px;padding:0 32px;border-radius:24px;font-size:28px;font-weight:700;white-space:nowrap}
 .lr:focus,.com .lr:focus{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 5px #000,0 0 0 10px #fff}
@@ -151,7 +151,7 @@ body:not(.com) .pl,body:not(.com) .fila,body:not(.com) .lm,body:not(.com) #rod,b
   <div id="home" class="cheio">
     <div id="fundo" class="cheio"><div id="fot" class="cheio" style="overflow:hidden"><div id="f0" class="ft"></div><div id="f1" class="ft"></div></div><div id="yt"></div></div><div id="veu" class="cheio"></div><div id="veu2" class="cheio"></div>
     <div id="pag"><div id="topo"><div id="marca" class="t"></div><div id="rel"><b id="hh"></b><span id="dd"></span></div><div id="cl"></div><div id="pill" class="pl"></div></div>
-    <div id="meio"><h1 class="t" id="nt"></h1><div id="nl"><div id="nf"></div></div><div id="nb"><button id="nuv" class="lr" style="display:none"></button><button id="ler" class="lr"></button><button id="fav" class="lr"></button></div></div>
+    <div id="meio"><h1 class="t" id="nt"></h1><div id="nl"><div id="nf"></div></div><div id="nb"><button id="nuv" class="lr" style="display:none"></button><button id="ler" class="lr"></button><button id="fav" class="lr"></button><button id="nao" class="lr" aria-label="Não tenho interesse"></button></div></div>
     <div id="baixo"><div id="dock"></div><div id="rodi" class="pl"></div><div id="mais"><svg viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 9L25 5"/></svg></div></div>
     <div id="tops"><div id="tc"></div><div id="tf"></div><div id="tt"></div></div></div>
     <div id="rod"><div id="rl">Notícias</div><div id="rb"></div></div>
@@ -353,7 +353,7 @@ function desenhaFav(){
 /* O filme do fundo, no formato dos favoritos. */
 function doFundo(x){var a=appDe(x),o=x.onde.filter(function(z){return a&&appDo(z.nome,APPS)===a})[0]||x.onde[0];return {id:x.n,tipo:x.serie?'tv':'movie',t:x.t,img:x.capa||x.img,l:x.l,nome:o?o.nome:''}}
 function botaoFav(){if(!atual||!atual.filme)return;var on=ehFav(doFundo(atual));$('fav').className='lr'+(on?' on':'');var h=svg('coracao')+(on?'Nos favoritos':'Favoritos');if($('fav')._h!==h){$('fav')._h=h;$('fav').innerHTML=h}
-  var n=nuvioDe(APPS)?'Nuvio':'';$('nuv').style.display=n?'':'none';if($('nuv')._h!==n){$('nuv')._h=n;$('nuv').innerHTML=n}
+  var n=nuvioDe(APPS)?atual.cont?'Continuar no Nuvio':'Nuvio':'';botaoNao();$('nuv').style.display=n?'':'none';if($('nuv')._h!==n){$('nuv')._h=n;$('nuv').innerHTML=n}
   /* Com o Nuvio, a ordem é Nuvio, o streaming do filme (só o nome) e Favoritos. */
   var ap=appDe(atual);$('ler').textContent=ap?(n?'':'Abrir ')+ap.name:'Ver detalhes'}
 /* okT: quando o OK desceu. Enquanto ele não sobe, o que chegar é repetição da tecla presa, mesmo que o aparelho não avise. */
@@ -363,12 +363,26 @@ function segura(a){solta();segN=a;a.classList.add('seg');segT=setTimeout(functio
 function favorita(o){
   if(PREVIA)return;var tira=ehFav(o),f=document.activeElement,nosFav=$('tf').contains(f),k=nosFav?filhos(f.parentNode.parentNode).indexOf(f.parentNode):0;
   var faz=function(c){c.favoritos=c.favoritos.filter(function(x){return x.tipo!==o.tipo||x.id!==o.id});if(!tira)c.favoritos.unshift(o);c.favoritos=c.favoritos.slice(0,60)};
-  faz(C);desenhaFav();
+  faz(C);desenhaFav();gostoNovo();
   /* Tirou pela própria fileira: o foco vai para o vizinho. */
   if(nosFav){var r=todosDe('#tf .ps');foca(r[Math.min(k,r.length-1)]||document.querySelector('#tt .ps')||document.querySelector('#dock .tile'))}else rolaPag();
   mudaCfg(faz);
 }
-$('nuv').onclick=function(){if(atual&&atual.filme)noNuvio(doFundo(atual))};
+/* ---------- não tenho interesse ---------- */
+/* Logo depois de tirar, o mesmo botão desfaz, por alguns segundos. */
+var DESF=null,tDes=0,tGo=0;
+function botaoNao(){var b=$('nao'),d=!!DESF,h=(d?'':svg('olho'))+'<span>'+(d?'Desfazer':'Não tenho interesse')+'</span>';b.style.display=!d&&ehFav(doFundo(atual))?'none':'';b.className='lr'+(d?' des':'');if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label',d?'Desfazer':'Não tenho interesse')}}
+/* O gosto mudou pela TV: a lista nova vem depois, quando a pessoa parar de mexer. */
+function gostoNovo(){clearTimeout(tGo);tGo=setTimeout(function(){calmo(leFilmes)},30000)}
+$('nao').onclick=function(){
+  if(PREVIA||!atual||!atual.filme)return;clearTimeout(tDes);
+  if(DESF){var d=DESF;DESF=null;var volta1=function(c){c.gosto.fora=c.gosto.fora.filter(function(o){return o.id!==d.o.id||o.tipo!==d.o.tipo})};volta1(C);L=doFundoL();pos=-1;L.forEach(function(x,i){if(x.id===d.x.id)pos=i});if(pos>=0)poe(L[pos]);else passa(1);mudaCfg(volta1);gostoNovo();return}
+  var x=atual,o={id:x.n,tipo:x.serie?'tv':'movie',t:x.t,g:x.g},tira=function(c){c.gosto.fora=[o].concat(c.gosto.fora.filter(function(z){return z.id!==o.id||z.tipo!==o.tipo})).slice(0,200)};
+  tira(C);DESF={x:x,o:o};tDes=setTimeout(function(){DESF=null;if(atual&&atual.filme)botaoNao()},8000);
+  L=doFundoL();pos=Math.min(pos,L.length)-1;if(L.length)passa(1);else{DESF=null;limpaFundo();volta('')}
+  mudaCfg(tira);gostoNovo();
+};
+$('nuv').onclick=function(){if(!atual||!atual.filme)return;if(atual.cont&&A&&A.nuvioContinua)A.nuvioContinua(atual.cont);else noNuvio(doFundo(atual))};
 $('fav').onclick=function(){if(atual&&atual.filme)favorita(doFundo(atual))};
 /* Os pôsteres só carregam quando a fileira chega perto, para pesar pouco. */
 function carregaPosters(f){if(f._ok)return;f._ok=1;[].slice.call(f.querySelectorAll('img[data-u]')).forEach(function(i){i.src=i.getAttribute('data-u')})}
@@ -399,7 +413,7 @@ window.leFilmes=leFilmes;
 /* Refaz a lista sem interromper o que está na tela, se ele continuar nela. */
 function montaFundo(){
   var m=C.fundo.modo;if(m!=='youtube')paraYt();
-  L=m==='tmdb'?listaFilmes(FIL,RUIM):m==='galeria'?galeria(C):[];
+  L=m==='tmdb'?doFundoL():m==='galeria'?galeria(C):[];
   if(m==='youtube'){limpaFundo();youtube(ytId(C.fundo.yt));return}
   var i=-1;if(atual)L.forEach(function(x,k){if(x.id===atual.id&&(x.img||x.url)===(atual.img||atual.url))i=k});
   if(i>=0){pos=i;if(atual.t!=='video')agenda();return}
@@ -418,9 +432,10 @@ function poe(x){
   function fim(ok){if(v!==vezN)return;clearTimeout(t);i.onload=i.onerror=null;if(ok){pinta(x,u);return}falhou(x)}
   i.onload=function(){fim(true)};i.onerror=function(){fim(false)};i.src=u;
 }
-function falhou(x){if(x.filme){RUIM[x.img]=1;L=listaFilmes(FIL,RUIM);pos--}else x.ruim=(x.ruim||0)+1;
+function falhou(x){if(x.filme){RUIM[x.img]=1;L=doFundoL();pos--}else x.ruim=(x.ruim||0)+1;
   /* Tudo com problema (sem internet, por exemplo): espera em vez de ficar tentando sem parar. */
   if(!L.length){limpaFundo();RUIM={};tN=setTimeout(montaRede,60000);return}clearTimeout(tN);tN=setTimeout(function(){passa(1)},x.ruim>1?10000:300)}
+function doFundoL(){return listaFilmes(FIL,RUIM).filter(function(x){return !ehFora(C,x)})}
 function montaRede(){leFilmes()}
 function foto(u){
   if($('fot')._fx)$('fot')._fx();
@@ -490,7 +505,8 @@ function sumeLer(){var f=$('nb').contains(document.activeElement);$('nb').style.
 function titulo(t){var e=$('nt'),s,max=$('meio').offsetHeight-190;e.textContent=t;for(s=88;s>38;s-=5){e.style.fontSize=s+'px';if(e.offsetHeight<=Math.min(max,s*1.05*2+4))break}}
 function linhaFilme(x){
   var n=x.onde.map(function(o){return o.nome}),u=n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0]||'';
-  return x.onde.map(function(o){return '<img alt="" src="'+esc(o.logo)+'" onerror="this.style.display=\'none\'">'}).join('')+'<span>'+esc((x.serie?'Série: ':'Filme: ')+u)+'</span>';
+  var mt=x.m?'<span class="'+(x.onde.length?'mt':'')+'">'+esc(x.m)+'</span>':'';if(!x.onde.length)return mt;
+  return x.onde.map(function(o){return '<img alt="" src="'+esc(o.logo)+'" onerror="this.style.display=\'none\'">'}).join('')+'<span>'+esc((x.serie?'Série: ':'Filme: ')+u)+'</span>'+mt;
 }
 /* O app do primeiro streaming que estiver instalado nesta TV. */
 function appDe(x){for(var i=0;x&&x.filme&&i<x.onde.length;i++){var a=appDo(x.onde[i].nome,APPS);if(a)return a}return null}
@@ -700,7 +716,7 @@ function aplica(t){
   if(!p&&a.fundo.trans!==C.fundo.trans)mostraTrans();
   if(mudou('nuvio'))leNuvio();
   if(mudou('top')){clearTimeout(tT);tT=setTimeout(leTops,PREVIA?1200:300)}
-  if(!p&&mudou('filmes')){clearTimeout(tF);tF=setTimeout(leFilmes,PREVIA?1000:50)}
+  if(!p&&(mudou('filmes')||mudou('gosto'))){clearTimeout(tF);tF=setTimeout(leFilmes,PREVIA?1000:50)}
   if(mudou('noticias')){lugares();if(p||a.noticias.on!==C.noticias.on||JSON.stringify(a.noticias.fontes)!==JSON.stringify(C.noticias.fontes)){clearTimeout(tL);tL=setTimeout(leNot,PREVIA?1000:50)}else montaNot()}
   if(tela==='menu')desenhaMenu();
 }

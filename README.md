@@ -13,6 +13,7 @@ Tela inicial para Android TV, Google TV, TV Box e Fire TV (Android 6 ou mais nov
 - **Apps:** até 12 favoritos na tela inicial (de fábrica: TV ao Vivo, YouTube, Netflix, Spotify e UniTV) e a tela Todos os apps, com ícones e ordem.
 - **Música:** som ambiente do TuneIn ou do Spotify. Para quando você abre um app e volta com a tela inicial. Também dá para escolher na TV, em Ajustes.
 - **Streamings:** os favoritos, o Nuvio (se estiver instalado) e o plano de fundo: filmes e séries dos streamings do Brasil (TMDB), fotos e vídeos do celular, um vídeo do YouTube ou só uma cor. Aqui também ficam os 10 títulos em alta de cada streaming, que aparecem ao descer a tela inicial.
+- **Seu gosto:** o fundo mistura lançamentos dos últimos 30 dias com títulos para você: gêneros de que gosta (e os que nunca quer ver), parecidos com os favoritos e o que parou no Nuvio. “Não tenho interesse”, na TV, tira um título. Tudo fica só na TV.
 - **Notícias:** RSS de cinema, séries e streaming, com velocidade e cor da barra.
 - **Ajustes:** foto de perfil, nome, logotipo, cores, clima, ícones do topo e do rodapé, abrir junto com a TV e atualização.
 

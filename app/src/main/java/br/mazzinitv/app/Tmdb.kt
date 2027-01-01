@@ -181,34 +181,102 @@ class Tmdb(ctx: Context) {
         }
     }
 
-    @Synchronized fun lista(f: JSONObject): JSONObject {
+    /** O plano de fundo: lançamentos dos últimos 30 dias e títulos do gosto da pessoa, na mistura escolhida no painel. */
+    @Synchronized fun lista(f: JSONObject, gosto: Gosto = Gosto(JSONObject(), JSONArray(), emptyList())): JSONObject {
         if (!tem()) return JSONObject().put("tem", false).put("itens", JSONArray())
-        val filmes = f.optBoolean("filmes", true); val series = f.optBoolean("series", true)
+        val tipos = listOf("filmes" to "movie", "series" to "tv").filter { f.optBoolean(it.first, true) }.map { it.second }
         val ids = escolhidos(f)
         val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora))
-        val marca = "4|${oficial.tem()}|$filmes|$series|$ids"
+        val base = "5|${oficial.tem()}|$tipos|$ids"; val marca = "$base|${gosto.marca}"
         val cache = try { JSONObject(cacheArq.readText()) } catch (e: Exception) { JSONObject() }
         val serve = cache.optString("marca") == marca
         if (serve && (agora < cache.optLong("ate") && cache.optString("dia") == hoje || agora < espera)) return cache
         try {
-            val itens = ArrayList<List<JSONObject>>()
             val quais = quais(ids)
-            for (t in listOf("movie", "tv")) if (if (t == "tv") series else filmes) {
-                val l = chegaram(t, quais) + noStreaming(t, novosTmdb(t, quais.filter { !oficial.cobre(it.s.id) }, 30), quais)
-                itens.add(l.distinctBy { it.getInt("id") }.sortedByDescending { it.optDouble("p", 0.0) }.take(20))
-            }
-            // Só se não houver nada em 30 dias, para a tela não ficar vazia.
-            if (itens.all { it.isEmpty() }) for (t in listOf("movie", "tv")) if (if (t == "tv") series else filmes) itens.add(noStreaming(t, novosTmdb(t, quais, 90), quais))
+            gosto.longe = gosto.fora.take(8).flatMap { x -> parecidos(x.optString("tipo"), x.optInt("id")).map { x.optString("tipo") + it.getInt("id") } }.toSet()
+            val voce = if (gosto.mistura == "novos") emptyList() else paraVoce(tipos, quais, gosto)
             // Um filme, uma série, e assim por diante.
-            val out = JSONArray()
-            for (i in 0 until (itens.maxOfOrNull { it.size } ?: 0)) for (l in itens) if (i < l.size) out.put(l[i])
-            val o = JSONObject().put("tem", true).put("marca", marca).put("dia", hoje).put("ate", agora + 6 * 3600_000L).put("itens", out)
+            fun novos(dias: Int) = alterna(tipos.map { t ->
+                val l = (if (dias == 30) chegaram(t, quais) else emptyList()) +
+                    noStreaming(t, novosTmdb(t, quais.filter { dias != 30 || !oficial.cobre(it.s.id) }, dias).filter { gosto.aceita(t, it) }.sortedByDescending { gosto.nota(t, it) }.take(24), quais)
+                l.filter { gosto.aceita(t, it) }.distinctBy { it.getInt("id") }.sortedByDescending { gosto.nota(t, it) }.take(20)
+                    .onEach { x -> x.put("m", "Lançamento" + (gosto.querido(t, x)?.let { " em " + it.nome } ?: "")) }
+            })
+            // Os lançamentos ficam de fora só se a pessoa quis só o gosto dela e há o que mostrar.
+            var l = if (gosto.mistura == "voce" && voce.isNotEmpty()) emptyList() else novos(30)
+            if (l.isEmpty() && voce.isEmpty()) l = novos(90)
+            val jaTem = voce.map { Gosto.chave(it) }.toSet(); l = l.filter { Gosto.chave(it) !in jaTem }
+            if (voce.size >= 8) l = l.take(voce.size)
+            val out = JSONArray(); alterna(listOf(voce, l)).forEach { out.put(it) }
+            val o = JSONObject().put("tem", true).put("base", base).put("marca", marca).put("dia", hoje).put("ate", agora + 6 * 3600_000L).put("itens", out)
             cacheArq.writeText(o.toString())
             return o
         } catch (e: Throwable) {
             espera = agora + 5 * 60_000L
-            return if (serve) cache else JSONObject().put("tem", true).put("itens", JSONArray()).put("erro", motivo(e))
+            // Mudou só o gosto e a internet falhou: vale a última lista.
+            return if (serve || cache.optString("base") == base) cache else JSONObject().put("tem", true).put("itens", JSONArray()).put("erro", motivo(e))
         }
+    }
+
+    private fun alterna(l: List<List<JSONObject>>): List<JSONObject> = (0 until (l.maxOfOrNull { it.size } ?: 0)).flatMap { i -> l.mapNotNull { it.getOrNull(i) } }
+
+    private val vistos = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<JSONObject>>>()
+    /** Os parecidos com um título, segundo o TMDB. Guardados por um dia. */
+    private fun parecidos(t: String, id: Int): List<JSONObject> {
+        if (t != "movie" && t != "tv" || id <= 0) return emptyList()
+        val agora = System.currentTimeMillis(); vistos["$t$id"]?.let { if (agora - it.first < 86_400_000L) return it.second }
+        val l = try { achados("$t/$id/recommendations?language=pt-BR") } catch (e: Falha) { if (e.code == 404) emptyList() else throw e }
+        if (vistos.size > 80) vistos.clear()
+        vistos["$t$id"] = agora to l
+        return l
+    }
+
+    private val doNuvio = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
+    /** O título do Nuvio no TMDB. Ele usa o número do IMDb (tt123) ou o do próprio TMDB (tmdb:123). */
+    private fun doNuvio(x: JSONObject): JSONObject? {
+        val c = x.optString("cid"); val serie = x.optString("ctipo").let { it == "series" || it == "tv" } || x.optString("ep").isNotEmpty(); val t = if (serie) "tv" else "movie"
+        doNuvio[c]?.let { return it }
+        val n = Regex("^tmdb:(\\d+)").find(c)?.groupValues?.get(1)
+        val tt = Regex("^tt\\d+").find(c)?.value
+        val r = if (n != null) pede("$t/$n?language=pt-BR") else if (tt != null) pede("find/$tt?external_source=imdb_id&language=pt-BR").optJSONArray(if (serie) "tv_results" else "movie_results")?.optJSONObject(0) else null
+        if (r == null || r.isNull("backdrop_path") || r.optString("backdrop_path").isEmpty()) return null
+        return item(t, r).also { doNuvio[c] = it }
+    }
+
+    /** O que a pessoa parou no Nuvio, os parecidos com os favoritos e com o que ela está vendo, e os gêneros de que gosta. */
+    private fun paraVoce(tipos: List<String>, quais: List<Achado>, gosto: Gosto): List<JSONObject> {
+        val vendo = cada(gosto.vendo.take(5)) { x -> doNuvio(x)?.let { y -> JSONObject(y.toString()).put("cont", x.optString("link")).put("onde", JSONArray())
+            .put("m", "Continue assistindo" + (if (x.optString("ep").isEmpty()) "" else if (x.optString("temp").isEmpty()) ": episódio ${x.optString("ep")}" else ": T${x.optString("temp")} E${x.optString("ep")}")) } }
+            .filter { it.getString("tipo") in tipos && !gosto.recusado(it.getString("tipo"), it.getInt("id")) }.distinctBy { Gosto.chave(it) }
+        // Cada favorito e cada título em andamento puxa os seus parecidos; quem é puxado por vários sobe.
+        val origem = gosto.favs.filter { it.optString("tipo") in tipos }.take(8).map { Triple(it.optString("tipo"), it.optInt("id"), "Porque você favoritou ${it.optString("t")}") } +
+            vendo.map { Triple(it.getString("tipo"), it.getInt("id"), "Porque você está vendo ${it.getString("t")}") }
+        class Pista(val x: JSONObject, val t: String, val m: String, val de: Int, var pontos: Double)
+        val pistas = LinkedHashMap<String, Pista>(); val jaVe = vendo.map { Gosto.chave(it) }.toSet()
+        cada(origem.indices.map { JSONObject().put("i", it) }) { o -> val (t, id, _) = origem[o.getInt("i")]; o.put("r", JSONArray(parecidos(t, id))) }.forEach { o ->
+            val i = o.getInt("i"); val (t, _, m) = origem[i]; val r = o.getJSONArray("r")
+            for (k in 0 until r.length()) { val x = r.getJSONObject(k); val id = x.getInt("id")
+                if (x.optInt("vote_count") < 30 || gosto.favorito(t, id) || "$t$id" in jaVe || !gosto.aceita(t, x)) continue
+                val v = 2.0 / (1 + k / 8.0)
+                pistas["$t$id"]?.let { it.pontos += v } ?: run { pistas["$t$id"] = Pista(x, t, m, i, v + gosto.nota(t, x) * .3) } }
+        }
+        val porOrigem = HashMap<Int, Int>()
+        val fila = pistas.values.sortedByDescending { it.pontos }.filter { p -> (porOrigem[p.de] ?: 0).let { n -> porOrigem[p.de] = n + 1; n < 8 } }.take(36)
+        val porFav = alterna(tipos.map { t -> val l = fila.filter { it.t == t }; noStreaming(t, l.map { it.x }, quais).onEach { y -> y.put("m", l.first { it.x.getInt("id") == y.getInt("id") }.m) } }).take(16)
+        // De cada gênero querido, os bem avaliados que estão nos streamings; a página muda com o dia, para variar.
+        val comIds = quais.filter { it.ids.isNotEmpty() }; val pag = (System.currentTimeMillis() / 86_400_000L % 4 + 1).toInt()
+        val porGen = if (gosto.sim.isEmpty() || comIds.isEmpty()) emptyList() else alterna(tipos.map { t ->
+            val pedidos = gosto.sim.filter { it.ids(t).isNotEmpty() }
+            val r = cada(pedidos.map { JSONObject().put("k", it.id) }) { o -> val g = pedidos.first { it.id == o.getString("k") }
+                val u = "discover/$t?language=pt-BR&include_adult=false&sort_by=popularity.desc&vote_average.gte=6.5&vote_count.gte=${if (t == "tv") 80 else 200}&with_genres=${g.ids(t).joinToString("%7C")}" +
+                    (if (g.id == "anime") "&with_original_language=ja" else "") + onde(comIds.flatMap { it.ids })
+                o.put("r", JSONArray(achados("$u&page=$pag").ifEmpty { if (pag > 1) achados("$u&page=1") else emptyList() })) }
+            val l = alterna(r.map { o -> val g = pedidos.first { it.id == o.getString("k") }; val a = o.getJSONArray("r")
+                (0 until a.length()).map { a.getJSONObject(it) }.filter { g.tem(t, it) && gosto.aceita(t, it) && !gosto.favorito(t, it.getInt("id")) && "$t${it.getInt("id")}" !in jaVe }
+                    .sortedByDescending { gosto.nota(t, it) }.map { it.put("m", "Do seu gosto: ${g.nome}") } }).distinctBy { it.getInt("id") }.take(16)
+            noStreaming(t, l, quais).onEach { y -> y.put("m", l.first { it.getInt("id") == y.getInt("id") }.getString("m")) }
+        }).take(16)
+        return (vendo.take(3) + alterna(listOf(porFav, porGen))).distinctBy { Gosto.chave(it) }.take(24)
     }
 
     private fun achados(caminho: String): List<JSONObject> {
@@ -237,7 +305,7 @@ class Tmdb(ctx: Context) {
         // Fora: telejornal, reality, novela e programa de entrevistas, que têm episódio todo dia.
         val l = if (t == "tv") achados("discover/tv?$b&air_date.gte=$de&air_date.lte=$ate&without_genres=10763%7C10764%7C10766%7C10767")
             else achados("discover/movie?$b&region=BR&with_release_type=4&release_date.gte=$de&release_date.lte=$ate") + achados("discover/movie?$b&primary_release_date.gte=$de&primary_release_date.lte=$ate")
-        return l.distinctBy { it.getInt("id") }.sortedByDescending { it.optDouble("popularity", 0.0) }.take(20)
+        return l.distinctBy { it.getInt("id") }.sortedByDescending { it.optDouble("popularity", 0.0) }
     }
 
     /** Detalhe de cada título, de quatro em quatro, sem perder a ordem. Um que falhe só fica de fora. */
@@ -282,6 +350,7 @@ class Tmdb(ctx: Context) {
         .put("img", "https://image.tmdb.org/t/p/w342" + y.getString("poster_path")).put("l", "https://www.themoviedb.org/$t/${y.getInt("id")}?language=pt-BR")
 
     private fun item(tipo: String, x: JSONObject) = JSONObject().put("id", x.getInt("id")).put("tipo", tipo).put("p", x.optDouble("popularity", 0.0))
+        .put("g", JSONArray(Gosto.generosDe(x))).put("lg", x.optString("original_language"))
         .put("t", x.optString(if (tipo == "tv") "name" else "title"))
         .put("img", "https://image.tmdb.org/t/p/w1280" + x.getString("backdrop_path"))
         .put("capa", if (x.isNull("poster_path")) "" else "https://image.tmdb.org/t/p/w342" + x.optString("poster_path"))

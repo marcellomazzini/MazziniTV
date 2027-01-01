@@ -86,7 +86,11 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/clima" -> json(clima.clima(cfg().optString("cidade")).toString())
                 u == "/api/nuvio" -> json(Nuvio.estado(ctx).toString())
                 u == "/api/espaco" -> json(JSONObject().put("livre", media.usableSpace).toString())
-                u == "/api/filmes" -> json(tmdb.comOficial(tmdb.lista(cfg().optJSONObject("filmes") ?: JSONObject())).toString())
+                u == "/api/filmes" -> {
+                    val c = cfg(); val g = c.optJSONObject("gosto") ?: JSONObject()
+                    val v = if (g.optString("mix") != "novos" && g.optBoolean("nuvio", true)) Nuvio.estado(ctx).getJSONArray("itens") else JSONArray()
+                    json(tmdb.comOficial(tmdb.lista(c.optJSONObject("filmes") ?: JSONObject(), Gosto(g, c.optJSONArray("favoritos") ?: JSONArray(), (0 until minOf(5, v.length())).map { v.getJSONObject(it) }))).toString())
+                }
                 u == "/api/tops" -> json(tmdb.tops(cfg().optJSONObject("top") ?: JSONObject()).toString())
                 u == "/api/titulo" -> json(tmdb.detalhe(session.parms["tipo"] ?: "", session.parms["id"]?.toIntOrNull() ?: 0).toString())
                 u == "/api/filmes/servicos" -> json((if (tmdb.tem()) tmdb.servicos() else JSONArray()).toString())

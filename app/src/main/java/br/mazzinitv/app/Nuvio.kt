@@ -62,12 +62,15 @@ object Nuvio {
                     .put("temp", q.s("season_display_number")).put("ep", q.s("episode_display_number")).put("ept", q.s("episode_title"))
                     .put("pct", if (tam > 0) (pos * 100 / tam).coerceIn(0, 100) else 0)
                     // 100000 é a duração de mentira que o Nuvio usa quando só sabe a porcentagem.
-                    .put("falta", if (tam > 0 && tam != 100_000L) ((tam - pos) / 60_000).coerceAtLeast(0) else 0).put("link", link))
+                    .put("falta", if (tam > 0 && tam != 100_000L) ((tam - pos) / 60_000).coerceAtLeast(0) else 0).put("link", link)
+                    // Qual é o título: vem dentro do link que o Nuvio publicou.
+                    .put("cid", extra(link, "contentId")).put("ctipo", extra(link, "contentType")))
             }
         }
         return l.sortedByDescending { it.first }.map { it.second }.distinctBy { it.getString("k") }.take(20)
     }
 
+    private fun extra(link: String, nome: String) = Regex("[;]S\\.$nome=([^;]*)").find(link)?.let { Uri.decode(it.groupValues[1]) } ?: ""
     private fun Cursor.s(n: String): String { val i = getColumnIndex(n); return if (i < 0 || isNull(i)) "" else getString(i) ?: "" }
     private fun Cursor.n(n: String): Long { val i = getColumnIndex(n); return if (i < 0 || isNull(i)) 0 else getLong(i) }
 }
