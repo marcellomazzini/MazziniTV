@@ -42,22 +42,33 @@ object Nuvio {
         val o = JSONObject().put("tem", p != null).put("pode", pode(c)).put("itens", JSONArray())
             // O Nuvio só publica a lista em aparelhos que se apresentam como Android TV; algumas TV Box não fazem isso.
             .put("tv", c.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK))
-        if (p == null || !pode(c)) return o
+        if (p == null) return o
+        val v = try { c.packageManager.getPackageInfo(p, 0).versionName ?: "" } catch (e: Exception) { "" }
+        // Até a 1.1, o Nuvio podia fechar antes de mandar a lista para a TV. A 1.2 manda assim que ela muda.
+        val n = Regex("^(\\d+)\\.(\\d+)").find(v)?.groupValues?.drop(1)?.map { it.toIntOrNull() ?: 0 }
+        o.put("v", v).put("velho", n != null && (n[0] < 1 || n[0] == 1 && n[1] < 2))
+        if (!pode(c)) return o
+        // Sem este provedor, não existe lista para ler.
+        if (c.packageManager.resolveContentProvider("android.media.tv", 0) == null) return o.put("erro", "SemListaDeTV")
         // Primeiro o canal do app; se ele não existir, a fileira "Assistir a seguir" do Android.
         for (t in listOf("preview_program", "watch_next_program")) {
-            val l = try { le(c, t, p) } catch (e: Exception) { android.util.Log.w("MazziniTV", "Nuvio: $t", e); o.put("erro", e.javaClass.simpleName); emptyList<JSONObject>() }
+            val l = try { le(c, t, p, o) } catch (e: Exception) { android.util.Log.w("MazziniTV", "Nuvio: $t", e); o.put("erro", e.javaClass.simpleName); emptyList<JSONObject>() }
             if (l.isNotEmpty()) { o.remove("erro"); return o.put("itens", JSONArray(l)) }
         }
         return o
     }
 
-    private fun le(c: Context, tabela: String, p: String): List<JSONObject> {
+    private fun le(c: Context, tabela: String, p: String, o: JSONObject): List<JSONObject> {
         val l = ArrayList<Pair<Long, JSONObject>>()
         // Sem filtro na consulta: o Android recusa filtros de quem não é app do sistema.
-        c.contentResolver.query(Uri.parse("content://android.media.tv/$tabela"), null, null, null, null)?.use { q ->
+        c.contentResolver.query(Uri.parse("content://android.media.tv/$tabela"), null, null, null, null).let { it ?: throw IllegalStateException("sem resposta") }.use { q ->
             while (q.moveToNext()) {
                 val link = q.s("intent_uri")
-                if (q.s("package_name") != p || q.s("title").isEmpty() || link.isEmpty()) continue
+                // "vistos": quantas linhas a TV entregou, de qualquer app. Ajuda a saber se ela esconde as dos outros.
+                o.put("vistos", o.optInt("vistos") + 1)
+                if (q.s("package_name") == p || link.contains("component=$p/")) o.put("dele", o.optInt("dele") + 1)
+                // Alguns aparelhos não dizem de quem é a linha; o link dela diz.
+                if (q.s("package_name") != p && !link.contains("component=$p/") || q.s("title").isEmpty() || link.isEmpty()) continue
                 val tam = q.n("duration_millis"); val pos = q.n("last_playback_position_millis")
                 l.add((if (tabela == "preview_program") q.n("weight") else q.n("last_engagement_time_utc_millis")) to JSONObject()
                     .put("k", q.s("internal_provider_id").ifEmpty { q.s("_id") }).put("t", q.s("title")).put("img", q.s("poster_art_uri").ifEmpty { q.s("thumbnail_uri") })

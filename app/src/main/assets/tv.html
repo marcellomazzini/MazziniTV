@@ -70,7 +70,7 @@ button:focus{outline:0}
 #pag{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:transform .22s ease-out}
 /* Na segunda página, fundo preto. */
 #veu2{background:#000;opacity:0;transition:opacity .22s;pointer-events:none}
-#mais{position:absolute;left:50%;bottom:-22px;margin-left:-12px;height:16px;display:none}#mais svg{width:24px;height:16px;display:block;opacity:.75}
+#mais svg{width:24px;height:16px;display:block;opacity:.75}
 .pl .pf0{padding:0 6px}.pl .pf0 i{width:56px;height:56px;border-radius:50%;overflow:hidden;background:#636366 center/cover;color:#fff;display:flex;align-items:center;justify-content:center}.pl .pf0 svg{width:34px;height:34px}
 .pl .pf0:focus i{box-shadow:0 0 0 3px #111113}
 /* top 10 de cada streaming */
@@ -81,6 +81,10 @@ button:focus{outline:0}
 /* Na segunda página: fileiras prontas para deslizar, e nada de desfoque no que ficou para cima. */
 .p2,.p2 .pf{will-change:transform}.com .p2 .pl,.com .p2 .fila,.com .p2 .lr{-webkit-backdrop-filter:none;backdrop-filter:none}
 .pi{position:relative;flex:none;width:306px;margin-right:40px}.ps{position:relative;display:block;width:306px;padding-left:96px;text-align:left;color:#fff}
+#pag:not(.p2) .fv,#pag:not(.p2) .nv,#pag:not(.p2) .iv{visibility:hidden}#pag:not(.p2) .tp h2{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+/* Na segunda tela, os apps somem por inteiro, sem sobrar uma ponta no alto. */
+#baixo{transition:opacity .18s}#pag.p2 #baixo{opacity:0}
+#tc .tp{min-height:0;padding-bottom:30px}
 .cw.av,.cw.av .ps{width:620px}.cw.av i svg{position:absolute;left:146px;top:64px;width:80px;height:80px}
 /* Favoritar, por cima da capa. */
 .fv{position:absolute;left:236px;top:12px;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;z-index:3}.fv svg{width:34px;height:34px}.fv:focus{background:#fff;color:#111113;box-shadow:0 0 0 5px #00d4ff;transform:scale(1.12)}
@@ -161,7 +165,7 @@ body:not(.com) .pl,body:not(.com) .fila,body:not(.com) .lm,body:not(.com) .lr:no
     <div id="fundo" class="cheio"><div id="fot" class="cheio" style="overflow:hidden"><div id="f0" class="ft"></div><div id="f1" class="ft"></div></div><div id="yt"></div></div><div id="veu" class="cheio"></div><div id="veu2" class="cheio"></div>
     <div id="pag"><div id="topo"><div id="marca" class="t"></div><div id="rel"><b id="hh"></b><span id="dd"></span></div><div id="rod"><div id="rl" aria-label="Notícias"></div><div id="rb"></div></div><div id="cl"></div><div id="pill" class="pl"></div></div>
     <div id="meio"><h1 class="t" id="nt"></h1><div id="nl"><div id="nf"></div></div><div id="nb"><button id="nuv" class="lr" style="display:none"></button><button id="ler" class="lr"></button><button id="inf" class="lr so" aria-label="Mais informações"></button><button id="fav" class="lr so"></button><button id="nao" class="lr so" aria-label="Não tenho interesse"></button></div></div>
-    <div id="baixo"><div id="mvt"><b>Use as setas para mover e OK para terminar</b></div><div id="dock"></div><div id="rodi" class="pl"></div><div id="mais"><svg viewBox="0 0 30 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 9L25 5"/></svg></div></div>
+    <div id="baixo"><div id="mvt"><b>Use as setas para mover e OK para terminar</b></div><div id="dock"></div><div id="rodi" class="pl"></div></div>
     <div id="tops"><div id="tc"></div><div id="tf"></div><div id="tt"></div></div></div>
   </div>
   <div id="todos" class="cheio tela"><h1 class="t">Todos os apps<span id="tn"></span></h1><div id="tl"></div></div>
@@ -210,7 +214,7 @@ var tTec=0;function navega(){return Date.now()-tTec<2500}
 function calmo(f){if(navega())setTimeout(function(){calmo(f)},1500);else f()}
 function foca(e){if(!e||PREVIA)return;if(tela==='home'&&$('tops').contains(e)){var t=e;while(t.className!=='tp')t=t.parentNode;vis(t,'')}e.focus({preventScroll:true});if(!SEMROLA)['janela','palco','home','pag'].forEach(function(i){$(i).scrollTop=$(i).scrollLeft=0});if(tela==='home')rolaPag()}
 var ultimo='';
-function mostra(t){['cl','pill'].forEach(function(i){$(i).style.visibility=t==='menu'?'hidden':''});$('baixo').style.visibility=$('meio').style.visibility=t==='menu'?'hidden':'';$('pag').style.visibility=t==='todos'?'hidden':'';if(tela==='home')ultimo=chaveDe(document.activeElement);tela=t;['menu','todos','qrn','con'].forEach(function(i){$(i).style.display=i===t?'flex':'none'});verRod()}
+function mostra(t){['cl','pill'].forEach(function(i){$(i).style.visibility=t==='menu'?'hidden':''});$('baixo').style.visibility=$('meio').style.visibility=$('tops').style.visibility=t==='menu'?'hidden':'';$('pag').style.visibility=t==='todos'?'hidden':'';if(tela==='home')ultimo=chaveDe(document.activeElement);tela=t;['menu','todos','qrn','con'].forEach(function(i){$(i).style.display=i===t?'flex':'none'});verRod()}
 /* As notícias só na primeira página. Escondidas, param de rolar, para não pesar. */
 function semRod(){return tela==='todos'||tela==='menu'||tela==='qrn'||tela==='tra'||tela==='con'||!!$('pag')._y}
 function verRod(){var s=semRod();vis($('rod'),s?'hidden':'');if(s)paraFaixa();else if(!corre)montaNot()}
@@ -220,7 +224,7 @@ function volta(k){var e=k&&(document.querySelector('#home [data-k="'+k+'"]')||$(
 function rolaPag(){
   var a=document.activeElement,c=a&&a.parentNode&&/^pi/.test(a.parentNode.className)?a.parentNode:null,y=0;
   if(c){var p=c.parentNode,f=p.parentNode,fs=todosDe('.tp'),vi=fs.indexOf(f),x0=p.firstChild.offsetLeft,u=p.lastChild,x=Math.max(0,Math.min(c.offsetLeft-x0-692,u.offsetLeft-x0+u.offsetWidth-1728));p._k=filhos(p).indexOf(c);
-    y=1080+Math.min(f.offsetTop-70,Math.max(-70,$('tops').offsetHeight-1050));[vi,vi+1,vi-1].forEach(function(n){if(fs[n])carregaPosters(fs[n])});var topo=1010+f.offsetTop;fs.forEach(function(e,n){vis(e,n>vi+1||n<vi&&y===topo?'hidden':'')});
+    y=1080-ESPIA+Math.min(f.offsetTop-70,Math.max(-70,$('tops').offsetHeight-1050));[vi,vi+1,vi-1].forEach(function(n){if(fs[n])carregaPosters(fs[n])});var topo=1010-ESPIA+f.offsetTop;fs.forEach(function(e,n){vis(e,n>vi+1||n<vi&&y===topo?'hidden':'')});
     if(p._x!==x){p._x=x;p.style.transform='translateX(-'+x+'px)'}}
   else if($('pag')._y)todosDe('.tp').slice(0,2).forEach(function(e){vis(e,'')});
   if($('pag')._y===y)return;$('pag')._y=y;if(y&&$('fot')._fx)$('fot')._fx();$('pag').style.transform=y?'translateY(-'+y+'px)':'none';$('pag').className=y?'p2':'';$('veu2').style.opacity=y?1:0;verRod();
@@ -329,8 +333,8 @@ function desenhaApps(){
 }
 /* O filme ocupa o espaço que sobra entre o topo e os apps. */
 function lugares(){
-  var rod=NOTL.length&&C.noticias.on,b=$('baixo'),e=$('rod');e.style.display=rod?'flex':'none';b.style.bottom='40px';
-  $('meio').style.height=Math.max(150,1080-40-b.offsetHeight-150-24)+'px';
+  var rod=NOTL.length&&C.noticias.on,b=$('baixo'),e=$('rod');e.style.display=rod?'flex':'none';b.style.bottom=(ESPIA?ESPIA+22:40)+'px';
+  $('meio').style.height=Math.max(150,1080-(ESPIA?ESPIA+22:40)-b.offsetHeight-150-24)+'px';
 }
 function desenhaHome(){
   var f=C.cores.fundo,r=[1,3,5].map(function(i){return parseInt(f.slice(i,i+2),16)}).join(),g=function(a){return 'rgba('+r+','+a+')'},v=$('veu').style;
@@ -378,7 +382,10 @@ window.leTops=leTops;
 /* Um cartaz: a capa abre, e o coração por cima guarda nos favoritos. n: a posição, ou 0. */
 function cartaz(o,k,n){return '<div class="pi"><button class="ps" data-k="s'+k+'" aria-label="'+(n?n+'. ':'')+esc(o.t)+'">'+(n?'<b>'+n+'</b>':'')+'<i><img alt="" decoding="async" data-u="'+esc(o.img)+'"></i><span><em>'+esc(o.t)+'</em>'+(n||!o.nome?'':'<small>'+esc(o.nome)+'</small>')+'</span></button><button class="fv" data-k="v'+k+'" data-f="'+o.tipo+o.id+'">'+svg('coracao')+'</button>'+(nuvioDe(APPS)&&C.nuvio.capa!=='nuvio'?'<button class="nv" data-k="n'+k+'" aria-label="Abrir no Nuvio">'+icNuvio()+'</button>':'')+'<button class="iv" data-k="i'+k+'" aria-label="Mais informações">'+svg('info')+'</button></div>'}
 function icNuvio(){var n=nuvioDe(APPS);return n?'<img alt="" src="/api/appicon?pkg='+encodeURIComponent(n.pkg)+'">':''}
-function noNuvio(o){if(!PREVIA&&A&&A.nuvio)A.nuvio(o.tipo,o.id)}
+function noNuvio(o){if(PREVIA||!A||!A.nuvio)return;lembraNu(o);A.nuvio(o.tipo,o.id)}
+/* Plano B do Continuar assistindo: o que a pessoa abriu no Nuvio por aqui, por 30 dias. Só aparece se o aparelho não entregar a lista do próprio Nuvio. */
+function vistosNu(){try{var h=Date.now()-2592e6;return JSON.parse(localStorage.getItem('nuVistos')||'[]').filter(function(x){return x.em>h})}catch(e){return []}}
+function lembraNu(o){if(!o.t||!o.img)return;var l=vistosNu().filter(function(x){return x.id!==o.id||x.tipo!==o.tipo});l.unshift({id:o.id,tipo:o.tipo,t:o.t,img:o.img,l:o.l||'',nome:o.nome||'',em:Date.now()});try{localStorage.setItem('nuVistos',JSON.stringify(l.slice(0,15)))}catch(e){}if(!CONT.length&&NUP)setTimeout(desenhaCont,800)}
 function ligaCartazes(f,l){filhos(f.lastChild).forEach(function(c,n){var nv=c.querySelector('.nv');
   /* No painel, a pessoa escolhe o player padrão. Com o Nuvio, a capa já abre nele, e o ícone dele sai. */
   c.firstChild.onclick=function(){if(nuvioDe(APPS)&&C.nuvio.capa==='nuvio')noNuvio(l[n]);else abreTitulo(l[n],appDo(l[n].nome,APPS))};c.children[1].onclick=function(){favorita(l[n])};if(nv)nv.onclick=function(){noNuvio(l[n])};c.lastChild.onclick=function(){abreTitulo(l[n],null)}})}
@@ -399,9 +406,12 @@ function avisoCont(j){
   if(CONT.length||!j.tem)return null;
   if(!j.pode)return ['Permitir ler a lista do Nuvio','Aperte OK e aceite a pergunta da TV',function(){if(A&&A.nuvioPede)A.nuvioPede()}];
   if(j.tv===false||j.erro)return ['Este aparelho não compartilha a lista','Aperte OK para continuar pelo Nuvio',abreNuvio];
-  return ['Abrir o Nuvio para carregar a lista','Espere a tela inicial dele e volte',abreNuvio]}
+  if(j.velho)return ['Atualize o Nuvio para a versão 1.2','Esta TV tem a '+j.v+', que nem sempre envia a lista',abreNuvio];
+  return ['Abrir o Nuvio para carregar a lista','Espere a tela inicial dele por 10 segundos e volte',abreNuvio]}
 function abreNuvio(){var n=nuvioDe(APPS);if(n)abreApp(n.pkg)}
 function desenhaCont(){
+  var vi=!CONT.length&&NUP&&C.nuvio.cont&&nuvioDe(APPS)?vistosNu():[];
+  if(vi.length){poeH($('tc'),'<div class="tp"><h2>Continuar assistindo<i>Abertos no Nuvio</i></h2><div class="pf">'+vi.map(function(o){return cartaz(o,'nu'+o.tipo+o.id,0)}).join('')+'</div></div>',function(){var f=$('tc').firstChild;ligaCartazes(f,vi);filhos(f.lastChild).forEach(function(c,n){c.firstChild.onclick=function(){noNuvio(vi[n])}})});temMais();desenhaFav();return}
   if(!CONT.length&&NUA){poeH($('tc'),'<div class="tp"><h2>Continuar assistindo<i>Nuvio</i></h2><div class="pf"><div class="pi cw av"><button class="ps" data-k="cav"><i>'+svg('play')+'</i><span><em>'+esc(NUA[0])+'</em><small>'+esc(NUA[1])+'</small></span></button></div></div></div>',function(){$('tc').querySelector('.ps').onclick=function(){if(NUA)NUA[2]()}});temMais();return}
   poeH($('tc'),CONT.length?'<div class="tp"><h2>Continuar assistindo<i>Nuvio</i></h2><div class="pf">'+CONT.map(function(x){
     var s=[x.ep?(x.temp?'T'+x.temp+' E'+x.ep:'Episódio '+x.ep):'',x.falta?'Faltam '+x.falta+' min':x.pct?x.pct+'% visto':x.ep?'Próximo episódio':''].filter(Boolean).join(', ');
@@ -409,7 +419,9 @@ function desenhaCont(){
     function(){if(CONT.length)filhos($('tc').firstChild.lastChild).forEach(function(c,n){c.firstChild.onclick=function(){if(A&&A.nuvioContinua)A.nuvioContinua(CONT[n].link)}})});
   temMais();
 }
-function temMais(){$('mais').style.display=TOPS.length||C.favoritos.length||CONT.length||NUA?'block':'none';lugares()}
+/* ESPIA: o pedaço da primeira fileira que aparece no fim da tela inicial, para mostrar que há mais embaixo. */
+var ESPIA=0;
+function temMais(){ESPIA=TOPS.length||C.favoritos.length||$('tc').firstChild?132:0;$('tops').style.top=(1080-ESPIA)+'px';var f=document.querySelector('#tops .tp');if(f)carregaPosters(f);lugares();if($('pag')._y)rolaPag()}
 /* ---------- favoritos, para assistir depois ---------- */
 function ehFav(o){return C.favoritos.some(function(x){return x.tipo===o.tipo&&x.id===o.id})}
 function desenhaFav(){
@@ -463,7 +475,7 @@ function abreTitulo(x,ap){if(ap){abreApp(ap.pkg);return}
   var tp=x.tipo||(x.serie?'tv':'movie'),id=x.n||x.id,k=detK=tp+id;
   $('lt').textContent=x.t;$('lt').style.fontSize='';$('qq').innerHTML=qrSvg(x.l);$('lg').textContent=$('lo').innerHTML='';capaDet(x.capa||(x.filme?'':x.img));$('ls').textContent='Carregando…';mostra('qrn');
   /* Com o Nuvio na TV, dá para ver o título por lá. */
-  var nu=nuvioDe(APPS);$('qn').style.display=nu?'':'none';$('qn').onclick=function(){noNuvio({tipo:tp,id:id})};TRL=[];DQ=x.t+' trailer';temTrailer(false);botaoApp(x.onde?appDe(x):appDo(x.nome,APPS));
+  var nu=nuvioDe(APPS);$('qn').style.display=nu?'':'none';$('qn').onclick=function(){noNuvio({tipo:tp,id:id,t:x.t,img:x.capa||x.img,l:x.l,nome:x.nome})};TRL=[];DQ=x.t+' trailer';temTrailer(false);botaoApp(x.onde?appDe(x):appDo(x.nome,APPS));
   foca($(nu?'qn':$('qa').style.display!=='none'?'qa':'qf'));tamDet();
   if(DET[k]){poeDet(DET[k]);return}
   var ruim=function(m){if(detK!==k)return;temTrailer(true);$('ls').textContent=m||'Não foi possível carregar os detalhes agora. Use o QR code ao lado.'};
@@ -801,9 +813,12 @@ if(!PREVIA)setInterval(function(){
 },2000);
 /* Outro app abriu por cima, ou a TV voltou para cá. */
 window.aoSair=function(){fechaTrailer();fora=true;clearTimeout(tN);clearTimeout(MU.t);if(MU.el)MU.el.pause();if(YTP)try{YTP.pauseVideo()}catch(e){}paraFaixa()};
+var tNu=[];
 window.aoVoltar=function(){
   var vinha=fora;fora=false;ajusta();status();if(tela==='menu')desenhaMenu();else if(document.activeElement===document.body)volta(ultimo);
-  if(!vinha)return;veNova();leApps();carrega();montaNot();if(YTP)try{YTP.playVideo()}catch(e){}
+  if(!vinha)return;veNova();leApps();
+  /* O Nuvio leva alguns segundos para mandar o que mudou. */
+  tNu.forEach(clearTimeout);tNu=[4000,12000,30000].map(function(t){return setTimeout(function(){if(!fora)calmo(leNuvio)},t)});carrega();montaNot();if(YTP)try{YTP.playVideo()}catch(e){}
   if(VID){if(!A.videoToca())poe(VID)}else agenda();
   if(!C.musica.on||MU.para)return;if(!spot())radio();else if(MU.abriu&&A&&!A.musicaAtiva())setTimeout(function(){if(!fora&&!MU.para&&!A.musicaAtiva())musicaCmd('play')},900);
 };
