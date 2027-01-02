@@ -43,7 +43,8 @@ input[type=color]{width:56px;height:44px;flex:none;padding:4px;border:1px solid 
 .ck{display:flex;align-items:center;width:100%;min-height:52px;padding:6px 12px;border:1px solid #a1a1a8;border-radius:12px;background:#fff;font-size:15px;font-weight:600;text-align:left}.ck i{flex:none;width:26px;height:26px;border:2px solid #8e8e93;border-radius:8px;margin-right:12px;color:transparent;display:flex}.ck.on i{background:#111113;border-color:#111113;color:#fff}.ck i svg{width:22px;height:22px}.ck span{line-height:1.35}.ck small{display:block;font-size:13px;font-weight:500;color:#55555c}
 .cod{margin-top:10px;padding:12px;border-radius:10px;background:#111113;color:#fff;font:13px/1.7 ui-monospace,Menlo,monospace;word-break:break-all;user-select:all;-webkit-user-select:all}
 .b small{display:block;font-size:12px;font-weight:500;line-height:1.3}
-.g{display:grid;grid-gap:8px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g{display:grid;grid-gap:8px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{display:flex;flex-wrap:wrap}.g5 .b{flex:1 1 30%}
+
 #cab{position:sticky;top:0;z-index:5;color:#fff;padding:12px 16px}
 #tv{position:relative;overflow:hidden;border:3px solid #6e6e73;border-radius:8px;background:#000;width:300px;height:169px;margin:10px auto 0}
 #tv iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;pointer-events:none}
@@ -118,12 +119,12 @@ const url=(u,t)=>'<a class="ext" href="'+u+'" target="_blank" rel="noopener">'+t
 const LK='inputmode="url" autocapitalize="off" autocorrect="off"';
 /* ---------- 1. filmes e séries ---------- */
 let FI=null,SV=null,trocaK=false,kE='';
-function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens).filter(x=>!ehFora(C,x)),n=l.filter(x=>/^Lançamento/.test(x.m)).length,v=l.length-n;return l.length?[n?n+(n===1?' lançamento':' lançamentos')+' dos últimos 30 dias':'',v?v+' para você':''].filter(Boolean).join(' e '):'Nada com estas escolhas'}
+function fiTx(){if(!FI)return 'Consultando…';if(!FI.tem)return 'Falta a chave do TMDB';if(FI.erro)return FI.erro;const l=listaFilmes(FI.itens).filter(x=>!ehFora(C,x)),n=l.filter(x=>/^(Lançamento|Nova temporada)/.test(x.m)).length,v=l.length-n;return l.length?[n?n+(n===1?' lançamento':' lançamentos')+' dos últimos 30 dias':'',v?v+' para você':''].filter(Boolean).join(' e '):'Nada com estas escolhas'}
 /* ---------- seu gosto ---------- */
 let foT=false;
 function gostoH(){
   const g=C.gosto,fo=foT?g.fora:g.fora.slice(0,5);
-  let h='<div class="c">'+tit('Seu gosto','Lançamentos, títulos para você ou metade de cada')+seg(3,[['novos','Novos'],['meio','Metade'],['voce','Para você']],g.mix,'g.mix')+
+  let h='<div class="c">'+tit('Seu gosto','Só lançamentos do último ano. Escolha se o seu gosto também conta')+seg(3,[['novos','Novos'],['meio','Metade'],['voce','Para você']],g.mix,'g.mix')+
     (g.mix!=='novos'&&!g.sim.length&&!C.favoritos.length?'<div class="d">Para aparecer a parte “para você”, marque gêneros abaixo ou favorite alguns títulos na TV.</div>':'')+
     '<div class="d"><b>Gêneros.</b> Toque uma vez para “gosto”, duas para “nunca mostrar” e três para tirar.</div><div class="g g2">'+
     GENS.map(x=>{const s=g.sim.includes(x[0]),n=g.nao.includes(x[0]);return bt((s?svg('coracao'):n?X:'')+'<span>'+x[1]+'</span>','g.gen:'+x[0],'gn'+(s?' sim':n?' nao':''),'aria-label="'+x[1]+(s?', gosto':n?', nunca mostrar':', tanto faz')+'"')}).join('')+'</div>'+
@@ -234,6 +235,7 @@ async function mandaMus(c){msE='';try{await salva();await envia('/api/musica',{c
 async function musVe(){try{const a=JSON.stringify([MS.tem,MS.cobre]);MS=await pj('/api/musica');SO=await pj('/api/som');if(a!==JSON.stringify([MS.tem,MS.cobre]))semDigitar(pag3)}catch(e){return}
   const e=$('#mst');if(e)e.textContent=musSt();const b=$('#mtp');if(b)b.innerHTML=MS.tocando?icPara:icToca;const c=$('#cxb');if(c)c.innerHTML=caixa()}
 /* ---------- 4. plano de fundo ---------- */
+const galH=(l,k)=>l.map((x,i)=>'<div class="e"'+(x.off?' style="opacity:.55"':'')+'><div class="gl"><span class="m"'+(x.thumb||x.t==='foto'?' style="background-image:url(\''+esc(x.thumb||x.url)+'\')"':'')+'>'+(x.t==='video'?'VÍDEO':'')+'</span><b>'+esc(x.nome||'')+'</b></div><div class="li">'+bt(x.off?'Mostrar':'Ocultar',k+'.off:'+i,'','style="flex:1;min-height:44px"')+mover(k,i,l.length)+bi(X,k+'.tira:'+i,'Apagar da TV')+'</div></div>').join('');
 const MODOS=[['tmdb','Filmes e séries'],['galeria','Fotos e vídeos'],['youtube','YouTube'],['cor','Só a cor']];
 function pag4(){
   const f=C.fundo,l=f.itens,tempo='<label>Trocar a cada<select class="f" data-n="fundo.seg">'+[8,15,30,60,300].concat([8,15,30,60,300].includes(f.seg)?[]:[f.seg]).map(x=>op(x,x<60?x+' segundos':x/60+(x===60?' minuto':' minutos'),f.seg)).join('')+'</select></label>';
@@ -241,7 +243,7 @@ function pag4(){
   if(f.modo==='tmdb')h+=tempo;
   if(f.modo==='youtube')h+=cx('Link do vídeo',f.yt,'fundo.yt','https://youtu.be/...',LK)+'<div class="er" id="yte" role="alert">'+ytRuim()+'</div><div class="d">Toca sem som e repete, para não atrapalhar a música.</div>';
   h+='</div>';
-  if(f.modo==='galeria')h+='<div class="c">'+tit('Galeria',l.length?l.length+(l.length===1?' item':' itens')+(ESP?', '+tam(ESP)+' livres na TV':''):'Envie fotos e vídeos do celular')+bt('+ Fotos e vídeos','g.add','p')+l.map((x,i)=>'<div class="e"'+(x.off?' style="opacity:.55"':'')+'><div class="gl"><span class="m"'+(x.thumb||x.t==='foto'?' style="background-image:url(\''+esc(x.thumb||x.url)+'\')"':'')+'>'+(x.t==='video'?'VÍDEO':'')+'</span><b>'+esc(x.nome||'')+'</b></div><div class="li">'+bt(x.off?'Mostrar':'Ocultar','g.off:'+i,'','style="flex:1;min-height:44px"')+mover('g',i,l.length)+bi(X,'g.tira:'+i,'Apagar da TV')+'</div></div>').join('')+(l.length?tempo:'')+'<div class="d">Na horizontal ficam melhores. Vídeos tocam sem som até o fim.</div></div>';
+  if(f.modo==='galeria')h+='<div class="c">'+tit('Galeria',l.length?l.length+(l.length===1?' item':' itens')+(ESP?', '+tam(ESP)+' livres na TV':''):'Envie fotos e vídeos do celular')+bt('+ Fotos e vídeos','g.add','p')+galH(l,'g')+(l.length?tempo:'')+'<div class="d">Na horizontal ficam melhores. Vídeos tocam sem som até o fim.</div></div>';
   if(f.modo==='tmdb'||f.modo==='galeria')h+='<div class="c">'+tit('Transição entre as imagens','Ao escolher, a TV mostra como fica')+TRANS.map(g=>'<div class="d">'+g[0]+'</div><div class="g g2">'+g[1].map(x=>bt(x[1],'b.trans:'+x[0],C.fundo.trans===x[0]?'on':'','aria-pressed="'+(C.fundo.trans===x[0])+'"')).join('')+'</div>').join('')+'</div>';
   $('#s4').innerHTML=h;
 }
@@ -255,7 +257,9 @@ function capa(file){return new Promise(fim=>{
   v.onseeked=()=>{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*s)||1;c.height=Math.round(v.videoHeight*s)||1;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>sai({b,w:v.videoWidth,h:v.videoHeight}),'image/jpeg',.8)};
   v.src=u;v.load()})}
 const EXTV=/\.(mp4|mov|m4v|webm|mkv)$/i;
-async function galeriaEnvia(l){
+/* Para onde vão as fotos e os vídeos: o plano de fundo ou o descanso de tela. */
+let alvoG='fundo';
+async function galeriaEnvia(l){const alvo=alvoG,pgG=alvo==='fundo'?pag4:pag5;
   let n=0,mal='';
   for(const f of l){n++;const de=l.length>1?' '+n+' de '+l.length:'',vid=EXTV.exec(f.name);
     try{let x={id:novoId(),nome:f.name.replace(/\.[^.]+$/,'').slice(0,60)};
@@ -263,15 +267,15 @@ async function galeriaEnvia(l){
         if(ESP&&f.size>ESP-3e8)throw new Error('Não cabe na TV ('+tam(f.size)+').');
         barra('Preparando o vídeo'+de,0);const c=await capa(f);x.t='video';x.thumb=c.b?await sobe(c.b,'thumb','jpg','Preparando o vídeo'+de):'';x.url=await sobe(f,'video',vid?vid[1].toLowerCase():'mp4','Enviando o vídeo'+de);
       }else{barra('Preparando a foto'+de,0);x.t='foto';x.thumb=await sobe(await reduz(f,320,'image/jpeg'),'thumb','jpg','Enviando a foto'+de);x.url=await sobe(await reduz(f,1920,'image/jpeg'),'foto','jpg','Enviando a foto'+de)}
-      C.fundo.itens.push(x);pag4();mudou()
+      C[alvo].itens.push(x);pgG();mudou()
     }catch(e){mal=f.name+': '+(e.message||'não foi possível enviar.')}}
-  barra('');await espaco();semDigitar(pag4);if(mal)aviso(mal);
+  barra('');await espaco();semDigitar(pgG);if(mal)aviso(mal);
 }
 /* ---------- apps ---------- */
 let apT='apps';
 function pagA(){$('#sA').innerHTML='<div style="margin-bottom:16px">'+seg(4,[['apps','Favoritos'],['topo','Topo'],['rodape','Rodapé'],['todos','Todos']],apT,'ap')+'</div>'+PG[apT]()}
 /* ---------- ajustes ---------- */
-const AJL=()=>[['perfil','Foto de perfil',()=>C.foto?'Aparece no canto do topo da TV':'Adicione a sua foto'],['marca','Nome, logotipo e cores',()=>txt(C.nome)||(C.logo?'Com logotipo':'Mazzini TV')],['clima','Clima',()=>txt(C.cidade)||'Escreva a sua cidade'],['ligar',ST.fire?'Botão Home e ligar a TV':'Abrir junto com a TV',()=>ST.fire?(ST.redir===2||C.casa&&ST.casa&&!ST.redir?'Home abre o Mazzini TV':ST.redir?'Falta ligar o Home Redirect':'Falta o app Home Redirect'):'Launcher padrão'],['versao','Atualização',()=>UP&&UP.nova?'Versão '+UP.nova+' disponível':'Versão '+(ST.v||'')]];
+const AJL=()=>[['perfil','Foto de perfil',()=>C.foto?'Aparece no canto do topo da TV':'Adicione a sua foto'],['marca','Nome, logotipo e cores',()=>txt(C.nome)||(C.logo?'Com logotipo':'Mazzini TV')],['clima','Clima',()=>txt(C.cidade)||'Escreva a sua cidade'],['descanso','Descanso de tela',()=>!C.descanso.on?'Desligado':({galeria:'Fotos e vídeos',filmes:'Filmes e séries',relogio:'Só o relógio'})[C.descanso.modo]+', após '+C.descanso.min+' min'],['ligar',ST.fire?'Botão Home e ligar a TV':'Abrir junto com a TV',()=>ST.fire?(ST.redir===2||C.casa&&ST.casa&&!ST.redir?'Home abre o Mazzini TV':ST.redir?'Falta ligar o Home Redirect':'Falta o app Home Redirect'):'Launcher padrão'],['versao','Atualização',()=>UP&&UP.nova?'Versão '+UP.nova+' disponível':'Versão '+(ST.v||'')]];
 function pag5(){
   if(!aj){$('#s5').innerHTML='<div class="c" style="padding:4px 0;overflow:hidden">'+AJL().map(a=>'<button type="button" class="mn" data-a="ir:'+a[0]+'"><span>'+a[1]+'<small>'+esc(a[2]())+'</small></span>'+S('M7 4l6 6-6 6')+'</button>').join('')+'</div>';return}
   $('#s5').innerHTML='<button type="button" class="vt" data-a="ir:">'+S('M13 4l-6 6 6 6')+'Ajustes</button>'+PG[aj]();
@@ -315,6 +319,19 @@ const PG={
       '<div class="d">O ícone “Home original da TV” pode voltar sozinho ao Mazzini TV. Para ficar na tela da Amazon, desligue “Redirect Home button” no Home Redirect.</div><div class="d"><b>Home Redirect no GitHub:</b> '+url('https://github.com/Home-Redirect/firetv-home-redirect','página do projeto')+', '+url('https://github.com/Home-Redirect/firetv-home-redirect/releases/latest/download/home-redirect.apk','baixar o APK')+' e '+url('https://github.com/Home-Redirect/firetv-home-redirect#instant-home','como ligar o Instant Home')+'.</div></div>'+
       '<div class="c">'+topo('Abrir ao ligar a TV','Aparece sozinho quando a Fire TV liga ou acorda',C.ligar,'ligar')+(C.ligar&&ST.sdk>=29&&!ST.cobre&&!ST.casa&&R!==2?'<div class="av">Nesta Fire TV, isso funciona depois de liberar o Botão Home, acima.</div>':'')+'</div>'
     :'<div class="c">'+tit('Launcher padrão','Abre junto com a TV e no botão Home do controle')+bt('Usar o Mazzini TV','tv:padrao','p')+bt('Voltar ao launcher de fábrica','tv:fabrica')+'<div class="d">Confirme na TV com o controle remoto.</div></div>'},
+  descanso(){const d=C.descanso,n=d.itens.length,K='br.mazzinitv.app/.Descanso',cmd='"settings put secure screensaver_components '+K+'; settings put secure screensaver_default_component '+K+'; settings put secure screensaver_enabled 1; settings put secure contextual_screen_off_timeout '+d.min*60000+'"',ip=/^[\d.]+$/.test(location.hostname)?location.hostname:'IP-DA-TV',cod=(t,c)=>'<div class="cod" id="'+t+'">'+esc(c)+'</div>'+bt('Copiar','cp:'+t,'','style="margin:6px 0 4px"');
+    return '<div class="c">'+topo('Descanso de tela','Entra quando ninguém mexe na TV. Nunca por cima de um filme ou trailer passando',d.on,'ds.on')+(!d.on?'':bt('Ver na TV agora','ds.ver','p')+'<div class="d">Qualquer tecla do controle volta para a tela inicial. A música continua tocando.</div>')+'</div>'+(!d.on?'':
+    '<div class="c">'+tit('O que aparece','')+seg(3,[['galeria','Fotos e vídeos'],['filmes','Filmes'],['relogio','Relógio']],d.modo,'ds.modo')+
+      (d.modo==='galeria'?bt('+ Fotos e vídeos','ds.add')+(n?galH(d.itens,'dg'):'<div class="d">Enquanto não houver fotos ou vídeos, aparecem cenas dos filmes.</div>')+'<div class="d">Na horizontal ficam melhores. Os vídeos tocam sem som. Para rodar bem na Fire TV, use vídeos em Full HD.</div>':d.modo==='filmes'?'<div class="d">Cenas dos filmes e séries do plano de fundo, com o nome e onde assistir.</div>':'')+'</div>'+
+    '<div class="c">'+tit('Relógio','Muda de lugar de vez em quando, para não marcar a tela')+seg(3,[['canto','No canto'],['centro','Grande'],['nao','Sem relógio']],d.relogio,'ds.rel')+(d.relogio==='nao'?'':ck(d.data,'ds.data','Data','')+ck(d.clima,'ds.clima','Temperatura',txt(C.cidade)?'':'Escreva a cidade em Ajustes, Clima'))+'</div>'+
+    '<div class="c">'+tit('Tempo','')+'<label>Começa com a TV parada há<select class="f" data-n="descanso.min">'+[[1,'1 minuto'],[3,'3 minutos'],[15,'15 minutos'],[30,'30 minutos'],[60,'1 hora']].map(x=>op(x[0],x[1],d.min)).join('')+'</select></label>'+(d.modo==='relogio'?'':'<label>Troca de imagem a cada<select class="f" data-n="descanso.seg">'+[10,20,30,60,120].map(x=>op(x,x<60?x+' segundos':x/60+(x===60?' minuto':' minutos'),d.seg)).join('')+'</select></label>')+
+      '<label>Deixar a TV dormir depois de quanto tempo de descanso<select class="f" data-n="descanso.apaga">'+[[30,'30 minutos'],[60,'1 hora'],[120,'2 horas'],[0,'Nunca']].map(x=>op(x[0],x[1],d.apaga)).join('')+'</select></label></div>'+
+    (ST.fire||ST.fire===undefined?'<div class="c">'+tit('No Fire TV Stick',ST.descanso?'Pronto: já vale também nos outros apps':'')+
+      '<div class="d"><b>Na tela inicial do Mazzini TV já funciona</b>, sem configurar nada. O passo a passo abaixo é só para o descanso aparecer também quando outro app ficar parado, no lugar do descanso da Amazon.</div>'+(ST.descanso?'':
+      '<ol class="d" style="padding-left:20px;margin:10px 0"><li>Na TV: Configurações, Minha Fire TV, Sobre. Aperte OK 7 vezes em cima do nome do aparelho, até aparecer que você é um desenvolvedor.</li><li>Volte uma tela, entre em Opções do desenvolvedor e ligue a Depuração ADB.</li><li>No computador com o ADB, no mesmo Wi-Fi, rode e aceite o aviso que aparece na TV:</li></ol>'+cod('k1','adb connect '+ip+':5555')+'<div class="d">Depois, rode:</div>'+cod('k2','adb shell '+cmd))+
+      '<div class="d"><b>Mudou o tempo acima?</b> Rode o último comando de novo, porque nos outros apps quem conta o tempo é a Fire TV.</div><div class="d"><b>Com filme passando</b>, a Fire TV não chama o descanso. Com o filme pausado, ela pode chamar.</div><div class="d"><b>Limite:</b> funciona até o Fire OS 7. No Fire OS 8.1 ou mais novo a Amazon bloqueou, e vale só na tela inicial. A versão está em Minha Fire TV, Sobre.</div>'+(ST.descanso?'<div class="d">Comando com o tempo de agora:</div>'+cod('k2','adb shell '+cmd):'')+
+      (ST.descAntes?'<details><summary>Voltar ao descanso da Amazon</summary>'+cod('k3','adb shell "settings put secure screensaver_components '+ST.descAntes+'; settings put secure screensaver_default_component '+ST.descAntes+'"')+'</details>':'')+'</div>':
+    '<div class="c">'+tit('Também com outros apps abertos',ST.descanso?'Ligado: é o descanso de tela desta TV':'Opcional. Usa este descanso no lugar do que veio na TV')+(ST.descanso?'<div class="d">Para voltar ao original, escolha outro nas configurações de descanso de tela da TV.</div>':'<div class="d">Na TV, escolha Mazzini TV na lista de descansos de tela. O tempo, nesse caso, é o das configurações da TV.</div>'+bt('Escolher na TV','ds.tv')+adb(cmd)+'<div class="d">Para o Fire TV Stick, abra o painel do próprio Stick: o passo a passo dele aparece aqui.</div>')+'</div>'))},
   versao(){return '<div class="c">'+tit('Atualização','Versão '+esc(ST.v||''))+'<div id="up">'+upTx()+'</div></div>'}
 };
 const cliTx=()=>!txt(C.cidade)?'Sem cidade, o clima não aparece.':!CLI?'Consultando…':CLI.erro?esc(CLI.erro):CLI.graus!==undefined?'Agora em '+esc(CLI.cidade)+': '+CLI.graus+'°':'Consultando…';
@@ -392,11 +409,15 @@ const AC={
   'f.addon':()=>{const v=txt($('#adl').value);if(!v){adE='Cole o link primeiro.';pag1();return NS}aviso('Lendo as listas…');envia('/api/filmes/addon',{link:v}).then(()=>{adE='';trocaAd=false;$('#msg').style.display='none';try{$('#tv iframe').contentWindow.leTops()}catch(e){}leFil()}).catch(e=>{$('#msg').style.display='none';adE=e.message;pag1();const i=$('#adl');if(i)i.value=v});return NS},
   'f.trocaO':()=>{trocaO=true;pag1();return NS},'f.ofi':()=>{const v=txt($('#ok').value);if(!v){oE='Cole a chave primeiro.';pag1();return NS}aviso('Conferindo a chave…');envia('/api/filmes/oficial',{chave:v}).then(()=>{oE='';trocaO=false;SV=null;$('#msg').style.display='none';try{const w=$('#tv iframe').contentWindow;w.leFilmes();w.leTops()}catch(e){}leFil()}).catch(e=>{$('#msg').style.display='none';oE=e.message;pag1()});return NS},'f.troca':()=>{trocaK=true;pag1();return NS},
   'p.on':()=>{C.top.on=!C.top.on;return pag1},'p.op':k=>{const o=k==='filmes'?'series':'filmes';C.top[k]=!C.top[k];if(!C.top[k]&&!C.top[o])C.top[o]=true;return pag1},'p.sv':i=>{const l=C.top.servicos,k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);return pag1},
+  'ds.on':()=>{C.descanso.on=!C.descanso.on;return pag5},'ds.modo':v=>{C.descanso.modo=v;return pag5},'ds.rel':v=>{C.descanso.relogio=v;return pag5},'ds.data':()=>{C.descanso.data=!C.descanso.data;return pag5},'ds.clima':()=>{C.descanso.clima=!C.descanso.clima;return pag5},
+  'ds.add':()=>{alvoG='descanso';const g=$('#gal');g.value='';g.click();return NS},'ds.ver':()=>{salva().then(()=>envia('/api/tv',{faz:'descanso'})).then(()=>aviso('Olhe para a TV. A tela inicial precisa estar aberta.')).catch(e=>aviso(e.message));return NS},'ds.tv':()=>{envia('/api/tv',{faz:'descansoTv'}).then(()=>aviso('Escolha Mazzini TV na lista que abriu na TV.')).catch(e=>aviso(e.message));return NS},
+  'dg.off':i=>{const x=C.descanso.itens[i];x.off=!x.off;return pag5},'dg.sobe':i=>{troca(C.descanso.itens,+i,-1);return pag5},'dg.desce':i=>{troca(C.descanso.itens,+i,1);return pag5},'dg.tira':i=>{C.descanso.itens.splice(+i,1);return pag5},
+  'cp':i=>{const e=$('#'+i),r=document.createRange(),z=getSelection();r.selectNodeContents(e);z.removeAllRanges();z.addRange(r);let c=false;try{c=document.execCommand('copy')}catch(x){}z.removeAllRanges();aviso(c?'Comando copiado.':'Toque e segure no comando para copiar.');return NS},
   'i.foto':()=>{escolheFoto();return NS},'i.foto0':()=>{C.foto='';return pag5},'t.hdmi':v=>{C.hdmi=v;return pagA},
   'd.bib':i=>{bib=bib==='d'+i?'':'d'+i;pagA();return NS},'d.off':p=>{const x=doApp(p);x.off=!x.off;return pagA},'d.ic':v=>{const k=v.lastIndexOf('.'),x=doApp(v.slice(0,k).replace(/~/g,'.'));x.ic=v.slice(k+1);return pagA},
   'd.env':p=>{imagem(800,'image/png','app',u=>{const x=doApp(p);x.img=u;x.ic='enviado'});return NS},'d.zera':()=>{C.todos={ic:{},ordem:[]};bib='';return pagA},
   'd.sobe':i=>{ordemTodos(+i,-1);return pagA},'d.desce':i=>{ordemTodos(+i,1);return pagA},'d.topo':i=>{const l=listaTodos(C,APPS,true).map(a=>a.pkg);l.unshift(l.splice(+i,1)[0]);C.todos.ordem=l;return pagA},
-  'b.modo':m=>{C.fundo.modo=m;pag1();if(m==='galeria')espaco().then(()=>semDigitar(pag4));return pag4},'g.add':()=>{const g=$('#gal');g.value='';g.click();return NS},'g.off':i=>{const x=C.fundo.itens[i];x.off=!x.off;return pag4},'g.sobe':i=>{troca(C.fundo.itens,+i,-1);return pag4},'g.desce':i=>{troca(C.fundo.itens,+i,1);return pag4},'g.tira':i=>{C.fundo.itens.splice(+i,1);return pag4},
+  'b.modo':m=>{C.fundo.modo=m;pag1();if(m==='galeria')espaco().then(()=>semDigitar(pag4));return pag4},'g.add':()=>{alvoG='fundo';const g=$('#gal');g.value='';g.click();return NS},'g.off':i=>{const x=C.fundo.itens[i];x.off=!x.off;return pag4},'g.sobe':i=>{troca(C.fundo.itens,+i,-1);return pag4},'g.desce':i=>{troca(C.fundo.itens,+i,1);return pag4},'g.tira':i=>{C.fundo.itens.splice(+i,1);return pag4},
   'n.vel':v=>{C.noticias.vel=+v;return pag2},
   'f.chave':()=>{const v=txt($('#tk').value);if(!v){kE='Cole o token primeiro.';pag1();return NS}aviso('Conferindo com o TMDB…');envia('/api/filmes/chave',{chave:v}).then(()=>{kE='';trocaK=false;FI=SV=null;try{$('#tv iframe').contentWindow.leFilmes()}catch(e){}$('#msg').style.display='none';pag1();leFil()}).catch(e=>{$('#msg').style.display='none';kE=e.message;pag1()});return NS},
   'n.on':()=>{C.noticias.on=!C.noticias.on;leNot(300);return pag2},'n.f':i=>{const f=fonte(i);f.on=!f.on;leNot(300);return pag2},
@@ -463,7 +484,7 @@ addEventListener('input',e=>{
 });
 addEventListener('change',e=>{
   const t=e.target,d=t.dataset;if(!carregado)return;
-  if(d.n){const p=d.n.split('.');C[p[0]][p[1]]=+t.value;mudou()}
+  if(d.n){const p=d.n.split('.');let o=C;p.slice(0,-1).forEach(k=>o=o[k]);o[p[p.length-1]]=+t.value;mudou();if(d.n==='descanso.min')pag5()}
   const esco=(a,at)=>{const x=APPS.find(z=>z.pkg===t.value),f=FUNCOES.find(z=>z[0]===t.value);a.pkg=t.value;if(x||f)a.nome=f?f[1]:x.name;
     if(at)a.ic=x?'original':ICF[t.value]||'estrela';
     else if(f)a.ic=f[0]==='@tv'?'tv-ao-vivo':f[0]==='@arquivos'?'arquivos':'original';else if(x){const l=libDe(x.name);a.ic=l?l[1]:'original'}t.blur();pagA();pag5();mudou()};

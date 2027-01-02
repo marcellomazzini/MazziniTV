@@ -72,6 +72,7 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 post && !mesmaOrigem(session) -> newFixedLengthResponse(Response.Status.FORBIDDEN, "text/plain", "403").apply { closeConnection(true) }
                 u == "/tv" -> arquivo("tv.html", "text/html; charset=utf-8", "no-store")
                 u == "/" || u == "/panel" -> { if (!daTv(session)) visto++; arquivo("panel.html", "text/html; charset=utf-8", "no-store") }
+                u == "/descanso" -> arquivo("descanso.html", "text/html; charset=utf-8", "no-store")
                 u == "/comum.js" || u == "/qrcode.js" -> arquivo(u.drop(1), "application/javascript; charset=utf-8", "no-cache")
                 u.startsWith("/fonts/") -> arquivo(u.drop(1), "font/woff2", "max-age=86400")
                 u.startsWith("/lib/") -> arquivo(u.drop(1), mime(u), "max-age=3600")
@@ -80,7 +81,7 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                 u == "/api/config" -> salva(session)
                 u == "/api/status" -> { Casa.acerta(ctx); json(JSONObject().put("visto", visto).put("rev", synchronized(this) { rev() }).put("fire", Musica.fire)
                     .put("sdk", android.os.Build.VERSION.SDK_INT).put("cobre", Musica.podeCobrir(ctx)).put("v", Atualiza.versao(ctx))
-                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).put("casaRoda", Casa.rodando).put("redir", if (Musica.fire) Casa.redirect(ctx) else 0).put("hdmi", Actions.hdmis(ctx)).put("tem", Actions.tem(ctx)).toString()) }
+                    .put("modelo", android.os.Build.MODEL).put("casa", Casa.ligado(ctx)).put("casaRoda", Casa.rodando).put("redir", if (Musica.fire) Casa.redirect(ctx) else 0).put("hdmi", Actions.hdmis(ctx)).put("tem", Actions.tem(ctx)).put("descanso", Descanso.ativo(ctx)).put("descAntes", Descanso.antes(ctx)).toString()) }
                 u == "/api/noticias" -> { if (session.parms["denovo"] == "1") rss.denovo(); json(noticias().toString()) }
                 u == "/api/noticias/teste" -> json(testa().toString())
                 u == "/api/clima" -> json(clima.clima(cfg().optString("cidade")).toString())
@@ -117,6 +118,8 @@ class Server(private val ctx: Context) : NanoHTTPD(PORTA) {
                         "fabrica" -> Actions.factory(ctx)
                         "bluetooth" -> Actions.bluetooth(c)
                         "cobrir" -> Musica.permite(c)
+                        "descanso" -> MainActivity.inst?.js("if(window.descansa)descansa(1)")
+                        "descansoTv" -> Descanso.ativa(c)
                         "nuvio" -> MainActivity.inst?.pedeNuvio()
                         "redirect" -> c.packageManager.let { it.getLeanbackLaunchIntentForPackage(Casa.REDIRECT) ?: it.getLaunchIntentForPackage(Casa.REDIRECT) }
                             ?.let { c.startActivity(it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }

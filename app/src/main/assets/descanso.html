@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Descanso de tela</title>
+<style>
+@font-face{font-family:Bricolage;src:url(/fonts/bricolage.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+/* 1rem = 10 px em uma tela de 1920. */
+html{font-size:calc(100vw / 192)}
+html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+body{font-family:Inter,Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+.cm{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s;overflow:hidden;background:#000}.cm.on{opacity:1}
+.cm img,.cm video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}.cm img.in{object-fit:contain}.cm img.fd{opacity:.28;transform:scale(1.1)}
+.kb .cm.on .an{animation:kb 40s linear forwards}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+#veu{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.1) 38%,rgba(0,0,0,0) 62%,rgba(0,0,0,.28))}
+.rl #veu{background:radial-gradient(circle at 50% 42%,#1d2733,#05070a 72%)}
+#rg{position:absolute;text-shadow:0 .2rem 2.4rem rgba(0,0,0,.55);opacity:0;transition:opacity 1.2s}#rg.on{opacity:1}
+#hr{font-family:Bricolage,Inter,sans-serif;font-weight:600;font-size:17rem;line-height:.86;letter-spacing:-.6rem}
+#dt{font-size:3.6rem;font-weight:500;margin-top:2.6rem;display:flex;align-items:center;white-space:nowrap}#dt i{width:.2rem;height:3.4rem;background:rgba(255,255,255,.45);margin:0 2.2rem}#dt b{font-weight:600}
+.p0{left:8rem;bottom:7.2rem}.p1{right:8rem;bottom:7.2rem;text-align:right}.p1 #dt{justify-content:flex-end}.p2{left:8rem;top:7.2rem}.p3{right:8rem;top:7.2rem;text-align:right}.p3 #dt{justify-content:flex-end}
+.pc{left:0;right:0;top:50%;text-align:center;margin-top:-17rem}.pc #dt{justify-content:center;font-size:4.2rem;margin-top:3.6rem}.pc #hr{font-size:27rem;letter-spacing:-1rem}
+#nm{position:absolute;right:8rem;bottom:7.4rem;font-size:2.4rem;font-weight:600;opacity:.82;text-align:right;text-shadow:0 .1rem 1.2rem rgba(0,0,0,.7)}#nm small{display:block;font-size:2rem;font-weight:500;opacity:.8;margin-top:.4rem}#nm.e{right:auto;left:8rem;text-align:left}#nm.c{top:auto}#nm.b{bottom:auto;top:7.4rem}
+</style></head><body>
+<div id="a" class="cm"></div><div id="b" class="cm"></div><div id="veu"></div><div id="nm"></div><div id="rg"><div id="hr"></div><div id="dt"></div></div>
+<script src="/comum.js"></script>
+<script>
+/* Roda de dois jeitos: por cima da tela inicial (tv.html) e como descanso de tela do Android (Descanso.kt). */
+var $=function(i){return document.getElementById(i)},C=padrao({}),L=[],pos=-1,vez=0,T=0,frente='b',canto=0,CL={},erros=0;
+var DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function pega(u,f,e){fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(f).catch(function(){if(e)e()})}
+if(!/[?&]leve=1/.test(location.search))document.body.className='kb';
+function relogio(){
+  var D=C.descanso,d=new Date(),z=function(n){return (n<10?'0':'')+n},h=z(d.getHours())+':'+z(d.getMinutes()),p=[];
+  if(D.data)p.push('<span>'+DIAS[d.getDay()]+', '+d.getDate()+' de '+MES[d.getMonth()]+'</span>');
+  if(D.clima&&CL.graus!==undefined)p.push('<span><b>'+esc(CL.graus)+'°</b> '+esc(CL.cidade||'')+'</span>');
+  p=p.join('<i></i>');if($('hr')._x!==h){$('hr')._x=h;$('hr').textContent=h}if($('dt')._x!==p){$('dt')._x=p;$('dt').innerHTML=p}
+  $('dt').style.display=p?'':'none';
+}
+/* O relógio troca de canto de tempos em tempos, para não marcar a tela. */
+function lugar(){
+  var D=C.descanso,r=$('rg'),n=$('nm');if(D.relogio==='nao'){r.className='';n.className='';return}
+  r.className='';setTimeout(function(){r.className=(D.relogio==='centro'?'pc':'p'+canto)+' on';r.style.transform=D.relogio==='centro'?'translate('+[0,3,-3,2][canto]+'rem,'+[0,-2,2,3][canto]+'rem)':'';
+    n.className=D.relogio==='centro'?'':canto===1?'e':''},1200);
+}
+setInterval(function(){canto=(canto+1)%4;lugar()},240000);setInterval(relogio,1000);
+function nome(x){$('nm').innerHTML=x&&x.nome?esc(x.nome)+(x.onde?'<small>'+esc(x.onde)+'</small>':''):''}
+function troca(el,x){var n=frente==='a'?'b':'a',v=$(frente);frente=n;$(n).className='cm on';v.className='cm';erros=0;nome(x);setTimeout(function(){if(frente===n)v.innerHTML=''},1900)}
+function segue(ms){clearTimeout(T);T=setTimeout(passa,ms)}
+function ruim(v){if(v!==vez)return;erros++;/* Tudo falhou: fica só o relógio e tenta de novo depois. */if(erros>L.length){document.body.className+=' rl';erros=0;segue(60000);return}segue(400)}
+function passa(){
+  if(!L.length)return;var v=++vez,D=C.descanso,x,n=$(frente==='a'?'b':'a');pos=(pos+1)%L.length;x=L[pos];n.innerHTML='';
+  if(x.t==='video'){
+    var e=document.createElement('video'),foi=false,ok=function(){if(foi||v!==vez)return;foi=true;clearTimeout(T);document.body.className=document.body.className.replace(' rl','');troca(e,x)};
+    e.muted=true;e.defaultMuted=true;e.autoplay=true;e.setAttribute('muted','');e.setAttribute('playsinline','');e.loop=L.length===1;
+    e.onplaying=ok;e.onerror=function(){ruim(v)};e.onended=function(){if(v===vez)passa()};e.src=x.url;n.appendChild(e);var q=e.play();if(q&&q.catch)q.catch(function(){});
+    clearTimeout(T);T=setTimeout(function(){if(!foi)ruim(v)},15000);return}
+  var i=new Image();i.onload=function(){if(v!==vez)return;document.body.className=document.body.className.replace(' rl','');
+    /* Foto em pé: inteira, sobre ela mesma apagada. */
+    if(i.width<i.height*1.2){var f=new Image();f.src=x.url;f.className='fd';n.appendChild(f);i.className='in'}else i.className='an';
+    n.appendChild(i);troca(i,x);if(L.length>1)segue(D.seg*1000)};
+  i.onerror=function(){ruim(v)};i.src=x.url;
+}
+function embaralha(l){for(var i=l.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}return l}
+function comeca(){relogio();lugar();if(L.length)passa();else document.body.className+=' rl'}
+function filmes(){pega('/api/filmes',function(j){L=embaralha((j.itens||[]).filter(function(x){return x.img}).map(function(x){return {t:'foto',url:x.img,nome:x.t,onde:(x.onde||[]).map(function(o){return o.nome}).slice(0,2).join(' e ')}}));comeca()},comeca)}
+pega('/api/config',function(c){C=padrao(c);var D=C.descanso;
+  if(D.clima&&txt(C.cidade))pega('/api/clima',function(j){CL=j;relogio()});
+  if(D.modo==='relogio'){comeca();return}
+  L=D.modo==='galeria'?D.itens.filter(function(x){return !x.off&&x.url}).map(function(x){return {t:x.t,url:x.url}}):[];
+  /* Galeria vazia: os filmes entram no lugar. */
+  if(L.length)comeca();else filmes()},comeca);
+</script></body></html>

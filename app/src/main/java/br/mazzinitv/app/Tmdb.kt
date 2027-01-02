@@ -23,7 +23,10 @@ class Tmdb(ctx: Context) {
     private val topArq = File(ctx.filesDir, "tops.json")
     private var espera = 0L
     private var esperaTop = 0L
-    private val dia = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    /** Datas do TMDB. Os pedidos rodam ao mesmo tempo, e o SimpleDateFormat não aceita isso sozinho. */
+    private val dia = object { private val f = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        @Synchronized fun format(d: Date): String = f.format(d)
+        @Synchronized fun parse(s: String): Date = f.parse(s)!! }
 
     private class Falha(val code: Int) : Exception()
 
@@ -188,7 +191,7 @@ class Tmdb(ctx: Context) {
         }
     }
 
-    /** O plano de fundo: lançamentos dos últimos 30 dias e títulos do gosto da pessoa, na mistura escolhida no painel. */
+    /** O plano de fundo: lançamentos dos streamings e títulos recentes do gosto da pessoa, na mistura escolhida no painel. */
     /** De qual streaming é a lista, pelo nome: "Netflix Brasil", "TOP 10 HBO Max (BR)". */
     private val porNome = listOf("netflix" to "netflix", "prime" to "prime ?video|amazon", "disney" to "disney", "apple" to "apple ?tv", "hbo" to "hbo|\\bmax\\b", "paramount" to "paramount", "globoplay" to "globo ?play",
         "telecine" to "telecine", "pluto" to "pluto", "netmovies" to "net ?movies", "looke" to "looke", "claro" to "claro").map { it.first to Regex(it.second, RegexOption.IGNORE_CASE) }
@@ -234,7 +237,7 @@ class Tmdb(ctx: Context) {
         val tipos = listOf("filmes" to "movie", "series" to "tv").filter { f.optBoolean(it.first, true) }.map { it.second }
         val ids = escolhidos(f)
         val agora = System.currentTimeMillis(); val hoje = dia.format(Date(agora))
-        val base = "5|${oficial.tem()}|$tipos|$ids"; val marca = "$base|${gosto.marca}"
+        val base = "6|${oficial.tem()}|$tipos|$ids"; val marca = "$base|${gosto.marca}"
         val cache = try { JSONObject(cacheArq.readText()) } catch (e: Exception) { JSONObject() }
         val serve = cache.optString("marca") == marca
         if (serve && (agora < cache.optLong("ate") && cache.optString("dia") == hoje || agora < espera)) return cache
@@ -245,9 +248,9 @@ class Tmdb(ctx: Context) {
             // Um filme, uma série, e assim por diante.
             fun novos(dias: Int) = alterna(tipos.map { t ->
                 val l = (if (dias == 30) chegaram(t, quais) else emptyList()) +
-                    noStreaming(t, novosTmdb(t, quais.filter { dias != 30 || !oficial.cobre(it.s.id) }, dias).filter { gosto.aceita(t, it) }.sortedByDescending { gosto.nota(t, it) }.take(24), quais)
-                l.filter { gosto.aceita(t, it) }.distinctBy { it.getInt("id") }.sortedByDescending { gosto.nota(t, it) }.take(20)
-                    .onEach { x -> x.put("m", "Lançamento" + (gosto.querido(t, x)?.let { " em " + it.nome } ?: "")) }
+                    noStreaming(t, novosTmdb(t, quais.filter { dias != 30 || !oficial.cobre(it.s.id) }, dias).filter { gosto.aceita(t, it) }.sortedByDescending { gosto.nota(t, it) + frescor(t, it) }.take(30), quais)
+                l.filter { gosto.aceita(t, it) }.distinctBy { it.getInt("id") }.sortedByDescending { gosto.nota(t, it) + frescor(t, it) }.take(20)
+                    .onEach { x -> x.put("m", (if (x.optBoolean("nt")) "Nova temporada" else "Lançamento") + (gosto.querido(t, x)?.let { " em " + it.nome } ?: "")) }
             })
             // Os lançamentos ficam de fora só se a pessoa quis só o gosto dela e há o que mostrar.
             var l = if (gosto.mistura == "voce" && voce.isNotEmpty()) emptyList() else novos(30)
@@ -303,7 +306,7 @@ class Tmdb(ctx: Context) {
         cada(origem.indices.map { JSONObject().put("i", it) }) { o -> val (t, id, _) = origem[o.getInt("i")]; o.put("r", JSONArray(parecidos(t, id))) }.forEach { o ->
             val i = o.getInt("i"); val (t, _, m) = origem[i]; val r = o.getJSONArray("r")
             for (k in 0 until r.length()) { val x = r.getJSONObject(k); val id = x.getInt("id")
-                if (x.optInt("vote_count") < 30 || gosto.favorito(t, id) || "$t$id" in jaVe || !gosto.aceita(t, x)) continue
+                if (x.optInt("vote_count") < 10 || !recente(t, x, 365) || gosto.favorito(t, id) || "$t$id" in jaVe || !gosto.aceita(t, x)) continue
                 val v = 2.0 / (1 + k / 8.0)
                 pistas["$t$id"]?.let { it.pontos += v } ?: run { pistas["$t$id"] = Pista(x, t, m, i, v + gosto.nota(t, x) * .3) } }
         }
@@ -315,11 +318,11 @@ class Tmdb(ctx: Context) {
         val porGen = if (gosto.sim.isEmpty() || comIds.isEmpty()) emptyList() else alterna(tipos.map { t ->
             val pedidos = gosto.sim.filter { it.ids(t).isNotEmpty() }
             val r = cada(pedidos.map { JSONObject().put("k", it.id) }) { o -> val g = pedidos.first { it.id == o.getString("k") }
-                val u = "discover/$t?language=pt-BR&include_adult=false&sort_by=popularity.desc&vote_average.gte=6.5&vote_count.gte=${if (t == "tv") 80 else 200}&with_genres=${g.ids(t).joinToString("%7C")}" +
+                val u = "discover/$t?language=pt-BR&include_adult=false&sort_by=popularity.desc&vote_average.gte=6&vote_count.gte=${if (t == "tv") 15 else 40}&${if (t == "tv") "first_air_date" else "primary_release_date"}.gte=${dia.format(Date(System.currentTimeMillis() - 365 * 86_400_000L))}&${if (t == "tv") "first_air_date" else "primary_release_date"}.lte=${dia.format(Date())}&with_genres=${g.ids(t).joinToString("%7C")}" +
                     (if (g.id == "anime") "&with_original_language=ja" else "") + onde(comIds.flatMap { it.ids })
                 o.put("r", JSONArray(achados("$u&page=$pag").ifEmpty { if (pag > 1) achados("$u&page=1") else emptyList() })) }
             val l = alterna(r.map { o -> val g = pedidos.first { it.id == o.getString("k") }; val a = o.getJSONArray("r")
-                (0 until a.length()).map { a.getJSONObject(it) }.filter { g.tem(t, it) && gosto.aceita(t, it) && !gosto.favorito(t, it.getInt("id")) && "$t${it.getInt("id")}" !in jaVe }
+                (0 until a.length()).map { a.getJSONObject(it) }.filter { g.tem(t, it) && recente(t, it, 365) && gosto.aceita(t, it) && !gosto.favorito(t, it.getInt("id")) && "$t${it.getInt("id")}" !in jaVe }
                     .sortedByDescending { gosto.nota(t, it) }.map { it.put("m", "Do seu gosto: ${g.nome}") } }).distinctBy { it.getInt("id") }.take(16)
             noStreaming(t, l, quais).onEach { y -> y.put("m", l.first { it.getInt("id") == y.getInt("id") }.getString("m")) }
         }).take(16)
@@ -338,10 +341,23 @@ class Tmdb(ctx: Context) {
         return cada(l.map { JSONObject().put("k", it.id) }) { x ->
             val n = l.first { it.id == x.getString("k") }; val y = pede("${n.id}?language=pt-BR")
             if (y.isNull("backdrop_path") || y.optString("backdrop_path").isEmpty()) return@cada null
+            // "Novo no catálogo" não basta: o filme tem de ser recente, e a série, estreia ou temporada nova.
+            if (!recente(t, y, if (t == "tv") 365 else 540)) { if (t != "tv" || !temporadaNova(y)) return@cada null; y.put("nt", true) }
             val o = JSONArray(); quais.filter { it.s.id in n.onde }.take(3).forEach { o.put(JSONObject().put("nome", it.s.nome).put("logo", it.logo)) }
             item(t, y).put("onde", o)
         }
     }
+
+    private fun estreia(t: String, x: JSONObject) = x.optString(if (t == "tv") "first_air_date" else "release_date")
+    /** Há quantos dias estreou; sem data, conta como antigo. */
+    private fun idade(t: String, x: JSONObject): Long = try { (System.currentTimeMillis() - dia.parse(x.optString("em").ifEmpty { estreia(t, x) }).time) / 86_400_000L } catch (e: Exception) { 99999L }
+    private fun recente(t: String, x: JSONObject, dias: Int) = idade(t, x) <= dias
+    /** Os mais novos aparecem antes. */
+    private fun frescor(t: String, x: JSONObject) = if (x.optBoolean("nt")) 1.5 else (3 * (1 - idade(t, x) / 180.0)).coerceIn(0.0, 3.0)
+    /** Se alguma temporada estreou nos últimos 45 dias (o detalhe da série traz a data de cada uma). */
+    private fun temporadaNova(y: JSONObject): Boolean { val a = y.optJSONArray("seasons") ?: return false; val agora = System.currentTimeMillis()
+        val de = dia.format(Date(agora - 45 * 86_400_000L)); val ate = dia.format(Date(agora))
+        return (0 until a.length()).map { a.getJSONObject(it) }.any { it.optInt("season_number") > 0 && it.optString("air_date") in de..ate } }
 
     /** O mesmo pelo TMDB, que não sabe a data em que o título entrou no streaming: vale o lançamento digital no Brasil, a estreia ou o episódio novo. */
     private fun novosTmdb(t: String, lista: List<Achado>, dias: Int): List<JSONObject> {
@@ -350,8 +366,18 @@ class Tmdb(ctx: Context) {
         val agora = System.currentTimeMillis(); val de = dia.format(Date(agora - dias * 86_400_000L)); val ate = dia.format(Date(agora)); val onde = onde(quais.flatMap { it.ids })
         val b = "language=pt-BR&include_adult=false&sort_by=popularity.desc$onde"
         // Fora: telejornal, reality, novela e programa de entrevistas, que têm episódio todo dia.
-        val l = if (t == "tv") achados("discover/tv?$b&air_date.gte=$de&air_date.lte=$ate&without_genres=10763%7C10764%7C10766%7C10767")
-            else achados("discover/movie?$b&region=BR&with_release_type=4&release_date.gte=$de&release_date.lte=$ate") + achados("discover/movie?$b&primary_release_date.gte=$de&primary_release_date.lte=$ate")
+        if (t == "tv") {
+            val fora = "&without_genres=10763%7C10764%7C10766%7C10767"; val desde = dia.format(Date(agora - maxOf(dias, 120) * 86_400_000L))
+            val estreias = achados("discover/tv?$b&first_air_date.gte=$desde&first_air_date.lte=$ate$fora").filter { recente(t, it, 200) }
+            // Ter episódio novo não faz de uma série antiga um lançamento: dela só entra a temporada que acabou de estrear.
+            val noAr = achados("discover/tv?$b&air_date.gte=$de&air_date.lte=$ate$fora").filter { x -> estreias.none { it.getInt("id") == x.getInt("id") } }
+            val voltaram = cada(noAr) { x -> if (recente(t, x, 365) || temporadaNova(pede("tv/${x.getInt("id")}?language=pt-BR"))) x.put("nt", true) else null }
+            return (estreias + voltaram).sortedByDescending { it.optDouble("popularity", 0.0) }
+        }
+        // O filme chega ao streaming alguns meses depois do cinema, e o TMDB não diz em que dia: vale a estreia nos últimos seis meses.
+        // No lançamento digital, fora os antigos que só foram relançados.
+        val desde = dia.format(Date(agora - maxOf(dias, 180) * 86_400_000L))
+        val l = achados("discover/movie?$b&region=BR&with_release_type=4&release_date.gte=$de&release_date.lte=$ate&primary_release_date.gte=${dia.format(Date(agora - 540 * 86_400_000L))}").filter { recente(t, it, 540) } + achados("discover/movie?$b&primary_release_date.gte=$desde&primary_release_date.lte=$ate").filter { recente(t, it, 200) }
         return l.distinctBy { it.getInt("id") }.sortedByDescending { it.optDouble("popularity", 0.0) }
     }
 
@@ -416,7 +442,7 @@ class Tmdb(ctx: Context) {
         .put("img", "https://image.tmdb.org/t/p/w342" + y.getString("poster_path")).put("l", "https://www.themoviedb.org/$t/${y.getInt("id")}?language=pt-BR")
 
     private fun item(tipo: String, x: JSONObject) = JSONObject().put("id", x.getInt("id")).put("tipo", tipo).put("p", x.optDouble("popularity", 0.0))
-        .put("g", JSONArray(Gosto.generosDe(x))).put("lg", x.optString("original_language"))
+        .put("g", JSONArray(Gosto.generosDe(x))).put("lg", x.optString("original_language")).put("em", estreia(tipo, x)).put("nt", x.optBoolean("nt"))
         .put("t", x.optString(if (tipo == "tv") "name" else "title"))
         .put("img", "https://image.tmdb.org/t/p/w1280" + x.getString("backdrop_path"))
         .put("capa", if (x.isNull("poster_path")) "" else "https://image.tmdb.org/t/p/w342" + x.optString("poster_path"))

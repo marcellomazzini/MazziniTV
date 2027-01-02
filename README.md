@@ -17,8 +17,9 @@ No app **Downloader**, digite o código `4456817`: ele abre a página de downloa
 - **Streamings:** os favoritos, o Nuvio (se estiver instalado) e o plano de fundo: filmes e séries dos streamings do Brasil (TMDB), fotos e vídeos do celular, um vídeo do YouTube ou só uma cor. Aqui também ficam os 10 títulos em alta de cada streaming, que aparecem ao descer a tela inicial.
 - **Mais informações:** todo título tem sinopse, nota do IMDb, onde assistir, botões do Nuvio e do app de streaming (se estiverem na TV) e o trailer, ao apertar OK na capa.
 - **Direto na TV:** segure o OK em um app da tela inicial para mudar a ordem, trocar ou remover.
-- **Seu gosto:** o fundo mistura lançamentos dos últimos 30 dias com títulos para você: gêneros de que gosta (e os que nunca quer ver), parecidos com os favoritos e o que parou no Nuvio. “Não tenho interesse”, na TV, tira um título. Tudo fica só na TV.
+- **Seu gosto:** o fundo mostra só lançamentos dos streamings e temporadas novas, e mistura títulos para você, também do último ano: gêneros de que gosta (e os que nunca quer ver), parecidos com os favoritos e o que parou no Nuvio. “Não tenho interesse”, na TV, tira um título. Tudo fica só na TV.
 - **Notícias:** RSS de cinema, séries e streaming no topo, entre a data e o clima. Vêm desligadas; ligue nos Ajustes da TV ou no painel.
+- **Descanso de tela:** suas fotos e vídeos, cenas dos filmes ou só o relógio, com data e temperatura, depois de 1, 3, 15 ou 30 minutos ou 1 hora parada. Não entra por cima de filme ou trailer passando. Funciona na tela inicial do Fire TV Stick sem configurar nada; para valer também nos outros apps, siga o passo a passo em Ajustes, Descanso de tela.
 - **Ajustes:** foto de perfil, nome, logotipo, cores, clima, abrir junto com a TV e atualização.
 
 O painel não tem senha: quem estiver no mesmo Wi-Fi pode mudar a tela inicial.
